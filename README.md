@@ -113,19 +113,31 @@ bundle exec fastlane android release clean:false        # reuse the existing and
 
 ## Sideload onto the TV
 
-1. On the TV: **Settings → Device Preferences → About**, press **Build** 7 times to unlock
-   Developer options. Then **Developer options → USB debugging** on (on Google TV also turn on
-   **Network debugging** / **Wireless debugging** if listed).
-2. Find the TV's IP: **Settings → Network & Internet → (your network)**.
-3. From the computer (same network):
+1. On the TV: **Settings → Device Preferences → About** (or **System → About**), press **Build**
+   7 times to unlock Developer options. In **Developer options**, turn on **USB debugging** and
+   **Wireless debugging** (older TVs call it **Network debugging**).
+2. Connect adb to the TV. The computer must be on the same network.
+   - **Wireless debugging (Android 11 and later)** needs a one-time pairing. On the TV, open
+     **Wireless debugging → Pair device with pairing code** and run, while the code is on screen:
+
+     ```bash
+     adb pair <tv-ip>:<pairing-port> <6-digit-code>
+     ```
+
+     The address on the main **Wireless debugging** screen (`<tv-ip>:<port>`) is the one to
+     install to. Its port changes when the TV restarts or wireless debugging is switched off and
+     on, and `adb mdns services` lists the current one. Pairing is remembered.
+
+   - **Network debugging (older TVs)** uses port `5555` and asks "Allow debugging?" on the TV on
+     the first connection.
+3. Install the newest APK in `dist/`:
 
    ```bash
-   bundle exec fastlane android install device:<tv-ip>:5555
+   bundle exec fastlane android install device:<tv-ip>:<port>
    ```
 
-   This runs `adb connect` (accept the "Allow debugging?" prompt on the TV the first time) and
-   `adb install -r` with the newest APK in `dist/`. Pass `apk:<path>` for a specific file. Plain
-   adb works too: `adb connect <tv-ip>:5555` then `adb install -r dist/chaturbate-tv-1.0.0.apk`.
+   This runs `adb connect` and `adb install -r`. Pass `apk:<path>` for a specific file. Plain adb
+   works too: `adb connect <tv-ip>:<port>` then `adb install -r dist/chaturbate-tv-1.0.0.apk`.
 
 4. The app appears in the TV's app row with its banner. Some launchers list it under
    **Apps → See all apps** first; hold OK on it to add it to favourites there.

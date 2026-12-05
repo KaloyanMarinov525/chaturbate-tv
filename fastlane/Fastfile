@@ -5,7 +5,7 @@
 #   bundle exec fastlane android release                       # all ABIs → dist/
 #   bundle exec fastlane android release abi:x86_64            # one ABI (fast emulator build)
 #   bundle exec fastlane android release clean:false           # reuse android/ (faster rebuild)
-#   bundle exec fastlane android install device:<tv-ip>:5555   # adb connect + install -r
+#   bundle exec fastlane android install device:<tv-ip>:<port> # adb connect + install -r
 #
 # fastlane's Android actions run on Windows, macOS and Linux.
 
@@ -191,7 +191,7 @@ platform :android do
     check_apk_signature(output_apk, toolchain[:android_home])
 
     UI.success("APK: #{output_apk}")
-    UI.message("Install: bundle exec fastlane android install device:<tv-ip>:5555")
+    UI.message("Install: bundle exec fastlane android install device:<tv-ip>:<port>")
 
     output_apk
   end
