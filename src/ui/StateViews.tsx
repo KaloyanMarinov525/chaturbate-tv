@@ -18,6 +18,8 @@ export interface StateViewProps {
   secondaryAction?: StateAction;
   /** Give the primary action TV focus when the view appears (e.g. Retry). */
   focusPrimaryAction?: boolean;
+  /** Stack actions vertically, e.g. in the player where Left/Right are reserved for zapping. */
+  actionsLayout?: 'row' | 'column';
   compact?: boolean;
   style?: StyleProp<ViewStyle>;
 }
@@ -28,6 +30,7 @@ function StateView({
   primaryAction,
   secondaryAction,
   focusPrimaryAction = false,
+  actionsLayout = 'row',
   compact = false,
   style,
   titleTone,
@@ -47,7 +50,7 @@ function StateView({
       ) : null}
 
       {hasActions ? (
-        <View style={styles.actions}>
+        <View style={[styles.actions, actionsLayout === 'column' && styles.actionsColumn]}>
           {primaryAction ? (
             <FocusableButton
               label={primaryAction.label}
@@ -99,5 +102,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing.md,
     marginTop: spacing.sm,
+  },
+  actionsColumn: {
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    minWidth: 220,
   },
 });

@@ -10,13 +10,19 @@ export const roomsSnapshotQueryKey = ['rooms-snapshot', roomsDataSource.mode] as
 export interface UseRoomsSnapshotOptions {
   /** Periodic background refresh; turned off while the player covers the list. */
   autoRefresh: boolean;
+  /**
+   * Refetch a stale snapshot when this observer mounts (default). Screens that only read room
+   * details (the player) turn it off so opening them never triggers a multi-megabyte download.
+   */
+  fetchOnMount?: boolean;
 }
 
-export function useRoomsSnapshot({ autoRefresh }: UseRoomsSnapshotOptions) {
+export function useRoomsSnapshot({ autoRefresh, fetchOnMount = true }: UseRoomsSnapshotOptions) {
   return useQuery({
     queryKey: roomsSnapshotQueryKey,
     queryFn: ({ signal }) => roomsDataSource.fetchSnapshot(signal),
     refetchInterval: autoRefresh ? ROOMS_SNAPSHOT_REFRESH_INTERVAL_MS : false,
+    refetchOnMount: fetchOnMount,
     refetchIntervalInBackground: false,
     // A snapshot can hold thousands of rooms; skip React Query's deep structural comparison.
     structuralSharing: false,
