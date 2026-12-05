@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
+import { useDebounce } from 'use-debounce';
 
-import { useDebouncedValue } from '../../../shared/hooks/useDebouncedValue';
 import { isUsernameLikeQuery, parseSearchQuery, searchRooms } from '../../rooms/model/selectors';
 
 import type { Room } from '../../rooms/model/room';
@@ -17,7 +17,7 @@ export interface RoomSearch {
 }
 
 export function useRoomSearch(rawQuery: string, rooms: readonly Room[] | undefined): RoomSearch {
-  const settledQuery = useDebouncedValue(rawQuery, SEARCH_DEBOUNCE_MS);
+  const [settledQuery] = useDebounce(rawQuery, SEARCH_DEBOUNCE_MS);
 
   const results = useMemo(() => searchRooms(rooms ?? [], settledQuery), [rooms, settledQuery]);
   const resultUsernames = useMemo(() => results.map((room) => room.username), [results]);

@@ -1,4 +1,5 @@
 import { useCallback } from 'react';
+import { useDebounce } from 'use-debounce';
 
 import { PlayerOverlay } from '../../components/organisms/PlayerOverlay';
 import { PlayerStage } from '../../components/organisms/PlayerStage';
@@ -13,7 +14,6 @@ import { useResolvedStream } from '../../features/player/hooks/useResolvedStream
 import { useRoomDetails } from '../../features/player/hooks/useRoomDetails';
 import { derivePlayerStatus } from '../../features/player/model/playerStatus';
 import { usePlaybackSessionStore } from '../../features/player/store/playbackSessionStore';
-import { useDebouncedValue } from '../../shared/hooks/useDebouncedValue';
 
 import { ZAP_SETTLE_MS } from './PlayerScreen.constants';
 
@@ -26,7 +26,7 @@ export const PlayerScreen = ({ navigation, route }: RootScreenProps<'Player'>) =
   const queuePosition = useQueuePosition();
   const zapInSession = usePlaybackSessionStore((state) => state.zap);
 
-  const lookupUsername = useDebouncedValue(username, ZAP_SETTLE_MS);
+  const [lookupUsername] = useDebounce(username, ZAP_SETTLE_MS);
   const isSettling = lookupUsername !== username;
   const stream = useResolvedStream(lookupUsername);
   const playback = usePlaybackState({

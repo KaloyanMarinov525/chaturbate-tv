@@ -1,5 +1,6 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useTVEventHandler } from 'react-native';
+import { useThrottledCallback } from 'use-debounce';
 
 import { createKeyPressFilter, toPlayerCommand } from '../model/remoteCommands';
 
@@ -16,7 +17,10 @@ export interface UsePlayerRemoteOptions {
 
 export function usePlayerRemote({ onZap, onRevealOverlay }: UsePlayerRemoteOptions): void {
   const [shouldHandlePress] = useState(createKeyPressFilter);
-  const lastZapAtRef = useRef(0);
+  // The first press zaps at once; presses inside the interval after it are dropped, not queued.
+  const zapAtReadablePace = useThrottledCallback(onZap, ZAP_REPEAT_INTERVAL_MS, {
+    trailing: false,
+  });
 
   const handleRemoteEvent = useCallback(
     (event: TVRemoteEvent) => {
@@ -32,16 +36,9 @@ export function usePlayerRemote({ onZap, onRevealOverlay }: UsePlayerRemoteOptio
         return;
       }
 
-      const now = Date.now();
-
-      if (now - lastZapAtRef.current < ZAP_REPEAT_INTERVAL_MS) {
-        return;
-      }
-
-      lastZapAtRef.current = now;
-      onZap(command.direction);
+      zapAtReadablePace(command.direction);
     },
-    [onRevealOverlay, onZap, shouldHandlePress],
+    [onRevealOverlay, shouldHandlePress, zapAtReadablePace],
   );
 
   useTVEventHandler(handleRemoteEvent);
