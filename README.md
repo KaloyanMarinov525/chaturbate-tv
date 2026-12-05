@@ -67,17 +67,35 @@ after changing them. `.env` and `credentials/` are gitignored and must never be 
 # once: a 1080p Android TV device (any recent "google-tv" or "android-tv" x86_64 image)
 sdkmanager "system-images;android-36;google-tv;x86_64"
 avdmanager create avd -n AndroidTV_1080p -k "system-images;android-36;google-tv;x86_64" -d tv_1080p
-emulator -avd AndroidTV_1080p
 
-npm run android           # expo run:android: generates android/, builds a debug app, starts Metro
+npm run emulator          # starts the TV emulator (if not running) and waits for it to boot
+npm run android           # builds + installs "Chaturbate TV Dev", starts Metro
 ```
+
+`npm run emulator` picks `AndroidTV_1080p` (or the first AVD with "tv" in its name; pass another
+name with `npm run emulator -- <avd>`, a full boot with `-- --cold`). It also turns on the AVD's
+keyboard input, which `avdmanager` leaves off.
+
+`npm run android` is `expo run:android` with JDK 17 and the Android SDK found automatically (no
+global `JAVA_HOME` needed). The debug build is a separate app, **Chaturbate TV Dev**
+(`com.chaturbatetv.app.dev`), so it installs next to a sideloaded release build instead of
+clashing with its signing key. It keeps its own favourites and recents.
 
 `android/` and `ios/` are generated (CNG) and gitignored: change `app.config.ts` or `plugins/`,
 never the native folders. Regenerate with `npm run prebuild:tv`.
 
-With the emulator window focused, the arrow keys, Enter and Esc act as the D-pad, OK and Back. From
-a terminal: `adb shell input keyevent KEYCODE_DPAD_DOWN`, and for a long press
-`adb shell input keyevent --duration 1000 KEYCODE_DPAD_CENTER`.
+| Remote   | Emulator keyboard                     | adb                                                            |
+| -------- | ------------------------------------- | -------------------------------------------------------------- |
+| D-pad    | Arrow keys                            | `adb shell input keyevent KEYCODE_DPAD_DOWN`                   |
+| OK       | Enter                                 | `adb shell input keyevent KEYCODE_DPAD_CENTER`                 |
+| Hold OK  | Hold Enter for about a second         | `adb shell input keyevent --duration 1000 KEYCODE_DPAD_CENTER` |
+| Back     | Esc                                   | `adb shell input keyevent KEYCODE_BACK`                        |
+| Home     | Ctrl+H                                | `adb shell input keyevent KEYCODE_HOME`                        |
+| Dev menu | Ctrl+M (or `m` in the Metro terminal) | `adb shell input keyevent KEYCODE_MENU`                        |
+
+Click the emulator window first so it has keyboard focus. Mouse clicks on the screen do nothing:
+Android TV has no touch input. The **⋯** button on the emulator's toolbar opens Extended controls,
+which include a clickable **Directional pad**.
 
 ## Build the release APK (fastlane, fully local)
 
@@ -163,9 +181,9 @@ the only file to fix; its parsers have unit tests in `src/services/__tests__/`.
 
 ```
 app.config.ts                 Expo config: TV plugin, video, local plugins
-plugins/                      Config plugins: release signing + ABIs, CMake pin
+plugins/                      Config plugins: release signing + ABIs, dev app variant, CMake pin
 fastlane/                     Local release build + install lanes (Gemfile pins fastlane)
-scripts/                      TV asset generation, release keystore
+scripts/                      TV emulator start, dev run, TV asset generation, release keystore
 src/config/env.ts             Validated environment
 src/services/                 streamResolver.ts, HTTP, storage (MMKV), demo fixtures
 src/features/rooms/           Feed client + schema, room model, selectors, cards and grid
@@ -179,9 +197,26 @@ src/ui/                       Theme (overscan-safe margins), text, buttons, stat
 ## Development
 
 ```bash
-npm run verify            # typecheck + ESLint + Prettier check + Jest
-npm start -- --clear      # Metro only (the debug app must already be installed)
+npm run emulator          # TV emulator up (or skip it and use the real TV, see below)
+npm run android           # once per session: native build if needed, install, Metro
+npm start -- --clear      # Metro only, when the dev app is already installed: then open
+                          # "Chaturbate TV Dev" on the device
+npm test -- --watch       # Jest in watch mode
+npm run verify            # typecheck + ESLint + Prettier check + Jest, before committing
 ```
+
+- **JS/TS changes** (everything in `src/`) apply instantly with Fast Refresh; `r` in the Metro
+  terminal reloads the app.
+- **Native changes** (a new native package, `app.config.ts`, `plugins/`) need
+  `npm run prebuild:tv` and then `npm run android` again.
+- **`.env` changes** are inlined at bundle time: restart Metro with `npm start -- --clear`.
+- **Demo data:** `EXPO_PUBLIC_DATA_SOURCE=fixtures` in `.env` gives demo rooms, public test
+  streams and special rooms that simulate offline, private and blocked, with no calls to the site.
+- **Debugging:** `j` in the Metro terminal opens React Native DevTools (console, breakpoints,
+  React components). Native and player errors: `adb logcat *:E`.
+- **On the real TV:** with the TV connected over Wi-Fi (see "Sideload onto the TV"),
+  `npm run android -- --device` lets you pick it. The dev app then loads its JS from Metro on this
+  computer, over adb.
 
 ## Troubleshooting
 
@@ -193,6 +228,7 @@ npm start -- --clear      # Metro only (the debug app must already be installed)
 | All rooms fail to play after a site update      | Fix the parsing in `src/services/streamResolver.ts` (see its tests)         |
 | Build fails with paths over 260 chars (Windows) | Enable long paths and install `cmake;3.31.6`                                |
 | Release APK signed with the debug key           | Run `npm run keystore` (once) and rebuild                                   |
+| Keyboard does nothing in the emulator           | Close the emulator and start it with `npm run emulator` (turns keys on)     |
 
 ## tvOS (later, on a Mac)
 

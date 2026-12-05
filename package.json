@@ -5,7 +5,8 @@
   "main": "index.ts",
   "scripts": {
     "start": "expo start",
-    "android": "expo run:android",
+    "emulator": "node scripts/start-tv-emulator.mjs",
+    "android": "node scripts/run-android-dev.mjs",
     "ios": "expo run:ios",
     "prebuild:tv": "expo prebuild --clean",
     "typecheck": "tsc --noEmit",

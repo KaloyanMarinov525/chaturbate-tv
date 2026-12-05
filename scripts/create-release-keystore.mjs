@@ -11,9 +11,10 @@
 import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { executableSuffix, findJavaHome } from './toolchain.mjs';
 
 /** Progress output on stdout (lint allows console only for warnings and errors). */
 function log(message) {
@@ -29,23 +30,11 @@ const keyAlias = 'chaturbate-tv';
 const validityDays = 10000;
 
 function findKeytool() {
-  const executableName = process.platform === 'win32' ? 'keytool.exe' : 'keytool';
-  const candidateHomes = [
-    process.env.JDK17_HOME,
-    path.join(homedir(), '.jdks', 'jdk-17'),
-    process.env.JAVA_HOME,
-  ].filter(Boolean);
-
-  for (const javaHome of candidateHomes) {
-    const candidate = path.join(javaHome, 'bin', executableName);
-
-    if (existsSync(candidate)) {
-      return candidate;
-    }
-  }
+  const executableName = `keytool${executableSuffix}`;
+  const javaHome = findJavaHome();
 
   // Fall back to PATH.
-  return executableName;
+  return javaHome ? path.join(javaHome, 'bin', executableName) : executableName;
 }
 
 if (existsSync(keystorePath) || existsSync(propertiesPath)) {

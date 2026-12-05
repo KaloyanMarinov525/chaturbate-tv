@@ -62,6 +62,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       },
     ],
     './plugins/withAndroidReleaseConfig.js',
+    './plugins/withDevVariant.js',
     './plugins/withCmakeVersion.js',
   ],
 });
