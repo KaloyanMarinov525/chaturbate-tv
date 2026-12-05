@@ -24,6 +24,8 @@ export interface HomeHeaderProps {
   onRefresh: () => void;
   /** Rendered after Refresh (e.g. Search), so screens can add actions without changing this. */
   extraActions?: ReactNode;
+  /** Give Refresh TV focus (when the screen has nothing else to focus, e.g. a config error). */
+  focusRefresh?: boolean;
 }
 
 function describeStatus(status: HomeHeaderStatus): string {
@@ -40,7 +42,12 @@ function describeStatus(status: HomeHeaderStatus): string {
   return `${formatInteger(status.liveRoomCount)} rooms live${truncatedNote} · updated ${formatClockTime(status.fetchedAt)}`;
 }
 
-export function HomeHeader({ status, onRefresh, extraActions }: HomeHeaderProps) {
+export function HomeHeader({
+  status,
+  onRefresh,
+  extraActions,
+  focusRefresh = false,
+}: HomeHeaderProps) {
   return (
     <View style={styles.container}>
       <View style={styles.titleBlock}>
@@ -70,7 +77,12 @@ export function HomeHeader({ status, onRefresh, extraActions }: HomeHeaderProps)
       </View>
 
       <View style={styles.actions}>
-        <FocusableButton label="Refresh" onPress={onRefresh} disabled={status.isRefreshing} />
+        <FocusableButton
+          label="Refresh"
+          onPress={onRefresh}
+          disabled={status.isRefreshing}
+          hasTVPreferredFocus={focusRefresh}
+        />
         {extraActions}
       </View>
     </View>

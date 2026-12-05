@@ -26,6 +26,7 @@ export interface LibraryRowProps {
   onRoomPress: RoomCardCallback;
   onRoomLongPress: RoomCardCallback;
   onRoomFocus: RoomCardCallback;
+  onRoomBlur: RoomCardCallback;
 }
 
 /** Room for the focused card's scale-up, so it is not clipped by the horizontal scroll view. */
@@ -41,10 +42,16 @@ export function LibraryRow({
   onRoomPress,
   onRoomLongPress,
   onRoomFocus,
+  onRoomBlur,
 }: LibraryRowProps) {
   const listRef = useRef<FlatList<LibraryRoom>>(null);
   const itemStride = layout.cardWidth + layout.gap;
   const liveCount = libraryRooms.filter(({ liveStatus }) => liveStatus === 'live').length;
+  // Before the room list has loaded every status is 'unknown': "0 live" would be wrong.
+  const isStatusKnown = libraryRooms.every(({ liveStatus }) => liveStatus !== 'unknown');
+  const countText = isStatusKnown
+    ? `${formatInteger(liveCount)} live of ${formatInteger(libraryRooms.length)}`
+    : formatInteger(libraryRooms.length);
 
   useImperativeHandle(
     ref,
@@ -80,11 +87,13 @@ export function LibraryRow({
         onPress={onRoomPress}
         onLongPress={onRoomLongPress}
         onFocus={onRoomFocus}
+        onBlur={onRoomBlur}
       />
     ),
     [
       favouriteUsernames,
       layout.cardWidth,
+      onRoomBlur,
       onRoomFocus,
       onRoomLongPress,
       onRoomPress,
@@ -95,10 +104,7 @@ export function LibraryRow({
   return (
     <View style={styles.section}>
       <AppText variant="heading" style={styles.title}>
-        {title}{' '}
-        <AppText tone="muted">
-          · {formatInteger(liveCount)} live of {formatInteger(libraryRooms.length)}
-        </AppText>
+        {title} <AppText tone="muted">· {countText}</AppText>
       </AppText>
 
       <FlatList
@@ -106,7 +112,9 @@ export function LibraryRow({
         horizontal
         data={libraryRooms}
         renderItem={renderCard}
-        keyExtractor={({ room }) => room.username}
+        // Keyed by slot, like the grid: removing a favourite shifts the cards along instead of
+        // unmounting the focused native view (which would send focus to the top of the screen).
+        keyExtractor={(_, index) => `slot-${index}`}
         getItemLayout={getItemLayout}
         style={styles.list}
         contentContainerStyle={[styles.listContent, { columnGap: layout.gap }]}

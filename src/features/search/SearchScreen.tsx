@@ -43,7 +43,7 @@ export function SearchScreen() {
     gridRef.current?.scrollToItem(index);
   }, []);
 
-  const { preferredFocusIndex, handleRoomFocus } = useListFocusRestore({
+  const { preferredFocusIndex, handleRoomFocus, handleRoomBlur } = useListFocusRestore({
     listId: 'search',
     usernames: resultUsernames,
     scrollToIndex: scrollGridToItem,
@@ -136,6 +136,7 @@ export function SearchScreen() {
         onRoomPress={handleRoomPress}
         onRoomLongPress={toggleFavouriteForRoom}
         onRoomFocus={handleRoomFocus}
+        onRoomBlur={handleRoomBlur}
       />
     </View>
   );

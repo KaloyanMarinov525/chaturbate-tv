@@ -11,12 +11,26 @@ import type { CardGridLayout } from '../hooks/useCardGridLayout';
 import type { GridRow } from '../model/gridRows';
 import type { Room } from '../model/room';
 import type { ReactElement, Ref } from 'react';
-import type { LayoutChangeEvent, ListRenderItemInfo } from 'react-native';
+import type {
+  LayoutChangeEvent,
+  ListRenderItemInfo,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+} from 'react-native';
 
 export interface RoomGridHandle {
   /** Scrolls so the row holding `itemIndex` is visible (just below the top edge). */
   scrollToItem: (itemIndex: number) => void;
+  /** Jumps to the top without animation (TV focus then settles on a visible card). */
   scrollToTop: () => void;
+  /** Current vertical scroll offset in dp (sampled, at most SCROLL_SAMPLE_INTERVAL_MS old). */
+  getScrollOffset: () => number;
+  /**
+   * Scrolls up when a header section starting at `sectionTop` (dp from the top of the header) is
+   * cut off at the top, e.g. so a row's title shows when focus moves up into it. Android already
+   * scrolls the focused card itself into view, so scrolling down is never needed here.
+   */
+  revealHeaderSection: (sectionTop: number) => void;
 }
 
 export interface RoomGridProps {
@@ -32,9 +46,13 @@ export interface RoomGridProps {
   onRoomPress: RoomCardCallback;
   onRoomLongPress?: RoomCardCallback;
   onRoomFocus?: RoomCardCallback;
+  onRoomBlur?: RoomCardCallback;
 }
 
 const ROW_TOP_MARGIN_WHEN_SCROLLING = 24;
+const SCROLL_SAMPLE_INTERVAL_MS = 100;
+/** Sections this close to the top scroll all the way up, so the screen header is not half cut. */
+const SNAP_TO_TOP_DISTANCE = 180;
 /** Cell offsets are measured from the content container's origin, which includes its padding. */
 const CONTENT_PADDING_TOP = tvSafeArea.vertical;
 
@@ -49,8 +67,10 @@ export function RoomGrid({
   onRoomPress,
   onRoomLongPress,
   onRoomFocus,
+  onRoomBlur,
 }: RoomGridProps) {
   const listRef = useRef<FlatList<GridRow<Room>>>(null);
+  const scrollOffsetRef = useRef(0);
   const [headerHeight, setHeaderHeight] = useState(0);
   const rows = useMemo(() => chunkIntoRows(rooms, layout.columnCount), [layout.columnCount, rooms]);
 
@@ -68,11 +88,24 @@ export function RoomGrid({
         listRef.current?.scrollToOffset({ offset: Math.max(0, offset), animated: false });
       },
       scrollToTop: () => {
-        listRef.current?.scrollToOffset({ offset: 0, animated: true });
+        listRef.current?.scrollToOffset({ offset: 0, animated: false });
+      },
+      getScrollOffset: () => scrollOffsetRef.current,
+      revealHeaderSection: (sectionTop) => {
+        const sectionOffset = CONTENT_PADDING_TOP + sectionTop - ROW_TOP_MARGIN_WHEN_SCROLLING;
+        const targetOffset = sectionOffset <= SNAP_TO_TOP_DISTANCE ? 0 : sectionOffset;
+
+        if (targetOffset < scrollOffsetRef.current) {
+          listRef.current?.scrollToOffset({ offset: targetOffset, animated: true });
+        }
       },
     }),
     [headerHeight, layout.columnCount, layout.rowHeight],
   );
+
+  const handleScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    scrollOffsetRef.current = event.nativeEvent.contentOffset.y;
+  }, []);
 
   const handleHeaderLayout = useCallback((event: LayoutChangeEvent) => {
     const measuredHeight = Math.round(event.nativeEvent.layout.height);
@@ -111,6 +144,7 @@ export function RoomGrid({
               onPress={onRoomPress}
               onLongPress={onRoomLongPress}
               onFocus={onRoomFocus}
+              onBlur={onRoomBlur}
             />
           );
         })}
@@ -121,6 +155,7 @@ export function RoomGrid({
       layout.cardWidth,
       layout.gap,
       layout.rowHeight,
+      onRoomBlur,
       onRoomFocus,
       onRoomLongPress,
       onRoomPress,
@@ -149,6 +184,8 @@ export function RoomGrid({
       windowSize={7}
       removeClippedSubviews={false}
       showsVerticalScrollIndicator={false}
+      onScroll={handleScroll}
+      scrollEventThrottle={SCROLL_SAMPLE_INTERVAL_MS}
       extraData={preferredFocusIndex}
     />
   );

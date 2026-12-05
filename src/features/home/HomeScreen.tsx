@@ -21,6 +21,7 @@ import { useRoomsSnapshot } from '../rooms/hooks/useRoomsSnapshot';
 import { FilterBar } from './components/FilterBar';
 import { HomeGridPlaceholder } from './components/HomeGridPlaceholder';
 import { HomeHeader } from './components/HomeHeader';
+import { useBackToTop } from './hooks/useBackToTop';
 import { useHomeRooms } from './hooks/useHomeRooms';
 import { useInitialListFocus } from './hooks/useInitialListFocus';
 import { useRoomFilters } from './hooks/useRoomFilters';
@@ -48,11 +49,12 @@ export function HomeScreen({ navigation }: RootScreenProps<'Home'>) {
   const layout = useCardGridLayout();
   const gridRef = useRef<RoomGridHandle>(null);
   const openRoom = useOpenRoom();
-  const { initialListId, markCardFocused, rearmInitialFocus } = useInitialListFocus([
-    { listId: 'favourites', count: favouriteRooms.length },
-    { listId: 'recents', count: recentRooms.length },
-    { listId: 'grid', count: visibleRooms.length },
-  ]);
+  const { initialListId, wantsFallbackFocus, markCardFocused, rearmInitialFocus } =
+    useInitialListFocus([
+      { listId: 'favourites', count: favouriteRooms.length },
+      { listId: 'recents', count: recentRooms.length },
+      { listId: 'grid', count: visibleRooms.length },
+    ]);
 
   const scrollGridToItem = useCallback((index: number) => {
     gridRef.current?.scrollToItem(index);
@@ -64,13 +66,26 @@ export function HomeScreen({ navigation }: RootScreenProps<'Home'>) {
     scrollToIndex: scrollGridToItem,
     wantsInitialFocus: initialListId === 'grid',
     onCardFocus: markCardFocused,
-    onRestoreFailed: rearmInitialFocus,
+    onRequestFocusElsewhere: rearmInitialFocus,
   });
   const { refetch } = snapshotQuery;
 
   const handleRefresh = useCallback(() => {
     void refetch({ cancelRefetch: false });
   }, [refetch]);
+
+  const getGridScrollOffset = useCallback(() => gridRef.current?.getScrollOffset() ?? 0, []);
+
+  const returnToTop = useCallback(() => {
+    gridRef.current?.scrollToTop();
+    rearmInitialFocus();
+  }, [rearmInitialFocus]);
+
+  useBackToTop({ getScrollOffset: getGridScrollOffset, returnToTop });
+
+  const revealHeaderSection = useCallback((sectionTop: number) => {
+    gridRef.current?.revealHeaderSection(sectionTop);
+  }, []);
 
   const handleOpenSearch = useCallback(() => {
     navigation.navigate('Search');
@@ -82,6 +97,11 @@ export function HomeScreen({ navigation }: RootScreenProps<'Home'>) {
     },
     [openRoom, visibleUsernames],
   );
+
+  const feedError =
+    snapshot === undefined && snapshotQuery.error ? describeFeedError(snapshotQuery.error) : null;
+  // Errors without Retry (e.g. missing campaign code) have no action to focus: use Refresh.
+  const shouldFocusRefresh = wantsFallbackFocus && feedError !== null && !feedError.canRetry;
 
   const staleReason =
     snapshot && snapshotQuery.isError
@@ -102,6 +122,7 @@ export function HomeScreen({ navigation }: RootScreenProps<'Home'>) {
         }}
         onRefresh={handleRefresh}
         extraActions={<FocusableButton label="Search" onPress={handleOpenSearch} />}
+        focusRefresh={shouldFocusRefresh}
       />
 
       <LibraryRowSection
@@ -112,7 +133,8 @@ export function HomeScreen({ navigation }: RootScreenProps<'Home'>) {
         favouriteUsernames={favouriteUsernames}
         wantsInitialFocus={initialListId === 'favourites'}
         onCardFocus={markCardFocused}
-        onRestoreFailed={rearmInitialFocus}
+        onRequestFocusElsewhere={rearmInitialFocus}
+        onRowFocus={revealHeaderSection}
         onOpenRoom={openRoom}
         onToggleFavourite={toggleFavouriteForRoom}
       />
@@ -125,7 +147,8 @@ export function HomeScreen({ navigation }: RootScreenProps<'Home'>) {
         favouriteUsernames={favouriteUsernames}
         wantsInitialFocus={initialListId === 'recents'}
         onCardFocus={markCardFocused}
-        onRestoreFailed={rearmInitialFocus}
+        onRequestFocusElsewhere={rearmInitialFocus}
+        onRowFocus={revealHeaderSection}
         onOpenRoom={openRoom}
         onToggleFavourite={toggleFavouriteForRoom}
       />
@@ -161,6 +184,7 @@ export function HomeScreen({ navigation }: RootScreenProps<'Home'>) {
       totalRoomCount={snapshot?.rooms.length ?? 0}
       visibleRoomCount={visibleRooms.length}
       filtersAreDefault={filtersController.isDefault}
+      wantsFocus={wantsFallbackFocus}
       onRetry={handleRefresh}
       onClearFilters={filtersController.reset}
     />
@@ -181,6 +205,7 @@ export function HomeScreen({ navigation }: RootScreenProps<'Home'>) {
         onRoomPress={handleGridRoomPress}
         onRoomLongPress={toggleFavouriteForRoom}
         onRoomFocus={gridFocus.handleRoomFocus}
+        onRoomBlur={gridFocus.handleRoomBlur}
       />
     </View>
   );

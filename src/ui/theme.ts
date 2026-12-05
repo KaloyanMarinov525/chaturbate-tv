@@ -1,5 +1,10 @@
 import type { TextStyle } from 'react-native';
 
+/** RGB of the dark scrims, for building translucent variants (e.g. gradients). */
+export const scrimRgb = '5, 5, 10';
+/** Opacity of `colors.scrimStrong`; gradients that lead into it end at this value. */
+export const scrimStrongOpacity = 0.9;
+
 export const colors = {
   background: '#0B0B12',
   surface: '#16151F',
@@ -15,8 +20,9 @@ export const colors = {
   online: '#34D399',
   offline: '#6B6880',
   danger: '#F87171',
-  scrim: 'rgba(5, 5, 10, 0.72)',
-  scrimLight: 'rgba(5, 5, 10, 0.45)',
+  scrim: `rgba(${scrimRgb}, 0.72)`,
+  scrimStrong: `rgba(${scrimRgb}, ${scrimStrongOpacity})`,
+  scrimLight: `rgba(${scrimRgb}, 0.45)`,
   skeleton: '#232131',
 } as const;
 

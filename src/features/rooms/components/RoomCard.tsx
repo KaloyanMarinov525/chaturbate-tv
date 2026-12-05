@@ -30,6 +30,7 @@ export interface RoomCardProps {
   onPress: RoomCardCallback;
   onLongPress?: RoomCardCallback;
   onFocus?: RoomCardCallback;
+  onBlur?: RoomCardCallback;
 }
 
 function RoomCardComponent({
@@ -42,6 +43,7 @@ function RoomCardComponent({
   onPress,
   onLongPress,
   onFocus,
+  onBlur,
 }: RoomCardProps) {
   const { isFocused, animatedStyle, handleFocus, handleBlur } = useFocusScale();
   const thumbnailHeight = Math.round(width / roomCardLayout.thumbnailAspectRatio);
@@ -60,13 +62,18 @@ function RoomCardComponent({
     onFocus?.(room, index);
   }, [handleFocus, index, onFocus, room]);
 
+  const handleCardBlur = useCallback(() => {
+    handleBlur();
+    onBlur?.(room, index);
+  }, [handleBlur, index, onBlur, room]);
+
   return (
     <Pressable
       onPress={handlePress}
       onLongPress={onLongPress ? handleLongPress : undefined}
       delayLongPress={LONG_PRESS_DELAY_MS}
       onFocus={handleCardFocus}
-      onBlur={handleBlur}
+      onBlur={handleCardBlur}
       hasTVPreferredFocus={hasTVPreferredFocus}
       accessibilityRole="button"
       accessibilityLabel={describeCard(room, liveStatus, isFavourite)}
@@ -79,12 +86,22 @@ function RoomCardComponent({
             isFocused && styles.thumbnailFrameFocused,
           ]}
         >
+          {room.thumbnailUrl ? null : (
+            <View style={styles.monogram}>
+              <AppText variant="title" tone="muted">
+                {getMonogram(room.displayName)}
+              </AppText>
+            </View>
+          )}
+
           <Image
             source={room.thumbnailUrl ? { uri: room.thumbnailUrl } : null}
             style={[styles.thumbnail, isOffline && styles.thumbnailOffline]}
             contentFit="cover"
             transition={180}
-            cachePolicy="memory-disk"
+            // Live thumbnails are cache-busted on every feed refresh, so keeping them on disk only
+            // fills storage; saved (offline/unknown) rooms keep theirs across app restarts.
+            cachePolicy={liveStatus === 'live' ? 'memory' : 'memory-disk'}
             recyclingKey={room.username}
           />
 
@@ -122,6 +139,11 @@ function RoomCardComponent({
   );
 }
 
+/** Shown instead of a thumbnail for rooms that have none (e.g. opened by name from search). */
+function getMonogram(displayName: string): string {
+  return displayName.trim().charAt(0).toUpperCase() || '?';
+}
+
 function describeCard(room: Room, liveStatus: LiveStatus, isFavourite: boolean): string {
   const statusText =
     liveStatus === 'live' ? `${formatCompactCount(room.viewerCount)} viewers` : liveStatus;
@@ -154,6 +176,11 @@ const styles = StyleSheet.create({
   },
   thumbnail: {
     flex: 1,
+  },
+  monogram: {
+    ...StyleSheet.absoluteFill,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   thumbnailOffline: {
     opacity: 0.35,

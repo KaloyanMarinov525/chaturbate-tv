@@ -13,6 +13,8 @@ export interface HomeGridPlaceholderProps {
   totalRoomCount: number;
   visibleRoomCount: number;
   filtersAreDefault: boolean;
+  /** The screen has nothing else to focus yet, so an action here should take focus. */
+  wantsFocus: boolean;
   onRetry: () => void;
   onClearFilters: () => void;
 }
@@ -26,6 +28,7 @@ export function HomeGridPlaceholder({
   totalRoomCount,
   visibleRoomCount,
   filtersAreDefault,
+  wantsFocus,
   onRetry,
   onClearFilters,
 }: HomeGridPlaceholderProps) {
@@ -41,7 +44,7 @@ export function HomeGridPlaceholder({
         title={description.title}
         message={description.message}
         primaryAction={description.canRetry ? { label: 'Retry', onPress: onRetry } : undefined}
-        focusPrimaryAction={description.canRetry}
+        focusPrimaryAction={description.canRetry && wantsFocus}
       />
     );
   }
@@ -52,6 +55,7 @@ export function HomeGridPlaceholder({
         title="No rooms are live right now"
         message="The list refreshes automatically every couple of minutes."
         primaryAction={{ label: 'Refresh', onPress: onRetry }}
+        focusPrimaryAction={wantsFocus}
       />
     );
   }

@@ -1,8 +1,9 @@
 import { useNavigation } from '@react-navigation/native';
-import { useCallback, useEffect, useEffectEvent, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 
 import { resolveRestoreIndex } from '../../player/model/playbackQueue';
 import { usePlaybackSessionStore } from '../../player/store/playbackSessionStore';
+import { resolveFocusAfterResize } from '../model/listFocus';
 
 import type { RoomListId } from '../../player/model/playbackQueue';
 import type { Room } from '../model/room';
@@ -17,10 +18,11 @@ export interface UseListFocusRestoreOptions {
   /** Called whenever a card in this list gains focus (used to settle initial focus). */
   onCardFocus?: () => void;
   /**
-   * Called when the player returns to this list but it is now empty (e.g. its last favourite was
-   * removed in the player), so the screen can hand focus to another list instead of none.
+   * Called when this list cannot keep or take focus because it is empty: the player returned to
+   * it after its last room went away, or it emptied while one of its cards had focus (e.g. the
+   * last favourite was removed). The screen should hand focus to another list.
    */
-  onRestoreFailed?: () => void;
+  onRequestFocusElsewhere?: () => void;
 }
 
 export interface ListFocusRestore {
@@ -28,14 +30,18 @@ export interface ListFocusRestore {
   preferredFocusIndex: number | null;
   /** Pass to every card's onFocus. */
   handleRoomFocus: (room: Room, index: number) => void;
+  /** Pass to every card's onBlur. */
+  handleRoomBlur: (room: Room, index: number) => void;
 }
 
 /**
  * Owns TV focus for one room list:
  * - its first card takes focus when `wantsInitialFocus` (initial screen focus),
  * - when the screen regains focus after the player, the card for the last room watched (which
- *   may differ from the one opened, after zapping) is scrolled into view and focused.
- * The request is cleared as soon as the card reports focus, so a later remount cannot steal it.
+ *   may differ from the one opened, after zapping) is scrolled into view and focused,
+ * - when the list shrinks under the focused card, focus moves to the new last card (or to another
+ *   list when this one empties) instead of Android jumping to the top of the screen.
+ * A request is cleared as soon as the card reports focus, so a later remount cannot steal it.
  */
 export function useListFocusRestore({
   listId,
@@ -43,9 +49,11 @@ export function useListFocusRestore({
   scrollToIndex,
   wantsInitialFocus,
   onCardFocus,
-  onRestoreFailed,
+  onRequestFocusElsewhere,
 }: UseListFocusRestoreOptions): ListFocusRestore {
   const [focusRequest, setFocusRequest] = useState<number | null>(null);
+  // Which card of this list has focus right now; a ref, as it changes on every D-pad move.
+  const focusedIndexRef = useRef<number | null>(null);
   const consumeFocusRestoreTarget = usePlaybackSessionStore(
     (state) => state.consumeFocusRestoreTarget,
   );
@@ -60,7 +68,7 @@ export function useListFocusRestore({
     const restoreIndex = resolveRestoreIndex(usernames, target);
 
     if (restoreIndex === -1) {
-      onRestoreFailed?.();
+      onRequestFocusElsewhere?.();
 
       return;
     }
@@ -81,18 +89,45 @@ export function useListFocusRestore({
     return unsubscribe;
   }, [navigation]);
 
+  const moveFocusAfterResize = useEffectEvent((itemCount: number) => {
+    const decision = resolveFocusAfterResize(focusedIndexRef.current, itemCount);
+
+    if (decision.kind === 'move') {
+      setFocusRequest(decision.index);
+    } else if (decision.kind === 'elsewhere') {
+      focusedIndexRef.current = null;
+      onRequestFocusElsewhere?.();
+    }
+  });
+
+  const itemCount = usernames.length;
+
+  // A layout effect runs in the same commit that removes the card, before the native blur event
+  // for that card can arrive and clear the focused index.
+  useLayoutEffect(() => {
+    moveFocusAfterResize(itemCount);
+  }, [itemCount]);
+
   const handleRoomFocus = useCallback(
     (_: Room, index: number) => {
+      focusedIndexRef.current = index;
       onCardFocus?.();
       setFocusRequest((currentRequest) => (currentRequest === index ? null : currentRequest));
     },
     [onCardFocus],
   );
 
+  const handleRoomBlur = useCallback((_: Room, index: number) => {
+    if (focusedIndexRef.current === index) {
+      focusedIndexRef.current = null;
+    }
+  }, []);
+
   const initialFocusIndex = wantsInitialFocus && usernames.length > 0 ? 0 : null;
 
   return {
     preferredFocusIndex: focusRequest ?? initialFocusIndex,
     handleRoomFocus,
+    handleRoomBlur,
   };
 }

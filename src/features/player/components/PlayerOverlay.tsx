@@ -4,11 +4,14 @@ import { Animated, StyleSheet, View } from 'react-native';
 import { formatDuration, formatInteger, formatViewerCount } from '../../../shared/format';
 import { AppText } from '../../../ui/AppText';
 import { HEART_GLYPH } from '../../../ui/glyphs';
-import { colors, radii, spacing, tvSafeArea } from '../../../ui/theme';
+import { colors, radii, scrimStrongOpacity, spacing, tvSafeArea } from '../../../ui/theme';
+import { VerticalFade } from '../../../ui/VerticalFade';
 
 import type { Room } from '../../rooms/model/room';
 
 const FADE_DURATION_MS = 220;
+/** Gradient above the panel so the text area blends into bright video instead of a hard edge. */
+const PANEL_FADE_HEIGHT = 120;
 
 /** Height kept free above the bottom of the screen for the info panel (title, subject, hints). */
 export const PLAYER_OVERLAY_PANEL_HEIGHT = 220;
@@ -72,6 +75,7 @@ export function PlayerOverlay({
       style={[StyleSheet.absoluteFill, styles.container, { opacity }]}
       pointerEvents="none"
     >
+      <VerticalFade height={PANEL_FADE_HEIGHT} maxOpacity={scrimStrongOpacity} />
       <View style={styles.panel}>
         <View style={styles.titleRow}>
           {isPlaying ? (
@@ -125,9 +129,9 @@ const styles = StyleSheet.create({
   panel: {
     gap: spacing.sm,
     paddingHorizontal: tvSafeArea.horizontal,
-    paddingTop: spacing.xxl,
+    paddingTop: spacing.sm,
     paddingBottom: tvSafeArea.vertical + spacing.md,
-    backgroundColor: colors.scrim,
+    backgroundColor: colors.scrimStrong,
   },
   titleRow: {
     flexDirection: 'row',
