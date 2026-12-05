@@ -118,6 +118,24 @@ def newest_apk
   Dir.glob(File.join(DIST_DIR, "*.apk")).max_by { |path| File.mtime(path) }
 end
 
+# The `apk:` option, or the newest APK in dist/. Lanes run inside fastlane/, so a relative path is
+# resolved against the project root (`apk:dist/x.apk` means the same thing from any directory).
+def selected_apk(options)
+  requested = options[:apk].to_s.strip
+
+  if requested.empty?
+    apk = newest_apk
+    UI.user_error!("No APK in dist/: run `bundle exec fastlane android release` first.") if apk.nil?
+
+    return apk
+  end
+
+  apk = File.expand_path(requested, PROJECT_ROOT)
+  UI.user_error!("APK not found: #{apk}") unless File.file?(apk)
+
+  apk
+end
+
 # Prints the APK's signing certificate. Fails when it is debug-signed although a release key exists
 # (or `require_release_key` is set), so a misconfigured build is never sideloaded.
 def check_apk_signature(apk_path, android_home, require_release_key: false)
@@ -199,8 +217,7 @@ platform :android do
   desc "Print and check the signing certificate of the newest APK in dist/ (option: apk:<path>)"
   lane :verify_apk do |options|
     toolchain = prepare_build_environment
-    apk = options[:apk] || newest_apk
-    UI.user_error!("No APK in dist/: run `bundle exec fastlane android release` first.") if apk.nil?
+    apk = selected_apk(options)
 
     check_apk_signature(apk, toolchain[:android_home], require_release_key: true)
     UI.success("#{File.basename(apk)} is signed with the release key")
@@ -209,10 +226,8 @@ platform :android do
   desc "Install the newest APK from dist/ (options: device:<serial or ip:port>, apk:<path>)"
   lane :install do |options|
     toolchain = prepare_build_environment
-    apk = options[:apk] || newest_apk
+    apk = selected_apk(options)
     device = options[:device].to_s
-
-    UI.user_error!("No APK in dist/: run `bundle exec fastlane android release` first.") if apk.nil?
 
     adb_executable = adb_path(toolchain[:android_home])
 
