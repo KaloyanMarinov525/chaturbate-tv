@@ -10,6 +10,7 @@ import { RoomBackdrop } from './components/RoomBackdrop';
 import { VideoSurface } from './components/VideoSurface';
 import { useOverlayVisibility } from './hooks/useOverlayVisibility';
 import { usePlaybackState } from './hooks/usePlaybackState';
+import { usePlayerLibrary } from './hooks/usePlayerLibrary';
 import { usePlayerRemote } from './hooks/usePlayerRemote';
 import { useResolvedStream } from './hooks/useResolvedStream';
 import { useRoomDetails } from './hooks/useRoomDetails';
@@ -23,6 +24,8 @@ import type { RootScreenProps } from '../../root/navigation/routes';
 
 /** Rapid Left/Right only updates the overlay; the stream is looked up once the user settles. */
 const ZAP_SETTLE_MS = 350;
+/** Same hold time as room cards, so "hold OK = favourite" feels identical everywhere. */
+const LONG_PRESS_DELAY_MS = 650;
 
 function useQueuePosition(): QueuePosition | null {
   const currentIndex = usePlaybackSessionStore((state) => state.currentIndex);
@@ -56,6 +59,13 @@ export function PlayerScreen({ navigation, route }: RootScreenProps<'Player'>) {
     roomName: room?.displayName ?? username,
   });
   const isShowingProblem = status?.kind === 'problem';
+  const isPlaying = hlsUrl !== null && playback.hasFirstFrame && playback.failure === null;
+  const library = usePlayerLibrary({
+    username,
+    room,
+    hasStartedPlaying: isPlaying,
+    playbackKey: stream.requestKey,
+  });
   const { isVisible: isOverlayVisible, reveal: revealOverlay } = useOverlayVisibility(
     status?.kind === 'connecting' || isShowingProblem,
   );
@@ -94,6 +104,8 @@ export function PlayerScreen({ navigation, route }: RootScreenProps<'Player'>) {
       <Pressable
         style={StyleSheet.absoluteFill}
         onPress={revealOverlay}
+        onLongPress={library.toggleFavourite}
+        delayLongPress={LONG_PRESS_DELAY_MS}
         hasTVPreferredFocus={!isShowingProblem}
         accessibilityLabel={`Playing ${room?.displayName ?? username}`}
       >
@@ -118,7 +130,8 @@ export function PlayerScreen({ navigation, route }: RootScreenProps<'Player'>) {
         username={username}
         room={room}
         queuePosition={queuePosition}
-        isPlaying={hlsUrl !== null && playback.hasFirstFrame && playback.failure === null}
+        isPlaying={isPlaying}
+        isFavourite={library.isFavourite}
       />
 
       {status ? (

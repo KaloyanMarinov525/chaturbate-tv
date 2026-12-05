@@ -5,55 +5,82 @@ import { StyleSheet, View } from 'react-native';
 import { appConfig } from '../../config/env';
 import { formatInteger } from '../../shared/format';
 import { AppText } from '../../ui/AppText';
+import { FocusableButton } from '../../ui/FocusableButton';
 import { colors, spacing } from '../../ui/theme';
-import { usePlaybackSessionStore } from '../player/store/playbackSessionStore';
+import { LibraryRowSection } from '../library/components/LibraryRowSection';
+import { toggleFavouriteWithToast } from '../library/hooks/useLibrary';
+import { useLibraryRooms } from '../library/hooks/useLibraryRooms';
+import { toLibraryEntry } from '../library/model/libraryEntry';
+import { useOpenRoom } from '../player/hooks/useOpenRoom';
 import { describeFeedError } from '../rooms/api/describeFeedError';
 import { RoomGrid } from '../rooms/components/RoomGrid';
 import { useCardGridLayout } from '../rooms/hooks/useCardGridLayout';
-import { useGridFocusRestore } from '../rooms/hooks/useGridFocusRestore';
+import { useListFocusRestore } from '../rooms/hooks/useListFocusRestore';
 import { useRoomsSnapshot } from '../rooms/hooks/useRoomsSnapshot';
 
 import { FilterBar } from './components/FilterBar';
 import { HomeGridPlaceholder } from './components/HomeGridPlaceholder';
 import { HomeHeader } from './components/HomeHeader';
 import { useHomeRooms } from './hooks/useHomeRooms';
+import { useInitialListFocus } from './hooks/useInitialListFocus';
 import { useRoomFilters } from './hooks/useRoomFilters';
 
 import type { RootScreenProps } from '../../root/navigation/routes';
 import type { RoomGridHandle } from '../rooms/components/RoomGrid';
 import type { Room } from '../rooms/model/room';
 
-const NO_FAVOURITES: ReadonlySet<string> = new Set();
+function toggleFavouriteForRoom(room: Room): void {
+  toggleFavouriteWithToast(toLibraryEntry(room, Date.now()));
+}
 
 export function HomeScreen({ navigation }: RootScreenProps<'Home'>) {
   const isScreenFocused = useIsFocused();
   const snapshotQuery = useRoomsSnapshot({ autoRefresh: isScreenFocused });
   const snapshot = snapshotQuery.data;
   const filtersController = useRoomFilters();
-  const { visibleRooms, visibleUsernames, popularTags } = useHomeRooms(
+  const { visibleRooms, visibleUsernames, popularTags, roomIndex } = useHomeRooms(
     snapshot?.rooms,
     filtersController.filters,
   );
+  const { favouriteRooms, recentRooms, favouriteUsernames } = useLibraryRooms(
+    snapshot ? roomIndex : null,
+  );
   const layout = useCardGridLayout();
   const gridRef = useRef<RoomGridHandle>(null);
-  const { preferredFocusIndex, handleRoomFocus } = useGridFocusRestore({
+  const openRoom = useOpenRoom();
+  const { initialListId, markCardFocused, rearmInitialFocus } = useInitialListFocus([
+    { listId: 'favourites', count: favouriteRooms.length },
+    { listId: 'recents', count: recentRooms.length },
+    { listId: 'grid', count: visibleRooms.length },
+  ]);
+
+  const scrollGridToItem = useCallback((index: number) => {
+    gridRef.current?.scrollToItem(index);
+  }, []);
+
+  const gridFocus = useListFocusRestore({
     listId: 'grid',
     usernames: visibleUsernames,
-    gridRef,
+    scrollToIndex: scrollGridToItem,
+    wantsInitialFocus: initialListId === 'grid',
+    onCardFocus: markCardFocused,
+    onRestoreFailed: rearmInitialFocus,
   });
-  const startSession = usePlaybackSessionStore((state) => state.startSession);
   const { refetch } = snapshotQuery;
 
   const handleRefresh = useCallback(() => {
     void refetch({ cancelRefetch: false });
   }, [refetch]);
 
-  const handleRoomPress = useCallback(
-    (room: Room, index: number) => {
-      startSession('grid', visibleUsernames, index);
-      navigation.navigate('Player', { username: room.username });
+  const handleOpenSearch = useCallback(() => {
+    navigation.navigate('Search');
+  }, [navigation]);
+
+  const handleGridRoomPress = useCallback(
+    (_: Room, index: number) => {
+      openRoom('grid', visibleUsernames, index);
     },
-    [navigation, startSession, visibleUsernames],
+    [openRoom, visibleUsernames],
   );
 
   const staleReason =
@@ -74,6 +101,33 @@ export function HomeScreen({ navigation }: RootScreenProps<'Home'>) {
           isDemoData: appConfig.dataSource === 'fixtures',
         }}
         onRefresh={handleRefresh}
+        extraActions={<FocusableButton label="Search" onPress={handleOpenSearch} />}
+      />
+
+      <LibraryRowSection
+        listId="favourites"
+        title="Favourites"
+        libraryRooms={favouriteRooms}
+        layout={layout}
+        favouriteUsernames={favouriteUsernames}
+        wantsInitialFocus={initialListId === 'favourites'}
+        onCardFocus={markCardFocused}
+        onRestoreFailed={rearmInitialFocus}
+        onOpenRoom={openRoom}
+        onToggleFavourite={toggleFavouriteForRoom}
+      />
+
+      <LibraryRowSection
+        listId="recents"
+        title="Recently watched"
+        libraryRooms={recentRooms}
+        layout={layout}
+        favouriteUsernames={favouriteUsernames}
+        wantsInitialFocus={initialListId === 'recents'}
+        onCardFocus={markCardFocused}
+        onRestoreFailed={rearmInitialFocus}
+        onOpenRoom={openRoom}
+        onToggleFavourite={toggleFavouriteForRoom}
       />
 
       <FilterBar
@@ -86,9 +140,14 @@ export function HomeScreen({ navigation }: RootScreenProps<'Home'>) {
       />
 
       {snapshot && visibleRooms.length > 0 ? (
-        <AppText variant="heading" style={styles.sectionTitle}>
-          Live now <AppText tone="muted">· {formatInteger(visibleRooms.length)}</AppText>
-        </AppText>
+        <View style={styles.sectionTitleRow}>
+          <AppText variant="heading">
+            Live now <AppText tone="muted">· {formatInteger(visibleRooms.length)}</AppText>
+          </AppText>
+          <AppText variant="caption" tone="muted">
+            Hold OK on a room to add or remove a favourite
+          </AppText>
+        </View>
       ) : null}
     </View>
   );
@@ -117,10 +176,11 @@ export function HomeScreen({ navigation }: RootScreenProps<'Home'>) {
         layout={layout}
         header={header}
         placeholder={shouldShowPlaceholder ? placeholder : null}
-        preferredFocusIndex={preferredFocusIndex}
-        favouriteUsernames={NO_FAVOURITES}
-        onRoomPress={handleRoomPress}
-        onRoomFocus={handleRoomFocus}
+        preferredFocusIndex={gridFocus.preferredFocusIndex}
+        favouriteUsernames={favouriteUsernames}
+        onRoomPress={handleGridRoomPress}
+        onRoomLongPress={toggleFavouriteForRoom}
+        onRoomFocus={gridFocus.handleRoomFocus}
       />
     </View>
   );
@@ -131,7 +191,10 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
-  sectionTitle: {
+  sectionTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
     marginBottom: spacing.md,
   },
 });

@@ -3,6 +3,7 @@ import { Animated, StyleSheet, View } from 'react-native';
 
 import { formatDuration, formatInteger, formatViewerCount } from '../../../shared/format';
 import { AppText } from '../../../ui/AppText';
+import { HEART_GLYPH } from '../../../ui/glyphs';
 import { colors, radii, spacing, tvSafeArea } from '../../../ui/theme';
 
 import type { Room } from '../../rooms/model/room';
@@ -25,6 +26,7 @@ export interface PlayerOverlayProps {
   queuePosition: QueuePosition | null;
   /** The LIVE badge is shown only once video is actually playing. */
   isPlaying: boolean;
+  isFavourite: boolean;
 }
 
 function useFade(isVisible: boolean): Animated.Value {
@@ -60,6 +62,7 @@ export function PlayerOverlay({
   room,
   queuePosition,
   isPlaying,
+  isFavourite,
 }: PlayerOverlayProps) {
   const opacity = useFade(isVisible);
   const canZap = queuePosition !== null && queuePosition.total > 1;
@@ -79,6 +82,11 @@ export function PlayerOverlay({
           <AppText variant="title" numberOfLines={1} style={styles.title}>
             {room?.displayName ?? username}
           </AppText>
+          {isFavourite ? (
+            <View style={styles.favouritePill}>
+              <AppText variant="label">{HEART_GLYPH}</AppText>
+            </View>
+          ) : null}
           {queuePosition ? (
             <AppText variant="subheading" tone="muted">
               {formatInteger(queuePosition.index + 1)} / {formatInteger(queuePosition.total)}
@@ -102,6 +110,7 @@ export function PlayerOverlay({
         <View style={styles.hints}>
           {canZap ? <KeyHint keyLabel="◀ ▶" action="Switch room" /> : null}
           <KeyHint keyLabel="▲ ▼" action="Show info" />
+          <KeyHint keyLabel="HOLD OK" action={isFavourite ? 'Remove favourite' : 'Add favourite'} />
           <KeyHint keyLabel="BACK" action="Rooms" />
         </View>
       </View>
@@ -127,6 +136,12 @@ const styles = StyleSheet.create({
   },
   title: {
     flexShrink: 1,
+  },
+  favouritePill: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xxs,
+    borderRadius: radii.sm,
+    backgroundColor: colors.accentSecondary,
   },
   livePill: {
     paddingHorizontal: spacing.sm,

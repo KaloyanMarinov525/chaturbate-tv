@@ -4,9 +4,11 @@ import { Animated, Pressable, StyleSheet, View } from 'react-native';
 
 import { formatCompactCount } from '../../../shared/format';
 import { AppText } from '../../../ui/AppText';
+import { HEART_GLYPH } from '../../../ui/glyphs';
 import { colors, radii, roomCardLayout, spacing } from '../../../ui/theme';
 import { useFocusScale } from '../../../ui/useFocusScale';
 
+import type { LiveStatus } from '../model/liveStatus';
 import type { Room } from '../model/room';
 
 const LONG_PRESS_DELAY_MS = 650;
@@ -19,8 +21,11 @@ export interface RoomCardProps {
   index: number;
   width: number;
   isFavourite?: boolean;
-  /** Favourites/recents rows show offline rooms greyed out; the grid only contains live rooms. */
-  isOnline?: boolean;
+  /**
+   * Favourites/recents rows show offline rooms greyed out and hide the viewer pill until the feed
+   * has loaded ('unknown'); the grid only contains live rooms.
+   */
+  liveStatus?: LiveStatus;
   hasTVPreferredFocus?: boolean;
   onPress: RoomCardCallback;
   onLongPress?: RoomCardCallback;
@@ -32,7 +37,7 @@ function RoomCardComponent({
   index,
   width,
   isFavourite = false,
-  isOnline = true,
+  liveStatus = 'live',
   hasTVPreferredFocus = false,
   onPress,
   onLongPress,
@@ -40,6 +45,7 @@ function RoomCardComponent({
 }: RoomCardProps) {
   const { isFocused, animatedStyle, handleFocus, handleBlur } = useFocusScale();
   const thumbnailHeight = Math.round(width / roomCardLayout.thumbnailAspectRatio);
+  const isOffline = liveStatus === 'offline';
 
   const handlePress = useCallback(() => {
     onPress(room, index);
@@ -63,7 +69,7 @@ function RoomCardComponent({
       onBlur={handleBlur}
       hasTVPreferredFocus={hasTVPreferredFocus}
       accessibilityRole="button"
-      accessibilityLabel={`${room.displayName}, ${formatCompactCount(room.viewerCount)} viewers`}
+      accessibilityLabel={describeCard(room, liveStatus, isFavourite)}
     >
       <Animated.View style={[{ width }, animatedStyle]}>
         <View
@@ -75,7 +81,7 @@ function RoomCardComponent({
         >
           <Image
             source={room.thumbnailUrl ? { uri: room.thumbnailUrl } : null}
-            style={[styles.thumbnail, !isOnline && styles.thumbnailOffline]}
+            style={[styles.thumbnail, isOffline && styles.thumbnailOffline]}
             contentFit="cover"
             transition={180}
             cachePolicy="memory-disk"
@@ -84,15 +90,17 @@ function RoomCardComponent({
 
           <View style={styles.topBadges}>
             {room.isHd ? <Badge label="HD" /> : null}
-            {isFavourite ? <Badge label="♥" tone="favourite" /> : null}
+            {isFavourite ? <Badge label={HEART_GLYPH} tone="favourite" /> : null}
           </View>
 
-          <View style={styles.viewerPill}>
-            <View style={[styles.statusDot, !isOnline && styles.statusDotOffline]} />
-            <AppText variant="caption">
-              {isOnline ? formatCompactCount(room.viewerCount) : 'Offline'}
-            </AppText>
-          </View>
+          {liveStatus === 'unknown' ? null : (
+            <View style={styles.viewerPill}>
+              <View style={[styles.statusDot, isOffline && styles.statusDotOffline]} />
+              <AppText variant="caption">
+                {isOffline ? 'Offline' : formatCompactCount(room.viewerCount)}
+              </AppText>
+            </View>
+          )}
         </View>
 
         <View style={styles.meta}>
@@ -112,6 +120,15 @@ function RoomCardComponent({
       </Animated.View>
     </Pressable>
   );
+}
+
+function describeCard(room: Room, liveStatus: LiveStatus, isFavourite: boolean): string {
+  const statusText =
+    liveStatus === 'live' ? `${formatCompactCount(room.viewerCount)} viewers` : liveStatus;
+
+  return [room.displayName, statusText, isFavourite ? 'favourite' : null]
+    .filter((part) => part !== null)
+    .join(', ');
 }
 
 function Badge({ label, tone = 'neutral' }: { label: string; tone?: 'neutral' | 'favourite' }) {

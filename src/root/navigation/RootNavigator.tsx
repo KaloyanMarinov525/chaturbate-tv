@@ -3,6 +3,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { HomeScreen } from '../../features/home/HomeScreen';
 import { PlayerScreen } from '../../features/player/PlayerScreen';
+import { SearchScreen } from '../../features/search/SearchScreen';
 import { colors } from '../../ui/theme';
 
 import type { RootStackParamList } from './routes';
@@ -34,6 +35,7 @@ export function RootNavigator() {
         }}
       >
         <Stack.Screen name="Home" component={HomeScreen} />
+        <Stack.Screen name="Search" component={SearchScreen} />
         <Stack.Screen name="Player" component={PlayerScreen} />
       </Stack.Navigator>
     </NavigationContainer>
