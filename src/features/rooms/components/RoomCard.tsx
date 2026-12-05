@@ -1,0 +1,186 @@
+import { Image } from 'expo-image';
+import { memo, useCallback } from 'react';
+import { Animated, Pressable, StyleSheet, View } from 'react-native';
+
+import { formatCompactCount } from '../../../shared/format';
+import { AppText } from '../../../ui/AppText';
+import { colors, radii, roomCardLayout, spacing } from '../../../ui/theme';
+import { useFocusScale } from '../../../ui/useFocusScale';
+
+import type { Room } from '../model/room';
+
+const LONG_PRESS_DELAY_MS = 650;
+
+export type RoomCardCallback = (room: Room, index: number) => void;
+
+export interface RoomCardProps {
+  room: Room;
+  /** Position in the list the card belongs to; passed back through every callback. */
+  index: number;
+  width: number;
+  isFavourite?: boolean;
+  /** Favourites/recents rows show offline rooms greyed out; the grid only contains live rooms. */
+  isOnline?: boolean;
+  hasTVPreferredFocus?: boolean;
+  onPress: RoomCardCallback;
+  onLongPress?: RoomCardCallback;
+  onFocus?: RoomCardCallback;
+}
+
+function RoomCardComponent({
+  room,
+  index,
+  width,
+  isFavourite = false,
+  isOnline = true,
+  hasTVPreferredFocus = false,
+  onPress,
+  onLongPress,
+  onFocus,
+}: RoomCardProps) {
+  const { isFocused, animatedStyle, handleFocus, handleBlur } = useFocusScale();
+  const thumbnailHeight = Math.round(width / roomCardLayout.thumbnailAspectRatio);
+
+  const handlePress = useCallback(() => {
+    onPress(room, index);
+  }, [index, onPress, room]);
+
+  const handleLongPress = useCallback(() => {
+    onLongPress?.(room, index);
+  }, [index, onLongPress, room]);
+
+  const handleCardFocus = useCallback(() => {
+    handleFocus();
+    onFocus?.(room, index);
+  }, [handleFocus, index, onFocus, room]);
+
+  return (
+    <Pressable
+      onPress={handlePress}
+      onLongPress={onLongPress ? handleLongPress : undefined}
+      delayLongPress={LONG_PRESS_DELAY_MS}
+      onFocus={handleCardFocus}
+      onBlur={handleBlur}
+      hasTVPreferredFocus={hasTVPreferredFocus}
+      accessibilityRole="button"
+      accessibilityLabel={`${room.displayName}, ${formatCompactCount(room.viewerCount)} viewers`}
+    >
+      <Animated.View style={[{ width }, animatedStyle]}>
+        <View
+          style={[
+            styles.thumbnailFrame,
+            { height: thumbnailHeight },
+            isFocused && styles.thumbnailFrameFocused,
+          ]}
+        >
+          <Image
+            source={room.thumbnailUrl ? { uri: room.thumbnailUrl } : null}
+            style={[styles.thumbnail, !isOnline && styles.thumbnailOffline]}
+            contentFit="cover"
+            transition={180}
+            cachePolicy="memory-disk"
+            recyclingKey={room.username}
+          />
+
+          <View style={styles.topBadges}>
+            {room.isHd ? <Badge label="HD" /> : null}
+            {isFavourite ? <Badge label="♥" tone="favourite" /> : null}
+          </View>
+
+          <View style={styles.viewerPill}>
+            <View style={[styles.statusDot, !isOnline && styles.statusDotOffline]} />
+            <AppText variant="caption">
+              {isOnline ? formatCompactCount(room.viewerCount) : 'Offline'}
+            </AppText>
+          </View>
+        </View>
+
+        <View style={styles.meta}>
+          <AppText
+            variant="subheading"
+            numberOfLines={1}
+            tone={isFocused ? 'primary' : 'secondary'}
+          >
+            {room.displayName}
+          </AppText>
+          {isFocused && room.subject ? (
+            <AppText variant="caption" tone="muted" numberOfLines={1}>
+              {room.subject}
+            </AppText>
+          ) : null}
+        </View>
+      </Animated.View>
+    </Pressable>
+  );
+}
+
+function Badge({ label, tone = 'neutral' }: { label: string; tone?: 'neutral' | 'favourite' }) {
+  return (
+    <View style={[styles.badge, tone === 'favourite' && styles.badgeFavourite]}>
+      <AppText variant="caption">{label}</AppText>
+    </View>
+  );
+}
+
+export const RoomCard = memo(RoomCardComponent);
+
+const styles = StyleSheet.create({
+  thumbnailFrame: {
+    borderRadius: radii.md,
+    overflow: 'hidden',
+    backgroundColor: colors.surface,
+    borderWidth: 3,
+    borderColor: 'transparent',
+  },
+  thumbnailFrameFocused: {
+    borderColor: colors.focusRing,
+  },
+  thumbnail: {
+    flex: 1,
+  },
+  thumbnailOffline: {
+    opacity: 0.35,
+  },
+  topBadges: {
+    position: 'absolute',
+    top: spacing.sm,
+    right: spacing.sm,
+    flexDirection: 'row',
+    gap: spacing.xs,
+  },
+  badge: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xxs,
+    borderRadius: radii.sm,
+    backgroundColor: colors.scrim,
+  },
+  badgeFavourite: {
+    backgroundColor: colors.accentSecondary,
+  },
+  viewerPill: {
+    position: 'absolute',
+    left: spacing.sm,
+    bottom: spacing.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xxs,
+    borderRadius: radii.pill,
+    backgroundColor: colors.scrim,
+  },
+  statusDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: colors.live,
+  },
+  statusDotOffline: {
+    backgroundColor: colors.offline,
+  },
+  meta: {
+    height: roomCardLayout.metaHeight,
+    paddingTop: spacing.sm,
+    paddingHorizontal: spacing.xxs,
+  },
+});
