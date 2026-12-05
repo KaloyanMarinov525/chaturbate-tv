@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { AppText } from '../AppText';
+import { AppText } from '@/components/atoms/AppText';
 
 import { styles } from './Badge.styles';
 

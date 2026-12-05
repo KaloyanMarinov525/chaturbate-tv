@@ -1,6 +1,6 @@
-import type { CardGridLayout } from '../../../features/rooms/hooks/useCardGridLayout';
-import type { Room } from '../../../features/rooms/model/room';
-import type { RoomCardCallback } from '../../molecules/RoomCard';
+import type { RoomCardCallback } from '@/components/molecules/RoomCard';
+import type { CardGridLayout } from '@/features/rooms/hooks/useCardGridLayout';
+import type { Room } from '@/features/rooms/model/room';
 import type { ReactElement, Ref } from 'react';
 
 export interface RoomGridHandle {

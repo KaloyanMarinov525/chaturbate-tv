@@ -2,9 +2,9 @@ import { useCallback, useState } from 'react';
 import { useTVEventHandler } from 'react-native';
 import { useThrottledCallback } from 'use-debounce';
 
-import { createKeyPressFilter, toPlayerCommand } from '../model/remoteCommands';
+import { createKeyPressFilter, toPlayerCommand } from '@/features/player/model/remoteCommands';
 
-import type { ZapDirection } from '../model/playbackQueue';
+import type { ZapDirection } from '@/features/player/model/playbackQueue';
 import type { TVRemoteEvent } from 'react-native';
 
 /** Held Left/Right repeats quickly; this keeps zapping through rooms at a readable pace. */

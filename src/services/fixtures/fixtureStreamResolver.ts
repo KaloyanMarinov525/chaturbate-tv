@@ -1,11 +1,11 @@
 // Stream resolver for `EXPO_PUBLIC_DATA_SOURCE=fixtures`. Plays public HLS test streams and maps
 // the special demo usernames to each non-playable state, so every player screen can be checked
 // on an emulator without touching the real site.
-import { normalizeUsername } from '../../features/rooms/model/room';
+import { normalizeUsername } from '@/features/rooms/model/room';
 
 import { FIXTURE_SPECIAL_USERNAMES } from './fixtureRooms';
 
-import type { StreamResolution, StreamResolver } from '../streamResolver';
+import type { StreamResolution, StreamResolver } from '@/services/streamResolver';
 
 /**
  * Long-lived public test streams (Mux, Apple). All use 16:9 ladders like real rooms; a 224x100

@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 
-import { formatDuration, formatInteger, formatViewerCount } from '../../../shared/format';
-import { HEART_GLYPH } from '../../../theme/glyphs';
-import { scrimStrongOpacity } from '../../../theme/theme';
-import { AppText } from '../../atoms/AppText';
-import { VerticalFade } from '../../atoms/VerticalFade';
-import { KeyHint } from '../../molecules/KeyHint';
+import { AppText } from '@/components/atoms/AppText';
+import { VerticalFade } from '@/components/atoms/VerticalFade';
+import { KeyHint } from '@/components/molecules/KeyHint';
+import { formatDuration, formatInteger, formatViewerCount } from '@/shared/format';
+import { HEART_GLYPH } from '@/theme/glyphs';
+import { scrimStrongOpacity } from '@/theme/theme';
 
 import { FADE_DURATION_MS, PANEL_FADE_HEIGHT } from './PlayerOverlay.constants';
 import { styles } from './PlayerOverlay.styles';

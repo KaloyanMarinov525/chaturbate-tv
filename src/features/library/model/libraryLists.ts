@@ -3,8 +3,8 @@ import { z } from 'zod';
 import { entryToOfflineRoom, libraryEntrySchema } from './libraryEntry';
 
 import type { LibraryEntry } from './libraryEntry';
-import type { LiveStatus } from '../../rooms/model/liveStatus';
-import type { Room } from '../../rooms/model/room';
+import type { LiveStatus } from '@/features/rooms/model/liveStatus';
+import type { Room } from '@/features/rooms/model/room';
 
 export const LIBRARY_DOCUMENT_VERSION = 1;
 export const RECENTS_LIMIT = 20;

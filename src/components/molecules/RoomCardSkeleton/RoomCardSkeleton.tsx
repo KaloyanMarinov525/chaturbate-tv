@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 
-import { roomCardLayout } from '../../../theme/theme';
-import { Skeleton } from '../../atoms/Skeleton';
+import { Skeleton } from '@/components/atoms/Skeleton';
+import { roomCardLayout } from '@/theme/theme';
 
 import { styles } from './RoomCardSkeleton.styles';
 

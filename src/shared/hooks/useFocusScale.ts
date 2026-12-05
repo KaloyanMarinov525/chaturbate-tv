@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Animated, Easing } from 'react-native';
 
-import { focusAnimation } from '../../theme/theme';
+import { focusAnimation } from '@/theme/theme';
 
 export interface FocusScale {
   isFocused: boolean;

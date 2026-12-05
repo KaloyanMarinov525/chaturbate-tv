@@ -1,8 +1,12 @@
 import { create } from 'zustand';
 
-import { getAdjacentIndex } from '../model/playbackQueue';
+import { getAdjacentIndex } from '@/features/player/model/playbackQueue';
 
-import type { FocusRestoreTarget, RoomListId, ZapDirection } from '../model/playbackQueue';
+import type {
+  FocusRestoreTarget,
+  RoomListId,
+  ZapDirection,
+} from '@/features/player/model/playbackQueue';
 
 interface PlaybackSessionState {
   listId: RoomListId | null;

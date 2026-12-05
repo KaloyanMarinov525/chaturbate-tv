@@ -1,4 +1,4 @@
-import type { RoomGridProps } from '../../organisms/RoomGrid';
+import type { RoomGridProps } from '@/components/organisms/RoomGrid';
 import type { ReactNode } from 'react';
 
 export interface SearchTemplateProps {

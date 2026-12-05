@@ -1,4 +1,4 @@
-import { createMmkvKeyValueStore } from '../../../services/storage/mmkvKeyValueStore';
+import { createMmkvKeyValueStore } from '@/services/storage/mmkvKeyValueStore';
 
 import { createPersistedEntryList } from './persistedEntryList';
 

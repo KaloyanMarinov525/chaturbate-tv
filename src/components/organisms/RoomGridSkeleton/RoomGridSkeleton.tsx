@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { RoomCardSkeleton } from '../../molecules/RoomCardSkeleton';
+import { RoomCardSkeleton } from '@/components/molecules/RoomCardSkeleton';
 
 import { styles } from './RoomGridSkeleton.styles';
 

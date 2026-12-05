@@ -1,12 +1,12 @@
 import { useCallback, useMemo, useRef } from 'react';
 import { View } from 'react-native';
 
-import { useListFocusRestore } from '../../../features/rooms/hooks/useListFocusRestore';
-import { LibraryRow } from '../LibraryRow';
+import { LibraryRow } from '@/components/organisms/LibraryRow';
+import { useListFocusRestore } from '@/features/rooms/hooks/useListFocusRestore';
 
-import type { LibraryRowHandle } from '../LibraryRow';
 import type { LibraryRowSectionProps } from './LibraryRowSection.types';
-import type { Room } from '../../../features/rooms/model/room';
+import type { LibraryRowHandle } from '@/components/organisms/LibraryRow';
+import type { Room } from '@/features/rooms/model/room';
 import type { LayoutChangeEvent } from 'react-native';
 
 /** A favourites/recents row with its own focus restore; renders nothing when empty. */

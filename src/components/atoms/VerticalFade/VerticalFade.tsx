@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { scrimRgb } from '../../../theme/theme';
+import { scrimRgb } from '@/theme/theme';
 
 import { BAND_COUNT } from './VerticalFade.constants';
 import { styles } from './VerticalFade.styles';

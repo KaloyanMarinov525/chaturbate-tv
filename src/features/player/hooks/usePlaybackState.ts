@@ -1,8 +1,8 @@
 import { useCallback, useRef, useState } from 'react';
 
-import { classifyPlaybackError } from '../model/playbackErrors';
+import { classifyPlaybackError } from '@/features/player/model/playbackErrors';
 
-import type { PlaybackFailure, VideoErrorLike } from '../model/playbackErrors';
+import type { PlaybackFailure, VideoErrorLike } from '@/features/player/model/playbackErrors';
 
 /** At most one silent re-resolve per room in this window; after that the error is shown. */
 export const AUTO_RECOVERY_COOLDOWN_MS = 20_000;

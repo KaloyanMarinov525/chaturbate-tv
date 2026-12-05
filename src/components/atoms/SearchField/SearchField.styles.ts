@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { colors, radii, spacing, typography } from '../../../theme/theme';
+import { colors, radii, spacing, typography } from '@/theme/theme';
 
 export const styles = StyleSheet.create({
   field: {

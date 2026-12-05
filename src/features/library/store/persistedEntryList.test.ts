@@ -1,9 +1,9 @@
-import { createMemoryKeyValueStore } from '../../../services/storage/keyValueStore';
-import { encodeLibraryDocument, toggleEntry } from '../model/libraryLists';
+import { encodeLibraryDocument, toggleEntry } from '@/features/library/model/libraryLists';
+import { createMemoryKeyValueStore } from '@/services/storage/keyValueStore';
 
 import { createPersistedEntryList } from './persistedEntryList';
 
-import type { LibraryEntry } from '../model/libraryEntry';
+import type { LibraryEntry } from '@/features/library/model/libraryEntry';
 
 const ALPHA: LibraryEntry = {
   username: 'alpha',

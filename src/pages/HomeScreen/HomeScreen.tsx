@@ -1,29 +1,29 @@
 import { useIsFocused } from '@react-navigation/native';
 import { useCallback, useRef } from 'react';
 
-import { FocusableButton } from '../../components/atoms/FocusableButton';
-import { SectionTitle } from '../../components/molecules/SectionTitle';
-import { FilterBar } from '../../components/organisms/FilterBar';
-import { HomeGridPlaceholder } from '../../components/organisms/HomeGridPlaceholder';
-import { HomeHeader } from '../../components/organisms/HomeHeader';
-import { LibraryRowSection } from '../../components/organisms/LibraryRowSection';
-import { HomeTemplate } from '../../components/templates/HomeTemplate';
-import { env } from '../../config/env';
-import { useBackToTop } from '../../features/home/hooks/useBackToTop';
-import { useHomeRooms } from '../../features/home/hooks/useHomeRooms';
-import { useInitialListFocus } from '../../features/home/hooks/useInitialListFocus';
-import { useRoomFilters } from '../../features/home/hooks/useRoomFilters';
-import { toggleFavouriteRoom } from '../../features/library/hooks/useLibrary';
-import { useLibraryRooms } from '../../features/library/hooks/useLibraryRooms';
-import { useOpenRoom } from '../../features/player/hooks/useOpenRoom';
-import { describeFeedError } from '../../features/rooms/api/describeFeedError';
-import { useCardGridLayout } from '../../features/rooms/hooks/useCardGridLayout';
-import { useListFocusRestore } from '../../features/rooms/hooks/useListFocusRestore';
-import { useRoomsSnapshot } from '../../features/rooms/hooks/useRoomsSnapshot';
+import { FocusableButton } from '@/components/atoms/FocusableButton';
+import { SectionTitle } from '@/components/molecules/SectionTitle';
+import { FilterBar } from '@/components/organisms/FilterBar';
+import { HomeGridPlaceholder } from '@/components/organisms/HomeGridPlaceholder';
+import { HomeHeader } from '@/components/organisms/HomeHeader';
+import { LibraryRowSection } from '@/components/organisms/LibraryRowSection';
+import { HomeTemplate } from '@/components/templates/HomeTemplate';
+import { env } from '@/config/env';
+import { useBackToTop } from '@/features/home/hooks/useBackToTop';
+import { useHomeRooms } from '@/features/home/hooks/useHomeRooms';
+import { useInitialListFocus } from '@/features/home/hooks/useInitialListFocus';
+import { useRoomFilters } from '@/features/home/hooks/useRoomFilters';
+import { toggleFavouriteRoom } from '@/features/library/hooks/useLibrary';
+import { useLibraryRooms } from '@/features/library/hooks/useLibraryRooms';
+import { useOpenRoom } from '@/features/player/hooks/useOpenRoom';
+import { describeFeedError } from '@/features/rooms/api/describeFeedError';
+import { useCardGridLayout } from '@/features/rooms/hooks/useCardGridLayout';
+import { useListFocusRestore } from '@/features/rooms/hooks/useListFocusRestore';
+import { useRoomsSnapshot } from '@/features/rooms/hooks/useRoomsSnapshot';
 
-import type { RoomGridHandle } from '../../components/organisms/RoomGrid';
-import type { Room } from '../../features/rooms/model/room';
-import type { RootScreenProps } from '../../root/navigation/routes';
+import type { RoomGridHandle } from '@/components/organisms/RoomGrid';
+import type { Room } from '@/features/rooms/model/room';
+import type { RootScreenProps } from '@/root/navigation/routes';
 
 export const HomeScreen = ({ navigation }: RootScreenProps<'Home'>) => {
   const isScreenFocused = useIsFocused();

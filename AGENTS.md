@@ -28,12 +28,16 @@ Native Android TV app (tvOS kept buildable) built with Expo SDK 58 + `react-nati
 - Tests sit next to the file they test (`format.ts` + `format.test.ts`), never in `__tests__/`.
   Test data goes next to the code it describes as `*.fixtures.ts`.
 - `import type` for type-only imports; import groups alphabetised.
+- Imports from outside the file's own folder use the `@/` alias for `src/`
+  (`@/features/rooms/model/room`); `./` only for siblings. `../` is a lint error, and so is a
+  circular import (`import/no-cycle`). There is no catch-all barrel such as `@/components`:
+  import each component from its own folder.
 
 ## UI structure: Atomic Design
 
 UI follows https://atomicdesign.bradfrost.com/chapter-2/. Every component has its own folder with
 an `index.ts` (`export *` from the component, `export type *` from its types). Import a component
-through its folder (`../../atoms/AppText`), never a file inside another component's folder.
+through its folder (`@/components/atoms/AppText`), never a file inside another component's folder.
 
 | Level     | Where                       | What belongs there                                                                         |
 | --------- | --------------------------- | ------------------------------------------------------------------------------------------ |

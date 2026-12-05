@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 
-import { AppText } from '../../atoms/AppText';
-import { RoomGrid } from '../../organisms/RoomGrid';
+import { AppText } from '@/components/atoms/AppText';
+import { RoomGrid } from '@/components/organisms/RoomGrid';
 
 import { styles } from './SearchTemplate.styles';
 

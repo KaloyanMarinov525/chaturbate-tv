@@ -1,6 +1,6 @@
-import type { LibraryRoom } from '../../../features/library/model/libraryLists';
-import type { CardGridLayout } from '../../../features/rooms/hooks/useCardGridLayout';
-import type { RoomCardCallback } from '../../molecules/RoomCard';
+import type { RoomCardCallback } from '@/components/molecules/RoomCard';
+import type { LibraryRoom } from '@/features/library/model/libraryLists';
+import type { CardGridLayout } from '@/features/rooms/hooks/useCardGridLayout';
 import type { Ref } from 'react';
 
 export interface LibraryRowHandle {

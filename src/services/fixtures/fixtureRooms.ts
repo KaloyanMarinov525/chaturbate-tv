@@ -1,7 +1,7 @@
 // Synthetic demo data for `EXPO_PUBLIC_DATA_SOURCE=fixtures`: lets the whole UI (focus, filters,
 // player states) be exercised without touching the real feed. Content is deliberately neutral.
-import type { RoomsDataSource } from '../../features/rooms/api/roomsDataSource';
-import type { Room, RoomGender, RoomsSnapshot } from '../../features/rooms/model/room';
+import type { RoomsDataSource } from '@/features/rooms/api/roomsDataSource';
+import type { Room, RoomGender, RoomsSnapshot } from '@/features/rooms/model/room';
 
 /** Usernames the fixture stream resolver maps to non-playable states. */
 export const FIXTURE_SPECIAL_USERNAMES = {

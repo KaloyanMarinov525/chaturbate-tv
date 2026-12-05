@@ -1,12 +1,12 @@
-import { env } from '../config/env';
-import { createLiveRoomsDataSource } from '../features/rooms/api/roomsDataSource';
+import { env } from '@/config/env';
+import { createLiveRoomsDataSource } from '@/features/rooms/api/roomsDataSource';
 
 import { createFixtureRoomsDataSource } from './fixtures/fixtureRooms';
 import { createFixtureStreamResolver } from './fixtures/fixtureStreamResolver';
 import { createStreamResolver } from './streamResolver';
 
 import type { StreamResolver } from './streamResolver';
-import type { RoomsDataSource } from '../features/rooms/api/roomsDataSource';
+import type { RoomsDataSource } from '@/features/rooms/api/roomsDataSource';
 
 const isFixtureMode = env.EXPO_PUBLIC_DATA_SOURCE === 'fixtures';
 

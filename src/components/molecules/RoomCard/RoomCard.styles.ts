@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { colors, radii, roomCardLayout, spacing } from '../../../theme/theme';
+import { colors, radii, roomCardLayout, spacing } from '@/theme/theme';
 
 export const styles = StyleSheet.create({
   thumbnailFrame: {

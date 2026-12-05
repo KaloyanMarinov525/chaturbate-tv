@@ -1,6 +1,6 @@
 import { ScrollView, View } from 'react-native';
 
-import { FocusableButton } from '../../atoms/FocusableButton';
+import { FocusableButton } from '@/components/atoms/FocusableButton';
 
 import { GENDER_OPTIONS, SORT_OPTIONS } from './FilterBar.constants';
 import { styles } from './FilterBar.styles';

@@ -1,4 +1,4 @@
-import { colors } from '../../../theme/theme';
+import { colors } from '@/theme/theme';
 
 import type { TextTone } from './AppText.types';
 

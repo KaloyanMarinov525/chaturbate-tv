@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { roomsDataSource } from '../../../services/appServices';
-import { isFeedError } from '../api/feedError';
+import { isFeedError } from '@/features/rooms/api/feedError';
+import { roomsDataSource } from '@/services/appServices';
 
 export const ROOMS_SNAPSHOT_REFRESH_INTERVAL_MS = 2 * 60_000;
 

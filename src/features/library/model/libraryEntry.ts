@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
-import { normalizeUsername } from '../../rooms/model/room';
+import { normalizeUsername } from '@/features/rooms/model/room';
 
-import type { Room } from '../../rooms/model/room';
+import type { Room } from '@/features/rooms/model/room';
 
 /**
  * A remembered room (favourite or recently watched). Name and thumbnail are kept so the room can

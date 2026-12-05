@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 
-import { colors, radii, spacing } from '../../../theme/theme';
-import { PLAYER_OVERLAY_PANEL_HEIGHT } from '../PlayerOverlay';
+import { PLAYER_OVERLAY_PANEL_HEIGHT } from '@/components/organisms/PlayerOverlay';
+import { colors, radii, spacing } from '@/theme/theme';
 
 export const styles = StyleSheet.create({
   centered: {

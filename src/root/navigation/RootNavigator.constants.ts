@@ -1,6 +1,6 @@
 import { DarkTheme } from '@react-navigation/native';
 
-import { colors } from '../../theme/theme';
+import { colors } from '@/theme/theme';
 
 import type { Theme } from '@react-navigation/native';
 

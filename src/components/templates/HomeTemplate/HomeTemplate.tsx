@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { RoomGrid } from '../../organisms/RoomGrid';
+import { RoomGrid } from '@/components/organisms/RoomGrid';
 
 import { styles } from './HomeTemplate.styles';
 

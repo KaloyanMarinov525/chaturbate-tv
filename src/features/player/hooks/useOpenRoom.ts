@@ -1,9 +1,9 @@
 import { useNavigation } from '@react-navigation/native';
 import { useCallback } from 'react';
 
-import { usePlaybackSessionStore } from '../store/playbackSessionStore';
+import { usePlaybackSessionStore } from '@/features/player/store/playbackSessionStore';
 
-import type { RoomListId } from '../model/playbackQueue';
+import type { RoomListId } from '@/features/player/model/playbackQueue';
 
 export type OpenRoom = (listId: RoomListId, usernames: readonly string[], index: number) => void;
 

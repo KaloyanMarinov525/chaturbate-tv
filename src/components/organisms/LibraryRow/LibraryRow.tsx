@@ -1,15 +1,15 @@
 import { useCallback, useImperativeHandle, useRef } from 'react';
 import { FlatList, View } from 'react-native';
 
-import { formatInteger } from '../../../shared/format';
-import { tvSafeArea } from '../../../theme/theme';
-import { AppText } from '../../atoms/AppText';
-import { RoomCard } from '../../molecules/RoomCard';
+import { AppText } from '@/components/atoms/AppText';
+import { RoomCard } from '@/components/molecules/RoomCard';
+import { formatInteger } from '@/shared/format';
+import { tvSafeArea } from '@/theme/theme';
 
 import { styles } from './LibraryRow.styles';
 
 import type { LibraryRowProps } from './LibraryRow.types';
-import type { LibraryRoom } from '../../../features/library/model/libraryLists';
+import type { LibraryRoom } from '@/features/library/model/libraryLists';
 import type { ListRenderItemInfo } from 'react-native';
 
 export const LibraryRow = ({

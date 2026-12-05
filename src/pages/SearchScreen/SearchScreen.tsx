@@ -1,26 +1,23 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 
-import { FocusableButton } from '../../components/atoms/FocusableButton';
-import { SearchField } from '../../components/atoms/SearchField';
-import { SectionTitle } from '../../components/molecules/SectionTitle';
-import { TagChipRow } from '../../components/molecules/TagChipRow';
-import { SearchPlaceholder } from '../../components/organisms/SearchPlaceholder';
-import { SearchTemplate } from '../../components/templates/SearchTemplate';
-import {
-  toggleFavouriteRoom,
-  useFavouriteUsernames,
-} from '../../features/library/hooks/useLibrary';
-import { useOpenRoom } from '../../features/player/hooks/useOpenRoom';
-import { useCardGridLayout } from '../../features/rooms/hooks/useCardGridLayout';
-import { useListFocusRestore } from '../../features/rooms/hooks/useListFocusRestore';
-import { useRoomsSnapshot } from '../../features/rooms/hooks/useRoomsSnapshot';
-import { selectPopularTags } from '../../features/rooms/model/selectors';
-import { useRoomSearch } from '../../features/search/hooks/useRoomSearch';
+import { FocusableButton } from '@/components/atoms/FocusableButton';
+import { SearchField } from '@/components/atoms/SearchField';
+import { SectionTitle } from '@/components/molecules/SectionTitle';
+import { TagChipRow } from '@/components/molecules/TagChipRow';
+import { SearchPlaceholder } from '@/components/organisms/SearchPlaceholder';
+import { SearchTemplate } from '@/components/templates/SearchTemplate';
+import { toggleFavouriteRoom, useFavouriteUsernames } from '@/features/library/hooks/useLibrary';
+import { useOpenRoom } from '@/features/player/hooks/useOpenRoom';
+import { useCardGridLayout } from '@/features/rooms/hooks/useCardGridLayout';
+import { useListFocusRestore } from '@/features/rooms/hooks/useListFocusRestore';
+import { useRoomsSnapshot } from '@/features/rooms/hooks/useRoomsSnapshot';
+import { selectPopularTags } from '@/features/rooms/model/selectors';
+import { useRoomSearch } from '@/features/search/hooks/useRoomSearch';
 
 import { SUGGESTED_TAG_LIMIT } from './SearchScreen.constants';
 
-import type { RoomGridHandle } from '../../components/organisms/RoomGrid';
-import type { Room } from '../../features/rooms/model/room';
+import type { RoomGridHandle } from '@/components/organisms/RoomGrid';
+import type { Room } from '@/features/rooms/model/room';
 
 export const SearchScreen = () => {
   const [query, setQuery] = useState('');

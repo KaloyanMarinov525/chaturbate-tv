@@ -1,8 +1,8 @@
-import { toDisplayText } from '../../../shared/text';
-import { normalizeUsername } from '../model/room';
+import { normalizeUsername } from '@/features/rooms/model/room';
+import { toDisplayText } from '@/shared/text';
 
 import type { ApiRoom } from './onlineRoomsSchema';
-import type { Room, RoomGender, RoomShow } from '../model/room';
+import type { Room, RoomGender, RoomShow } from '@/features/rooms/model/room';
 
 const GENDER_BY_API_CODE: Readonly<Record<string, RoomGender>> = {
   f: 'female',

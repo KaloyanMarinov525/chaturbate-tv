@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 import Video from 'react-native-video';
 
-import { colors } from '../../../theme/theme';
+import { colors } from '@/theme/theme';
 
 import { LIVE_BUFFER_CONFIG } from './VideoSurface.constants';
 

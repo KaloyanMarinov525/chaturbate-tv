@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 
-import type { RoomListId } from '../../player/model/playbackQueue';
+import type { RoomListId } from '@/features/player/model/playbackQueue';
 
 export interface ListSize {
   listId: RoomListId;

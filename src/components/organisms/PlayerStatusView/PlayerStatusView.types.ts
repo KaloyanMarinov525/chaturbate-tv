@@ -1,4 +1,4 @@
-import type { PlayerStatus } from '../../../features/player/model/playerStatus';
+import type { PlayerStatus } from '@/features/player/model/playerStatus';
 
 export interface PlayerStatusViewProps {
   status: PlayerStatus;

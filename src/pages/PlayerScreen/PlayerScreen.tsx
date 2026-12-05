@@ -1,24 +1,24 @@
 import { useCallback } from 'react';
 import { useDebounce } from 'use-debounce';
 
-import { PlayerOverlay } from '../../components/organisms/PlayerOverlay';
-import { PlayerStage } from '../../components/organisms/PlayerStage';
-import { PlayerStatusView } from '../../components/organisms/PlayerStatusView';
-import { PlayerTemplate } from '../../components/templates/PlayerTemplate';
-import { useOverlayVisibility } from '../../features/player/hooks/useOverlayVisibility';
-import { usePlaybackState } from '../../features/player/hooks/usePlaybackState';
-import { usePlayerLibrary } from '../../features/player/hooks/usePlayerLibrary';
-import { usePlayerRemote } from '../../features/player/hooks/usePlayerRemote';
-import { useQueuePosition } from '../../features/player/hooks/useQueuePosition';
-import { useResolvedStream } from '../../features/player/hooks/useResolvedStream';
-import { useRoomDetails } from '../../features/player/hooks/useRoomDetails';
-import { derivePlayerStatus } from '../../features/player/model/playerStatus';
-import { usePlaybackSessionStore } from '../../features/player/store/playbackSessionStore';
+import { PlayerOverlay } from '@/components/organisms/PlayerOverlay';
+import { PlayerStage } from '@/components/organisms/PlayerStage';
+import { PlayerStatusView } from '@/components/organisms/PlayerStatusView';
+import { PlayerTemplate } from '@/components/templates/PlayerTemplate';
+import { useOverlayVisibility } from '@/features/player/hooks/useOverlayVisibility';
+import { usePlaybackState } from '@/features/player/hooks/usePlaybackState';
+import { usePlayerLibrary } from '@/features/player/hooks/usePlayerLibrary';
+import { usePlayerRemote } from '@/features/player/hooks/usePlayerRemote';
+import { useQueuePosition } from '@/features/player/hooks/useQueuePosition';
+import { useResolvedStream } from '@/features/player/hooks/useResolvedStream';
+import { useRoomDetails } from '@/features/player/hooks/useRoomDetails';
+import { derivePlayerStatus } from '@/features/player/model/playerStatus';
+import { usePlaybackSessionStore } from '@/features/player/store/playbackSessionStore';
 
 import { ZAP_SETTLE_MS } from './PlayerScreen.constants';
 
-import type { ZapDirection } from '../../features/player/model/playbackQueue';
-import type { RootScreenProps } from '../../root/navigation/routes';
+import type { ZapDirection } from '@/features/player/model/playbackQueue';
+import type { RootScreenProps } from '@/root/navigation/routes';
 
 export const PlayerScreen = ({ navigation, route }: RootScreenProps<'Player'>) => {
   const { username } = route.params;

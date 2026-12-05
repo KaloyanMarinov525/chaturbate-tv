@@ -1,7 +1,7 @@
-import type { LibraryRoom } from '../../../features/library/model/libraryLists';
-import type { RoomListId } from '../../../features/player/model/playbackQueue';
-import type { CardGridLayout } from '../../../features/rooms/hooks/useCardGridLayout';
-import type { Room } from '../../../features/rooms/model/room';
+import type { LibraryRoom } from '@/features/library/model/libraryLists';
+import type { RoomListId } from '@/features/player/model/playbackQueue';
+import type { CardGridLayout } from '@/features/rooms/hooks/useCardGridLayout';
+import type { Room } from '@/features/rooms/model/room';
 
 export interface LibraryRowSectionProps {
   listId: Extract<RoomListId, 'favourites' | 'recents'>;

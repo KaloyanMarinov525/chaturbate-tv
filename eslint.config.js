@@ -5,6 +5,15 @@ const globals = require('globals');
 
 const SHORT_NAME_EXCEPTIONS = ['id', 'to', 'up', 'ok', 'tv', 'ms', '_'];
 
+// React 19: `ref` is a regular prop (see RoomGrid), so forwardRef is not needed.
+const REACT_19_RESTRICTED_IMPORTS = [
+  {
+    name: 'react',
+    importNames: ['forwardRef', 'ElementRef'],
+    message: 'React 19 passes `ref` as a prop: type it as `ref?: Ref<…>` instead.',
+  },
+];
+
 module.exports = defineConfig([
   globalIgnores(['node_modules/', 'android/', 'ios/', 'dist/', '.expo/', 'coverage/']),
 
@@ -67,19 +76,31 @@ module.exports = defineConfig([
         'error',
         { namedComponents: 'arrow-function', unnamedComponents: 'arrow-function' },
       ],
-      // React 19: `ref` is a regular prop (see RoomGrid), so forwardRef is not needed.
+      'no-restricted-imports': ['error', { paths: REACT_19_RESTRICTED_IMPORTS }],
+    },
+  },
+
+  // Imports in src/ use the `@/` alias (tsconfig `paths`) for anything outside the file's own
+  // folder; `./` stays for siblings (RoomCard.styles, RoomCard.types). Circular imports fail lint.
+  {
+    files: ['src/**/*.ts', 'src/**/*.tsx'],
+    settings: {
+      'import/internal-regex': '^@/',
+    },
+    rules: {
       'no-restricted-imports': [
         'error',
         {
-          paths: [
+          paths: REACT_19_RESTRICTED_IMPORTS,
+          patterns: [
             {
-              name: 'react',
-              importNames: ['forwardRef', 'ElementRef'],
-              message: 'React 19 passes `ref` as a prop: type it as `ref?: Ref<…>` instead.',
+              regex: '^\\.\\./',
+              message: 'Import from outside this folder with the alias: `@/features/…`.',
             },
           ],
         },
       ],
+      'import/no-cycle': ['error', { ignoreExternal: true }],
     },
   },
 

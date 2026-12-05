@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { spacing, tvSafeArea } from '../../../theme/theme';
+import { spacing, tvSafeArea } from '@/theme/theme';
 
 import { FOCUS_BLEED } from './LibraryRow.constants';
 

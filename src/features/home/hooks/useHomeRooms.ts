@@ -5,10 +5,10 @@ import {
   buildRoomIndex,
   matchesGender,
   selectPopularTags,
-} from '../../rooms/model/selectors';
+} from '@/features/rooms/model/selectors';
 
-import type { Room } from '../../rooms/model/room';
-import type { RoomFilters } from '../../rooms/model/selectors';
+import type { Room } from '@/features/rooms/model/room';
+import type { RoomFilters } from '@/features/rooms/model/selectors';
 
 export const POPULAR_TAG_LIMIT = 12;
 

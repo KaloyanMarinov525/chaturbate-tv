@@ -1,8 +1,8 @@
 import { FeedError } from './feedError';
 import { fetchOnlineRoomsSnapshot } from './onlineRoomsClient';
 
-import type { DataSourceMode } from '../../../config/env';
-import type { RoomsSnapshot } from '../model/room';
+import type { DataSourceMode } from '@/config/env';
+import type { RoomsSnapshot } from '@/features/rooms/model/room';
 
 /** Where room snapshots come from: the live affiliate feed or built-in fixtures. */
 export interface RoomsDataSource {

@@ -1,10 +1,10 @@
 import { NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import { HomeScreen } from '../../pages/HomeScreen';
-import { PlayerScreen } from '../../pages/PlayerScreen';
-import { SearchScreen } from '../../pages/SearchScreen';
-import { colors } from '../../theme/theme';
+import { HomeScreen } from '@/pages/HomeScreen';
+import { PlayerScreen } from '@/pages/PlayerScreen';
+import { SearchScreen } from '@/pages/SearchScreen';
+import { colors } from '@/theme/theme';
 
 import { navigationTheme } from './RootNavigator.constants';
 import { syncTvMenuKey } from './tvMenuKey';

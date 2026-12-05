@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { tvSafeArea } from '../../../theme/theme';
+import { tvSafeArea } from '@/theme/theme';
 
 import { CONTENT_PADDING_TOP } from './RoomGrid.constants';
 

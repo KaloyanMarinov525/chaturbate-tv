@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Animated } from 'react-native';
 
-import { useToastStore } from '../../../features/toast/store/toastStore';
-import { AppText } from '../../atoms/AppText';
+import { AppText } from '@/components/atoms/AppText';
+import { useToastStore } from '@/features/toast/store/toastStore';
 
 import { FADE_DURATION_MS, TOAST_VISIBLE_MS } from './ToastHost.constants';
 import { styles } from './ToastHost.styles';

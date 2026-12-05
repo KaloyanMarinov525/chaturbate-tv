@@ -1,8 +1,8 @@
 import { View } from 'react-native';
 
-import { formatClockTime, formatInteger } from '../../../shared/format';
-import { AppText } from '../../atoms/AppText';
-import { FocusableButton } from '../../atoms/FocusableButton';
+import { AppText } from '@/components/atoms/AppText';
+import { FocusableButton } from '@/components/atoms/FocusableButton';
+import { formatClockTime, formatInteger } from '@/shared/format';
 
 import { styles } from './HomeHeader.styles';
 

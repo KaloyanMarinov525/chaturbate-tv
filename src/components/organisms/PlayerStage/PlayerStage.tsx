@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet } from 'react-native';
 
-import { RoomBackdrop } from '../../atoms/RoomBackdrop';
-import { VideoSurface } from '../../atoms/VideoSurface';
+import { RoomBackdrop } from '@/components/atoms/RoomBackdrop';
+import { VideoSurface } from '@/components/atoms/VideoSurface';
 
 import { LONG_PRESS_DELAY_MS } from './PlayerStage.constants';
 

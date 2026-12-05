@@ -1,5 +1,5 @@
 import type { PlaybackFailure } from './playbackErrors';
-import type { StreamResolution } from '../../../services/streamResolver';
+import type { StreamResolution } from '@/services/streamResolver';
 
 export interface PlayerProblem {
   title: string;

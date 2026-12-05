@@ -1,6 +1,6 @@
-import { describeFeedError } from '../../../features/rooms/api/describeFeedError';
-import { EmptyState, ErrorState } from '../../molecules/StateView';
-import { RoomGridSkeleton } from '../RoomGridSkeleton';
+import { EmptyState, ErrorState } from '@/components/molecules/StateView';
+import { RoomGridSkeleton } from '@/components/organisms/RoomGridSkeleton';
+import { describeFeedError } from '@/features/rooms/api/describeFeedError';
 
 import type { SearchPlaceholderProps } from './SearchPlaceholder.types';
 

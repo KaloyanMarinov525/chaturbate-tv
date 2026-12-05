@@ -1,7 +1,10 @@
-import { decodeLibraryDocument, encodeLibraryDocument } from '../model/libraryLists';
+import {
+  decodeLibraryDocument,
+  encodeLibraryDocument,
+} from '@/features/library/model/libraryLists';
 
-import type { KeyValueStore } from '../../../services/storage/keyValueStore';
-import type { LibraryEntry } from '../model/libraryEntry';
+import type { LibraryEntry } from '@/features/library/model/libraryEntry';
+import type { KeyValueStore } from '@/services/storage/keyValueStore';
 
 type Listener = () => void;
 

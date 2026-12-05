@@ -2,13 +2,13 @@ import {
   fetchWithTimeout,
   isAbortError,
   RequestTimeoutError,
-} from '../../../services/http/fetchWithTimeout';
+} from '@/services/http/fetchWithTimeout';
 
 import { FeedError } from './feedError';
 import { mapApiRoom } from './mapApiRoom';
 import { apiFeedPageSchema, apiRoomSchema } from './onlineRoomsSchema';
 
-import type { Room, RoomsSnapshot } from '../model/room';
+import type { Room, RoomsSnapshot } from '@/features/rooms/model/room';
 
 export const FEED_ENDPOINT = 'https://chaturbate.com/api/public/affiliates/onlinerooms/';
 export const FEED_PAGE_SIZE = 500;

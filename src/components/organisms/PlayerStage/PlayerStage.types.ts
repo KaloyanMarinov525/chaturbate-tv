@@ -1,4 +1,4 @@
-import type { VideoSurfaceProps } from '../../atoms/VideoSurface';
+import type { VideoSurfaceProps } from '@/components/atoms/VideoSurface';
 
 export interface PlayerStageVideo extends VideoSurfaceProps {
   /** Changes with every lookup attempt, so a retry remounts the player. */

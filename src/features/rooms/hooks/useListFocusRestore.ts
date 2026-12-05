@@ -1,12 +1,12 @@
 import { useNavigation } from '@react-navigation/native';
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 
-import { resolveRestoreIndex } from '../../player/model/playbackQueue';
-import { usePlaybackSessionStore } from '../../player/store/playbackSessionStore';
-import { resolveFocusAfterResize } from '../model/listFocus';
+import { resolveRestoreIndex } from '@/features/player/model/playbackQueue';
+import { usePlaybackSessionStore } from '@/features/player/store/playbackSessionStore';
+import { resolveFocusAfterResize } from '@/features/rooms/model/listFocus';
 
-import type { RoomListId } from '../../player/model/playbackQueue';
-import type { Room } from '../model/room';
+import type { RoomListId } from '@/features/player/model/playbackQueue';
+import type { Room } from '@/features/rooms/model/room';
 
 export interface UseListFocusRestoreOptions {
   listId: RoomListId;

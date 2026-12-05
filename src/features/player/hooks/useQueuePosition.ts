@@ -1,6 +1,6 @@
-import { usePlaybackSessionStore } from '../store/playbackSessionStore';
+import { usePlaybackSessionStore } from '@/features/player/store/playbackSessionStore';
 
-import type { QueuePosition } from '../model/playbackQueue';
+import type { QueuePosition } from '@/features/player/model/playbackQueue';
 
 /** Position of the open room in the playback queue, or null when there is no queue. */
 export const useQueuePosition = (): QueuePosition | null => {

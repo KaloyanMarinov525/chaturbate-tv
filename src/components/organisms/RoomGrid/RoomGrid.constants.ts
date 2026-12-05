@@ -1,4 +1,4 @@
-import { tvSafeArea } from '../../../theme/theme';
+import { tvSafeArea } from '@/theme/theme';
 
 export const ROW_TOP_MARGIN_WHEN_SCROLLING = 24;
 

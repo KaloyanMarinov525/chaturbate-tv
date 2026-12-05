@@ -1,6 +1,6 @@
 import { Text } from 'react-native';
 
-import { typography } from '../../../theme/theme';
+import { typography } from '@/theme/theme';
 
 import { TONE_COLORS } from './AppText.constants';
 import { styles } from './AppText.styles';

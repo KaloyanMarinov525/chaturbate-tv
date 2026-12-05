@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { TextInput } from 'react-native';
 
-import { colors } from '../../../theme/theme';
+import { colors } from '@/theme/theme';
 
 import { styles } from './SearchField.styles';
 

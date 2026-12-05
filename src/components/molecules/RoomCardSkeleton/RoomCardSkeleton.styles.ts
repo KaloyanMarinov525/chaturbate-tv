@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { roomCardLayout, spacing } from '../../../theme/theme';
+import { roomCardLayout, spacing } from '@/theme/theme';
 
 export const styles = StyleSheet.create({
   meta: {

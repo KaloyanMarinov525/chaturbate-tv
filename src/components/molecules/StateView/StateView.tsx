@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 
-import { AppText } from '../../atoms/AppText';
-import { FocusableButton } from '../../atoms/FocusableButton';
+import { AppText } from '@/components/atoms/AppText';
+import { FocusableButton } from '@/components/atoms/FocusableButton';
 
 import { styles } from './StateView.styles';
 

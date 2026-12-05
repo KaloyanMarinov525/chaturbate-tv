@@ -2,7 +2,7 @@ import { describePlaybackFailure, describeResolutionProblem } from './describePl
 
 import type { PlayerProblem } from './describePlayerProblem';
 import type { PlaybackFailure } from './playbackErrors';
-import type { StreamResolution } from '../../../services/streamResolver';
+import type { StreamResolution } from '@/services/streamResolver';
 
 export type PlayerStatus =
   | { kind: 'connecting'; label: string }

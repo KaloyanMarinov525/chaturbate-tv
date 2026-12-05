@@ -1,8 +1,8 @@
 import { useCallback, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { FlatList, View } from 'react-native';
 
-import { chunkIntoRows, getRowIndexForItem } from '../../../features/rooms/model/gridRows';
-import { RoomCard } from '../../molecules/RoomCard';
+import { RoomCard } from '@/components/molecules/RoomCard';
+import { chunkIntoRows, getRowIndexForItem } from '@/features/rooms/model/gridRows';
 
 import {
   CONTENT_PADDING_TOP,
@@ -13,8 +13,8 @@ import {
 import { styles } from './RoomGrid.styles';
 
 import type { RoomGridProps } from './RoomGrid.types';
-import type { GridRow } from '../../../features/rooms/model/gridRows';
-import type { Room } from '../../../features/rooms/model/room';
+import type { GridRow } from '@/features/rooms/model/gridRows';
+import type { Room } from '@/features/rooms/model/room';
 import type {
   LayoutChangeEvent,
   ListRenderItemInfo,

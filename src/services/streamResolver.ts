@@ -15,7 +15,7 @@
 // bypassed.
 import { z } from 'zod';
 
-import { normalizeUsername } from '../features/rooms/model/room';
+import { normalizeUsername } from '@/features/rooms/model/room';
 
 import { fetchWithTimeout, isAbortError, RequestTimeoutError } from './http/fetchWithTimeout';
 

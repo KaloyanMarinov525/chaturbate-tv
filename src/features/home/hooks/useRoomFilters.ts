@@ -1,8 +1,8 @@
 import { useCallback, useMemo, useState } from 'react';
 
-import { DEFAULT_ROOM_FILTERS } from '../../rooms/model/selectors';
+import { DEFAULT_ROOM_FILTERS } from '@/features/rooms/model/selectors';
 
-import type { GenderFilter, RoomFilters, RoomSort } from '../../rooms/model/selectors';
+import type { GenderFilter, RoomFilters, RoomSort } from '@/features/rooms/model/selectors';
 
 export interface RoomFiltersController {
   filters: RoomFilters;

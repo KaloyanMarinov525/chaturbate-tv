@@ -1,4 +1,4 @@
-import { createTestRoom } from '../../rooms/model/room.fixtures';
+import { createTestRoom } from '@/features/rooms/model/room.fixtures';
 
 import {
   decodeLibraryDocument,

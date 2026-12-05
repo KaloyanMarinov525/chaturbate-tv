@@ -1,4 +1,4 @@
-import type { GenderFilter, RoomFilters, RoomSort } from '../../../features/rooms/model/selectors';
+import type { GenderFilter, RoomFilters, RoomSort } from '@/features/rooms/model/selectors';
 
 export interface FilterOption<TValue extends string> {
   value: TValue;

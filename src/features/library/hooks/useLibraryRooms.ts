@@ -1,12 +1,12 @@
 import { useEffect, useMemo } from 'react';
 
-import { refreshEntriesFromFeed, toLibraryRooms } from '../model/libraryLists';
-import { favouritesList, recentsList } from '../store/libraryStores';
+import { refreshEntriesFromFeed, toLibraryRooms } from '@/features/library/model/libraryLists';
+import { favouritesList, recentsList } from '@/features/library/store/libraryStores';
 
 import { useFavouriteEntries, useFavouriteUsernames, useRecentEntries } from './useLibrary';
 
-import type { Room } from '../../rooms/model/room';
-import type { LibraryRoom } from '../model/libraryLists';
+import type { LibraryRoom } from '@/features/library/model/libraryLists';
+import type { Room } from '@/features/rooms/model/room';
 
 export interface LibraryRooms {
   favouriteRooms: readonly LibraryRoom[];

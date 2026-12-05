@@ -1,14 +1,18 @@
 import { useMemo, useSyncExternalStore } from 'react';
 
-import { HEART_GLYPH } from '../../../theme/glyphs';
-import { showToast } from '../../toast/store/toastStore';
-import { toLibraryEntry } from '../model/libraryEntry';
-import { containsUsername, recordRecentEntry, toggleEntry } from '../model/libraryLists';
-import { favouritesList, recentsList } from '../store/libraryStores';
+import { toLibraryEntry } from '@/features/library/model/libraryEntry';
+import {
+  containsUsername,
+  recordRecentEntry,
+  toggleEntry,
+} from '@/features/library/model/libraryLists';
+import { favouritesList, recentsList } from '@/features/library/store/libraryStores';
+import { showToast } from '@/features/toast/store/toastStore';
+import { HEART_GLYPH } from '@/theme/glyphs';
 
-import type { Room } from '../../rooms/model/room';
-import type { LibraryEntry } from '../model/libraryEntry';
-import type { PersistedEntryList } from '../store/persistedEntryList';
+import type { LibraryEntry } from '@/features/library/model/libraryEntry';
+import type { PersistedEntryList } from '@/features/library/store/persistedEntryList';
+import type { Room } from '@/features/rooms/model/room';
 
 function useEntryList(list: PersistedEntryList): readonly LibraryEntry[] {
   return useSyncExternalStore(list.subscribe, list.getSnapshot);

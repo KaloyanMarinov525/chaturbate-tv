@@ -4,12 +4,12 @@ import {
   recordRecentlyWatched,
   toggleFavouriteWithToast,
   useFavouriteUsernames,
-} from '../../library/hooks/useLibrary';
-import { createEntryForUsername, toLibraryEntry } from '../../library/model/libraryEntry';
-import { normalizeUsername } from '../../rooms/model/room';
+} from '@/features/library/hooks/useLibrary';
+import { createEntryForUsername, toLibraryEntry } from '@/features/library/model/libraryEntry';
+import { normalizeUsername } from '@/features/rooms/model/room';
 
-import type { LibraryEntry } from '../../library/model/libraryEntry';
-import type { Room } from '../../rooms/model/room';
+import type { LibraryEntry } from '@/features/library/model/libraryEntry';
+import type { Room } from '@/features/rooms/model/room';
 
 export interface UsePlayerLibraryOptions {
   username: string;

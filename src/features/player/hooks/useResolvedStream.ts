@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import { streamResolver } from '../../../services/appServices';
-import { isAbortError } from '../../../services/http/fetchWithTimeout';
+import { streamResolver } from '@/services/appServices';
+import { isAbortError } from '@/services/http/fetchWithTimeout';
 
-import type { StreamResolution } from '../../../services/streamResolver';
+import type { StreamResolution } from '@/services/streamResolver';
 
 export interface ResolvedStream {
   /** Changes on every new lookup (room change or retry); use it to key the video player. */

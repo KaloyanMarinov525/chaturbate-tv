@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { colors, radii, spacing, tvSafeArea } from '../../../theme/theme';
+import { colors, radii, spacing, tvSafeArea } from '@/theme/theme';
 
 export const styles = StyleSheet.create({
   toast: {

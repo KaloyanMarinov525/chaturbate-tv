@@ -1,8 +1,8 @@
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import { colors } from '../../../theme/theme';
-import { AppText } from '../../atoms/AppText';
-import { ErrorState } from '../../molecules/StateView';
+import { AppText } from '@/components/atoms/AppText';
+import { ErrorState } from '@/components/molecules/StateView';
+import { colors } from '@/theme/theme';
 
 import { styles } from './PlayerStatusView.styles';
 

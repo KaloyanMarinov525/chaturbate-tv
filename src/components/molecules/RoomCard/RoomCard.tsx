@@ -2,19 +2,19 @@ import { Image } from 'expo-image';
 import { memo, useCallback } from 'react';
 import { Animated, Pressable, View } from 'react-native';
 
-import { formatCompactCount } from '../../../shared/format';
-import { useFocusScale } from '../../../shared/hooks/useFocusScale';
-import { HEART_GLYPH } from '../../../theme/glyphs';
-import { roomCardLayout } from '../../../theme/theme';
-import { AppText } from '../../atoms/AppText';
-import { Badge } from '../../atoms/Badge';
+import { AppText } from '@/components/atoms/AppText';
+import { Badge } from '@/components/atoms/Badge';
+import { formatCompactCount } from '@/shared/format';
+import { useFocusScale } from '@/shared/hooks/useFocusScale';
+import { HEART_GLYPH } from '@/theme/glyphs';
+import { roomCardLayout } from '@/theme/theme';
 
 import { LONG_PRESS_DELAY_MS } from './RoomCard.constants';
 import { styles } from './RoomCard.styles';
 
 import type { RoomCardProps } from './RoomCard.types';
-import type { LiveStatus } from '../../../features/rooms/model/liveStatus';
-import type { Room } from '../../../features/rooms/model/room';
+import type { LiveStatus } from '@/features/rooms/model/liveStatus';
+import type { Room } from '@/features/rooms/model/room';
 
 const RoomCardComponent = ({
   room,

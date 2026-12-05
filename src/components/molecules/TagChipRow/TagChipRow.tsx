@@ -1,6 +1,6 @@
 import { ScrollView } from 'react-native';
 
-import { FocusableButton } from '../../atoms/FocusableButton';
+import { FocusableButton } from '@/components/atoms/FocusableButton';
 
 import { styles } from './TagChipRow.styles';
 

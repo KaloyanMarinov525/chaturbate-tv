@@ -1,9 +1,13 @@
 import { useMemo } from 'react';
 import { useDebounce } from 'use-debounce';
 
-import { isUsernameLikeQuery, parseSearchQuery, searchRooms } from '../../rooms/model/selectors';
+import {
+  isUsernameLikeQuery,
+  parseSearchQuery,
+  searchRooms,
+} from '@/features/rooms/model/selectors';
 
-import type { Room } from '../../rooms/model/room';
+import type { Room } from '@/features/rooms/model/room';
 
 export const SEARCH_DEBOUNCE_MS = 250;
 

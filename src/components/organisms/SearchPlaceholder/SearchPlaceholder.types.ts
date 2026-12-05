@@ -1,4 +1,4 @@
-import type { CardGridLayout } from '../../../features/rooms/hooks/useCardGridLayout';
+import type { CardGridLayout } from '@/features/rooms/hooks/useCardGridLayout';
 
 export interface SearchPlaceholderProps {
   layout: CardGridLayout;
