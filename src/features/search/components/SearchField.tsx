@@ -1,18 +1,17 @@
 import { useState } from 'react';
-import { StyleSheet, TextInput } from 'react-native';
+import { TextInput } from 'react-native';
 
-import { colors, radii, spacing, typography } from '../../../ui/theme';
+import { colors } from '../../../ui/theme';
 
-export interface SearchFieldProps {
-  value: string;
-  onChangeText: (text: string) => void;
-}
+import { styles } from './SearchField.styles';
+
+import type { SearchFieldProps } from './SearchField.types';
 
 /**
  * Text field driven by the system on-screen keyboard. It takes focus when the screen opens, so
  * the keyboard is up straight away; Done closes it and Down moves to the results.
  */
-export function SearchField({ value, onChangeText }: SearchFieldProps) {
+export const SearchField = ({ value, onChangeText }: SearchFieldProps) => {
   const [isFocused, setIsFocused] = useState(false);
 
   return (
@@ -38,21 +37,4 @@ export function SearchField({ value, onChangeText }: SearchFieldProps) {
       accessibilityLabel="Search rooms"
     />
   );
-}
-
-const styles = StyleSheet.create({
-  field: {
-    ...typography.subheading,
-    minWidth: 420,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-    borderRadius: radii.md,
-    borderWidth: 2,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    color: colors.textPrimary,
-  },
-  fieldFocused: {
-    borderColor: colors.focusRing,
-  },
-});
+};

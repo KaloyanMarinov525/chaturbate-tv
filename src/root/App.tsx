@@ -6,7 +6,7 @@ import { ToastHost } from '../ui/toast/ToastHost';
 import { RootNavigator } from './navigation/RootNavigator';
 import { queryClient } from './queryClient';
 
-export function App() {
+export const App = () => {
   return (
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
@@ -15,4 +15,4 @@ export function App() {
       </QueryClientProvider>
     </SafeAreaProvider>
   );
-}
+};

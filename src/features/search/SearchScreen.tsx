@@ -1,10 +1,9 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { formatInteger } from '../../shared/format';
 import { AppText } from '../../ui/AppText';
 import { FocusableButton } from '../../ui/FocusableButton';
-import { colors, spacing } from '../../ui/theme';
 import { toggleFavouriteWithToast, useFavouriteUsernames } from '../library/hooks/useLibrary';
 import { toLibraryEntry } from '../library/model/libraryEntry';
 import { useOpenRoom } from '../player/hooks/useOpenRoom';
@@ -17,17 +16,17 @@ import { selectPopularTags } from '../rooms/model/selectors';
 import { SearchField } from './components/SearchField';
 import { SearchPlaceholder } from './components/SearchPlaceholder';
 import { useRoomSearch } from './hooks/useRoomSearch';
+import { SUGGESTED_TAG_LIMIT } from './SearchScreen.constants';
+import { styles } from './SearchScreen.styles';
 
-import type { RoomGridHandle } from '../rooms/components/RoomGrid';
+import type { RoomGridHandle } from '../rooms/components/RoomGrid.types';
 import type { Room } from '../rooms/model/room';
-
-const SUGGESTED_TAG_LIMIT = 10;
 
 function toggleFavouriteForRoom(room: Room): void {
   toggleFavouriteWithToast(toLibraryEntry(room, Date.now()));
 }
 
-export function SearchScreen() {
+export const SearchScreen = () => {
   const [query, setQuery] = useState('');
   // Search reads the snapshot Home already loaded; it never triggers a download on its own.
   const snapshotQuery = useRoomsSnapshot({ autoRefresh: false, fetchOnMount: false });
@@ -140,24 +139,4 @@ export function SearchScreen() {
       />
     </View>
   );
-}
-
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  header: {
-    gap: spacing.lg,
-    marginBottom: spacing.md,
-  },
-  fieldRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  tagRow: {
-    gap: spacing.sm,
-    paddingVertical: spacing.xs,
-  },
-});
+};

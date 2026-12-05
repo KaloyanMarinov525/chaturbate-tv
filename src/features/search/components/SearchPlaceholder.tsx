@@ -2,22 +2,10 @@ import { EmptyState, ErrorState } from '../../../ui/StateViews';
 import { describeFeedError } from '../../rooms/api/describeFeedError';
 import { RoomGridSkeleton } from '../../rooms/components/RoomGridSkeleton';
 
-import type { CardGridLayout } from '../../rooms/hooks/useCardGridLayout';
-
-export interface SearchPlaceholderProps {
-  layout: CardGridLayout;
-  hasSnapshot: boolean;
-  isLoading: boolean;
-  error: unknown;
-  settledQuery: string;
-  resultCount: number;
-  usernameToOpen: string | null;
-  onRetry: () => void;
-  onOpenUsername: () => void;
-}
+import type { SearchPlaceholderProps } from './SearchPlaceholder.types';
 
 /** What replaces the results grid: loading, feed error, idle hint or no results. Null = grid. */
-export function SearchPlaceholder({
+export const SearchPlaceholder = ({
   layout,
   hasSnapshot,
   isLoading,
@@ -27,7 +15,7 @@ export function SearchPlaceholder({
   usernameToOpen,
   onRetry,
   onOpenUsername,
-}: SearchPlaceholderProps) {
+}: SearchPlaceholderProps) => {
   if (!hasSnapshot && isLoading) {
     return <RoomGridSkeleton layout={layout} rowCount={1} />;
   }
@@ -72,4 +60,4 @@ export function SearchPlaceholder({
       }
     />
   );
-}
+};

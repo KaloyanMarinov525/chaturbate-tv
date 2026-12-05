@@ -1,13 +1,13 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Skeleton } from '../../../ui/Skeleton';
-import { roomCardLayout, spacing } from '../../../ui/theme';
+import { roomCardLayout } from '../../../ui/theme';
 
-export interface RoomCardSkeletonProps {
-  width: number;
-}
+import { styles } from './RoomCardSkeleton.styles';
 
-export function RoomCardSkeleton({ width }: RoomCardSkeletonProps) {
+import type { RoomCardSkeletonProps } from './RoomCardSkeleton.types';
+
+export const RoomCardSkeleton = ({ width }: RoomCardSkeletonProps) => {
   const thumbnailHeight = Math.round(width / roomCardLayout.thumbnailAspectRatio);
 
   return (
@@ -18,14 +18,4 @@ export function RoomCardSkeleton({ width }: RoomCardSkeletonProps) {
       </View>
     </View>
   );
-}
-
-const styles = StyleSheet.create({
-  meta: {
-    height: roomCardLayout.metaHeight,
-    paddingTop: spacing.sm,
-  },
-  line: {
-    height: 14,
-  },
-});
+};

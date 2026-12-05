@@ -20,6 +20,13 @@ Native Android TV app (tvOS kept buildable) built with Expo SDK 58 + `react-nati
 
 - Descriptive names (`index`, `centerX`; no `i`, `cx`). Braces on every `if`.
 - Blank lines between logical blocks and before `return`.
+- Components are arrow functions (`export const RoomCard = ({ room }: RoomCardProps) => { … }`),
+  never `function RoomCard()`. No `forwardRef` (React 19): take `ref?: Ref<…>` as a prop.
+- A component file holds only components (plus their local hooks/helpers). Styles, interfaces and
+  types, and constants go in sibling files: `RoomCard.tsx`, `RoomCard.styles.ts`,
+  `RoomCard.types.ts`, `RoomCard.constants.ts`. Inline prop types get a name in `.types.ts`.
+- Tests sit next to the file they test (`format.ts` + `format.test.ts`), never in `__tests__/`.
+  Test data goes next to the code it describes as `*.fixtures.ts`.
 - Small components, hooks for data/logic, feature folders under `src/features/`.
 - `import type` for type-only imports; import groups alphabetised.
 

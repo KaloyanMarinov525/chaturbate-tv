@@ -1,15 +1,11 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { RoomCardSkeleton } from './RoomCardSkeleton';
+import { styles } from './RoomGridSkeleton.styles';
 
-import type { CardGridLayout } from '../hooks/useCardGridLayout';
+import type { RoomGridSkeletonProps } from './RoomGridSkeleton.types';
 
-export interface RoomGridSkeletonProps {
-  layout: CardGridLayout;
-  rowCount?: number;
-}
-
-export function RoomGridSkeleton({ layout, rowCount = 2 }: RoomGridSkeletonProps) {
+export const RoomGridSkeleton = ({ layout, rowCount = 2 }: RoomGridSkeletonProps) => {
   const rowIndexes = Array.from({ length: rowCount }, (_, rowIndex) => rowIndex);
   const columnIndexes = Array.from({ length: layout.columnCount }, (_, columnIndex) => columnIndex);
 
@@ -24,10 +20,4 @@ export function RoomGridSkeleton({ layout, rowCount = 2 }: RoomGridSkeletonProps
       ))}
     </View>
   );
-}
-
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-  },
-});
+};

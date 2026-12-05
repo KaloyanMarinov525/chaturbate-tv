@@ -2,25 +2,10 @@ import { EmptyState, ErrorState } from '../../../ui/StateViews';
 import { describeFeedError } from '../../rooms/api/describeFeedError';
 import { RoomGridSkeleton } from '../../rooms/components/RoomGridSkeleton';
 
-import type { CardGridLayout } from '../../rooms/hooks/useCardGridLayout';
-
-export interface HomeGridPlaceholderProps {
-  layout: CardGridLayout;
-  isLoading: boolean;
-  /** Error from the last fetch, only shown when there is no data at all. */
-  error: unknown;
-  hasSnapshot: boolean;
-  totalRoomCount: number;
-  visibleRoomCount: number;
-  filtersAreDefault: boolean;
-  /** The screen has nothing else to focus yet, so an action here should take focus. */
-  wantsFocus: boolean;
-  onRetry: () => void;
-  onClearFilters: () => void;
-}
+import type { HomeGridPlaceholderProps } from './HomeGridPlaceholder.types';
 
 /** Decides what the grid area shows when there are no cards to render. Returns null otherwise. */
-export function HomeGridPlaceholder({
+export const HomeGridPlaceholder = ({
   layout,
   isLoading,
   error,
@@ -31,7 +16,7 @@ export function HomeGridPlaceholder({
   wantsFocus,
   onRetry,
   onClearFilters,
-}: HomeGridPlaceholderProps) {
+}: HomeGridPlaceholderProps) => {
   if (!hasSnapshot && isLoading) {
     return <RoomGridSkeleton layout={layout} />;
   }
@@ -73,4 +58,4 @@ export function HomeGridPlaceholder({
   }
 
   return null;
-}
+};

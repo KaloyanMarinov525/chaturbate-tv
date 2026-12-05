@@ -1,30 +1,12 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { AppText } from './AppText';
 import { FocusableButton } from './FocusableButton';
-import { spacing } from './theme';
+import { styles } from './StateViews.styles';
 
-import type { StyleProp, ViewStyle } from 'react-native';
+import type { StateViewProps, TonedStateViewProps } from './StateViews.types';
 
-export interface StateAction {
-  label: string;
-  onPress: () => void;
-}
-
-export interface StateViewProps {
-  title: string;
-  message?: string;
-  primaryAction?: StateAction;
-  secondaryAction?: StateAction;
-  /** Give the primary action TV focus when the view appears (e.g. Retry). */
-  focusPrimaryAction?: boolean;
-  /** Stack actions vertically, e.g. in the player where Left/Right are reserved for zapping. */
-  actionsLayout?: 'row' | 'column';
-  compact?: boolean;
-  style?: StyleProp<ViewStyle>;
-}
-
-function StateView({
+const StateView = ({
   title,
   message,
   primaryAction,
@@ -34,7 +16,7 @@ function StateView({
   compact = false,
   style,
   titleTone,
-}: StateViewProps & { titleTone: 'primary' | 'danger' }) {
+}: TonedStateViewProps) => {
   const hasActions = primaryAction !== undefined || secondaryAction !== undefined;
 
   return (
@@ -67,45 +49,12 @@ function StateView({
       ) : null}
     </View>
   );
-}
+};
 
-export function EmptyState(props: StateViewProps) {
+export const EmptyState = (props: StateViewProps) => {
   return <StateView {...props} titleTone="primary" />;
-}
+};
 
-export function ErrorState(props: StateViewProps) {
+export const ErrorState = (props: StateViewProps) => {
   return <StateView {...props} titleTone="danger" />;
-}
-
-const styles = StyleSheet.create({
-  container: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: spacing.xxl,
-    paddingHorizontal: spacing.xl,
-    gap: spacing.md,
-  },
-  compact: {
-    alignItems: 'flex-start',
-    paddingVertical: spacing.md,
-    paddingHorizontal: 0,
-    gap: spacing.sm,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  message: {
-    textAlign: 'center',
-    maxWidth: 560,
-  },
-  actions: {
-    flexDirection: 'row',
-    gap: spacing.md,
-    marginTop: spacing.sm,
-  },
-  actionsColumn: {
-    flexDirection: 'column',
-    alignItems: 'stretch',
-    minWidth: 220,
-  },
-});
+};

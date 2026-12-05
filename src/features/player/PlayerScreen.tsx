@@ -2,7 +2,6 @@ import { useCallback } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useDebouncedValue } from '../../shared/hooks/useDebouncedValue';
-import { colors } from '../../ui/theme';
 
 import { PlayerOverlay } from './components/PlayerOverlay';
 import { PlayerStatusView } from './components/PlayerStatusView';
@@ -15,16 +14,13 @@ import { usePlayerRemote } from './hooks/usePlayerRemote';
 import { useResolvedStream } from './hooks/useResolvedStream';
 import { useRoomDetails } from './hooks/useRoomDetails';
 import { derivePlayerStatus } from './model/playerStatus';
+import { LONG_PRESS_DELAY_MS, ZAP_SETTLE_MS } from './PlayerScreen.constants';
+import { styles } from './PlayerScreen.styles';
 import { usePlaybackSessionStore } from './store/playbackSessionStore';
 
-import type { QueuePosition } from './components/PlayerOverlay';
+import type { QueuePosition } from './components/PlayerOverlay.types';
 import type { ZapDirection } from './model/playbackQueue';
 import type { RootScreenProps } from '../../root/navigation/routes';
-
-/** Rapid Left/Right only updates the overlay; the stream is looked up once the user settles. */
-const ZAP_SETTLE_MS = 350;
-/** Same hold time as room cards, so "hold OK = favourite" feels identical everywhere. */
-const LONG_PRESS_DELAY_MS = 650;
 
 function useQueuePosition(): QueuePosition | null {
   const currentIndex = usePlaybackSessionStore((state) => state.currentIndex);
@@ -33,7 +29,7 @@ function useQueuePosition(): QueuePosition | null {
   return currentIndex >= 0 && queueLength > 0 ? { index: currentIndex, total: queueLength } : null;
 }
 
-export function PlayerScreen({ navigation, route }: RootScreenProps<'Player'>) {
+export const PlayerScreen = ({ navigation, route }: RootScreenProps<'Player'>) => {
   const { username } = route.params;
   const room = useRoomDetails(username);
   const queuePosition = useQueuePosition();
@@ -142,11 +138,4 @@ export function PlayerScreen({ navigation, route }: RootScreenProps<'Player'>) {
       ) : null}
     </View>
   );
-}
-
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-});
+};

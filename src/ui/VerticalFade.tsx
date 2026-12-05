@@ -1,21 +1,16 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { scrimRgb } from './theme';
+import { BAND_COUNT } from './VerticalFade.constants';
+import { styles } from './VerticalFade.styles';
 
-// Enough bands that each opacity step is under 2%, which hides banding even over white video.
-const BAND_COUNT = 48;
-
-export interface VerticalFadeProps {
-  height: number;
-  /** Opacity reached at the bottom edge; the top edge is fully transparent. */
-  maxOpacity: number;
-}
+import type { VerticalFadeProps } from './VerticalFade.types';
 
 /**
  * A transparent-to-dark vertical gradient made of thin bands, so text panels blend into bright
  * video without adding a native gradient module. At TV viewing distance the steps are invisible.
  */
-export function VerticalFade({ height, maxOpacity }: VerticalFadeProps) {
+export const VerticalFade = ({ height, maxOpacity }: VerticalFadeProps) => {
   return (
     <View style={{ height }} pointerEvents="none">
       {Array.from({ length: BAND_COUNT }, (_, bandIndex) => {
@@ -31,11 +26,4 @@ export function VerticalFade({ height, maxOpacity }: VerticalFadeProps) {
       })}
     </View>
   );
-}
-
-const styles = StyleSheet.create({
-  // Flex bands are snapped to the pixel grid by layout, so there are no seams between them.
-  band: {
-    flex: 1,
-  },
-});
+};

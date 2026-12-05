@@ -167,7 +167,7 @@ signed with a different key than the installed app.
 ## How streams are resolved
 
 All stream URL logic lives in **`src/services/streamResolver.ts`**. When the site changes, that is
-the only file to fix; its parsers have unit tests in `src/services/__tests__/`.
+the only file to fix; its parsers have unit tests next to it in `src/services/streamResolver.test.ts`.
 
 - The room list comes from the affiliate online-rooms feed (all pages, up to 20 × 500 rooms),
   validated per room with zod. Invalid rooms are dropped, not fatal.

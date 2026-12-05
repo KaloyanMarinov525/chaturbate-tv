@@ -1,38 +1,18 @@
 import { useCallback, useImperativeHandle, useRef } from 'react';
-import { FlatList, StyleSheet, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 
 import { formatInteger } from '../../../shared/format';
 import { AppText } from '../../../ui/AppText';
-import { spacing, tvSafeArea } from '../../../ui/theme';
+import { tvSafeArea } from '../../../ui/theme';
 import { RoomCard } from '../../rooms/components/RoomCard';
 
-import type { RoomCardCallback } from '../../rooms/components/RoomCard';
-import type { CardGridLayout } from '../../rooms/hooks/useCardGridLayout';
+import { styles } from './LibraryRow.styles';
+
+import type { LibraryRowProps } from './LibraryRow.types';
 import type { LibraryRoom } from '../model/libraryLists';
-import type { Ref } from 'react';
 import type { ListRenderItemInfo } from 'react-native';
 
-export interface LibraryRowHandle {
-  scrollToIndex: (index: number) => void;
-}
-
-export interface LibraryRowProps {
-  ref?: Ref<LibraryRowHandle>;
-  title: string;
-  libraryRooms: readonly LibraryRoom[];
-  layout: CardGridLayout;
-  preferredFocusIndex: number | null;
-  favouriteUsernames: ReadonlySet<string>;
-  onRoomPress: RoomCardCallback;
-  onRoomLongPress: RoomCardCallback;
-  onRoomFocus: RoomCardCallback;
-  onRoomBlur: RoomCardCallback;
-}
-
-/** Room for the focused card's scale-up, so it is not clipped by the horizontal scroll view. */
-const FOCUS_BLEED = spacing.md;
-
-export function LibraryRow({
+export const LibraryRow = ({
   ref,
   title,
   libraryRooms,
@@ -43,7 +23,7 @@ export function LibraryRow({
   onRoomLongPress,
   onRoomFocus,
   onRoomBlur,
-}: LibraryRowProps) {
+}: LibraryRowProps) => {
   const listRef = useRef<FlatList<LibraryRoom>>(null);
   const itemStride = layout.cardWidth + layout.gap;
   const liveCount = libraryRooms.filter(({ liveStatus }) => liveStatus === 'live').length;
@@ -126,21 +106,4 @@ export function LibraryRow({
       />
     </View>
   );
-}
-
-const styles = StyleSheet.create({
-  section: {
-    marginBottom: spacing.lg,
-  },
-  title: {
-    marginBottom: spacing.xs,
-  },
-  // Full-bleed: cards scroll to the screen edges while the first one lines up with the page.
-  list: {
-    marginHorizontal: -tvSafeArea.horizontal,
-  },
-  listContent: {
-    paddingHorizontal: tvSafeArea.horizontal,
-    paddingVertical: FOCUS_BLEED,
-  },
-});
+};

@@ -1,14 +1,12 @@
 import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 
-import { colors } from '../../../ui/theme';
+import { styles } from './RoomBackdrop.styles';
 
-export interface RoomBackdropProps {
-  thumbnailUrl: string | null;
-}
+import type { RoomBackdropProps } from './RoomBackdrop.types';
 
 /** Blurred room thumbnail shown while connecting, so zapping never flashes a black screen. */
-export function RoomBackdrop({ thumbnailUrl }: RoomBackdropProps) {
+export const RoomBackdrop = ({ thumbnailUrl }: RoomBackdropProps) => {
   return (
     <View style={[StyleSheet.absoluteFill, styles.container]} pointerEvents="none">
       {thumbnailUrl ? (
@@ -24,13 +22,4 @@ export function RoomBackdrop({ thumbnailUrl }: RoomBackdropProps) {
       <View style={[StyleSheet.absoluteFill, styles.scrim]} />
     </View>
   );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    backgroundColor: colors.background,
-  },
-  scrim: {
-    backgroundColor: colors.scrimLight,
-  },
-});
+};

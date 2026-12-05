@@ -4,33 +4,13 @@ import { Animated, StyleSheet, View } from 'react-native';
 import { formatDuration, formatInteger, formatViewerCount } from '../../../shared/format';
 import { AppText } from '../../../ui/AppText';
 import { HEART_GLYPH } from '../../../ui/glyphs';
-import { colors, radii, scrimStrongOpacity, spacing, tvSafeArea } from '../../../ui/theme';
+import { scrimStrongOpacity } from '../../../ui/theme';
 import { VerticalFade } from '../../../ui/VerticalFade';
 
-import type { Room } from '../../rooms/model/room';
+import { FADE_DURATION_MS, PANEL_FADE_HEIGHT } from './PlayerOverlay.constants';
+import { styles } from './PlayerOverlay.styles';
 
-const FADE_DURATION_MS = 220;
-/** Gradient above the panel so the text area blends into bright video instead of a hard edge. */
-const PANEL_FADE_HEIGHT = 120;
-
-/** Height kept free above the bottom of the screen for the info panel (title, subject, hints). */
-export const PLAYER_OVERLAY_PANEL_HEIGHT = 220;
-
-export interface QueuePosition {
-  index: number;
-  total: number;
-}
-
-export interface PlayerOverlayProps {
-  isVisible: boolean;
-  username: string;
-  /** Feed details; null for rooms that are not in the current snapshot. */
-  room: Room | null;
-  queuePosition: QueuePosition | null;
-  /** The LIVE badge is shown only once video is actually playing. */
-  isPlaying: boolean;
-  isFavourite: boolean;
-}
+import type { KeyHintProps, PlayerOverlayProps } from './PlayerOverlay.types';
 
 function useFade(isVisible: boolean): Animated.Value {
   const [opacity] = useState(() => new Animated.Value(isVisible ? 1 : 0));
@@ -46,7 +26,7 @@ function useFade(isVisible: boolean): Animated.Value {
   return opacity;
 }
 
-function KeyHint({ keyLabel, action }: { keyLabel: string; action: string }) {
+const KeyHint = ({ keyLabel, action }: KeyHintProps) => {
   return (
     <View style={styles.hint}>
       <View style={styles.keyCap}>
@@ -57,16 +37,16 @@ function KeyHint({ keyLabel, action }: { keyLabel: string; action: string }) {
       </AppText>
     </View>
   );
-}
+};
 
-export function PlayerOverlay({
+export const PlayerOverlay = ({
   isVisible,
   username,
   room,
   queuePosition,
   isPlaying,
   isFavourite,
-}: PlayerOverlayProps) {
+}: PlayerOverlayProps) => {
   const opacity = useFade(isVisible);
   const canZap = queuePosition !== null && queuePosition.total > 1;
 
@@ -120,58 +100,4 @@ export function PlayerOverlay({
       </View>
     </Animated.View>
   );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    justifyContent: 'flex-end',
-  },
-  panel: {
-    gap: spacing.sm,
-    paddingHorizontal: tvSafeArea.horizontal,
-    paddingTop: spacing.sm,
-    paddingBottom: tvSafeArea.vertical + spacing.md,
-    backgroundColor: colors.scrimStrong,
-  },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  title: {
-    flexShrink: 1,
-  },
-  favouritePill: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xxs,
-    borderRadius: radii.sm,
-    backgroundColor: colors.accentSecondary,
-  },
-  livePill: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xxs,
-    borderRadius: radii.sm,
-    backgroundColor: colors.live,
-  },
-  subject: {
-    maxWidth: 760,
-  },
-  hints: {
-    flexDirection: 'row',
-    gap: spacing.xl,
-    marginTop: spacing.sm,
-  },
-  hint: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  keyCap: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xxs,
-    borderRadius: radii.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceRaised,
-  },
-});
+};

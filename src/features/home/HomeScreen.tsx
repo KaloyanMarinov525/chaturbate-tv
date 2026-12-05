@@ -1,12 +1,11 @@
 import { useIsFocused } from '@react-navigation/native';
 import { useCallback, useRef } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { appConfig } from '../../config/env';
 import { formatInteger } from '../../shared/format';
 import { AppText } from '../../ui/AppText';
 import { FocusableButton } from '../../ui/FocusableButton';
-import { colors, spacing } from '../../ui/theme';
 import { LibraryRowSection } from '../library/components/LibraryRowSection';
 import { toggleFavouriteWithToast } from '../library/hooks/useLibrary';
 import { useLibraryRooms } from '../library/hooks/useLibraryRooms';
@@ -21,20 +20,21 @@ import { useRoomsSnapshot } from '../rooms/hooks/useRoomsSnapshot';
 import { FilterBar } from './components/FilterBar';
 import { HomeGridPlaceholder } from './components/HomeGridPlaceholder';
 import { HomeHeader } from './components/HomeHeader';
+import { styles } from './HomeScreen.styles';
 import { useBackToTop } from './hooks/useBackToTop';
 import { useHomeRooms } from './hooks/useHomeRooms';
 import { useInitialListFocus } from './hooks/useInitialListFocus';
 import { useRoomFilters } from './hooks/useRoomFilters';
 
 import type { RootScreenProps } from '../../root/navigation/routes';
-import type { RoomGridHandle } from '../rooms/components/RoomGrid';
+import type { RoomGridHandle } from '../rooms/components/RoomGrid.types';
 import type { Room } from '../rooms/model/room';
 
 function toggleFavouriteForRoom(room: Room): void {
   toggleFavouriteWithToast(toLibraryEntry(room, Date.now()));
 }
 
-export function HomeScreen({ navigation }: RootScreenProps<'Home'>) {
+export const HomeScreen = ({ navigation }: RootScreenProps<'Home'>) => {
   const isScreenFocused = useIsFocused();
   const snapshotQuery = useRoomsSnapshot({ autoRefresh: isScreenFocused });
   const snapshot = snapshotQuery.data;
@@ -209,17 +209,4 @@ export function HomeScreen({ navigation }: RootScreenProps<'Home'>) {
       />
     </View>
   );
-}
-
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  sectionTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-    marginBottom: spacing.md,
-  },
-});
+};

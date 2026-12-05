@@ -6,3 +6,4 @@ dist/
 coverage/
 assets/generated/
 package-lock.json
+.vscode/

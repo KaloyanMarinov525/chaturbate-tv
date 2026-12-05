@@ -5,30 +5,13 @@ import { useListFocusRestore } from '../../rooms/hooks/useListFocusRestore';
 
 import { LibraryRow } from './LibraryRow';
 
-import type { LibraryRowHandle } from './LibraryRow';
-import type { RoomListId } from '../../player/model/playbackQueue';
-import type { CardGridLayout } from '../../rooms/hooks/useCardGridLayout';
+import type { LibraryRowHandle } from './LibraryRow.types';
+import type { LibraryRowSectionProps } from './LibraryRowSection.types';
 import type { Room } from '../../rooms/model/room';
-import type { LibraryRoom } from '../model/libraryLists';
 import type { LayoutChangeEvent } from 'react-native';
 
-export interface LibraryRowSectionProps {
-  listId: Extract<RoomListId, 'favourites' | 'recents'>;
-  title: string;
-  libraryRooms: readonly LibraryRoom[];
-  layout: CardGridLayout;
-  favouriteUsernames: ReadonlySet<string>;
-  wantsInitialFocus: boolean;
-  onCardFocus: () => void;
-  onRequestFocusElsewhere: () => void;
-  /** Called with the row's top (dp within the screen header) whenever one of its cards is focused. */
-  onRowFocus: (rowTop: number) => void;
-  onOpenRoom: (listId: RoomListId, usernames: readonly string[], index: number) => void;
-  onToggleFavourite: (room: Room) => void;
-}
-
 /** A favourites/recents row with its own focus restore; renders nothing when empty. */
-export function LibraryRowSection({
+export const LibraryRowSection = ({
   listId,
   title,
   libraryRooms,
@@ -40,7 +23,7 @@ export function LibraryRowSection({
   onRowFocus,
   onOpenRoom,
   onToggleFavourite,
-}: LibraryRowSectionProps) {
+}: LibraryRowSectionProps) => {
   const rowRef = useRef<LibraryRowHandle>(null);
   const rowTopRef = useRef(0);
   const usernames = useMemo(() => libraryRooms.map(({ room }) => room.username), [libraryRooms]);
@@ -104,4 +87,4 @@ export function LibraryRowSection({
       />
     </View>
   );
-}
+};

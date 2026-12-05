@@ -1,18 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Animated, Easing, StyleSheet } from 'react-native';
+import { Animated, Easing } from 'react-native';
 
-import { colors, radii } from './theme';
+import { PULSE_DURATION_MS } from './Skeleton.constants';
+import { styles } from './Skeleton.styles';
 
-import type { StyleProp, ViewStyle } from 'react-native';
-
-const PULSE_DURATION_MS = 700;
-
-export interface SkeletonProps {
-  style?: StyleProp<ViewStyle>;
-}
+import type { SkeletonProps } from './Skeleton.types';
 
 /** Placeholder block with a soft opacity pulse (native driver). */
-export function Skeleton({ style }: SkeletonProps) {
+export const Skeleton = ({ style }: SkeletonProps) => {
   const [opacity] = useState(() => new Animated.Value(0.45));
 
   useEffect(() => {
@@ -41,11 +36,4 @@ export function Skeleton({ style }: SkeletonProps) {
   }, [opacity]);
 
   return <Animated.View style={[styles.block, style, { opacity }]} />;
-}
-
-const styles = StyleSheet.create({
-  block: {
-    backgroundColor: colors.skeleton,
-    borderRadius: radii.md,
-  },
-});
+};

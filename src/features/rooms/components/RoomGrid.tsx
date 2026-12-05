@@ -1,16 +1,20 @@
 import { useCallback, useImperativeHandle, useMemo, useRef, useState } from 'react';
-import { FlatList, StyleSheet, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 
-import { tvSafeArea } from '../../../ui/theme';
 import { chunkIntoRows, getRowIndexForItem } from '../model/gridRows';
 
 import { RoomCard } from './RoomCard';
+import {
+  CONTENT_PADDING_TOP,
+  ROW_TOP_MARGIN_WHEN_SCROLLING,
+  SCROLL_SAMPLE_INTERVAL_MS,
+  SNAP_TO_TOP_DISTANCE,
+} from './RoomGrid.constants';
+import { styles } from './RoomGrid.styles';
 
-import type { RoomCardCallback } from './RoomCard';
-import type { CardGridLayout } from '../hooks/useCardGridLayout';
+import type { RoomGridProps } from './RoomGrid.types';
 import type { GridRow } from '../model/gridRows';
 import type { Room } from '../model/room';
-import type { ReactElement, Ref } from 'react';
 import type {
   LayoutChangeEvent,
   ListRenderItemInfo,
@@ -18,45 +22,7 @@ import type {
   NativeSyntheticEvent,
 } from 'react-native';
 
-export interface RoomGridHandle {
-  /** Scrolls so the row holding `itemIndex` is visible (just below the top edge). */
-  scrollToItem: (itemIndex: number) => void;
-  /** Jumps to the top without animation (TV focus then settles on a visible card). */
-  scrollToTop: () => void;
-  /** Current vertical scroll offset in dp (sampled, at most SCROLL_SAMPLE_INTERVAL_MS old). */
-  getScrollOffset: () => number;
-  /**
-   * Scrolls up when a header section starting at `sectionTop` (dp from the top of the header) is
-   * cut off at the top, e.g. so a row's title shows when focus moves up into it. Android already
-   * scrolls the focused card itself into view, so scrolling down is never needed here.
-   */
-  revealHeaderSection: (sectionTop: number) => void;
-}
-
-export interface RoomGridProps {
-  ref?: Ref<RoomGridHandle>;
-  rooms: readonly Room[];
-  layout: CardGridLayout;
-  /** Rendered above the grid inside the same scroll view, so D-pad Up/Down flows between them. */
-  header: ReactElement;
-  /** Rendered below the header instead of cards (loading, error, empty). */
-  placeholder?: ReactElement | null;
-  preferredFocusIndex: number | null;
-  favouriteUsernames: ReadonlySet<string>;
-  onRoomPress: RoomCardCallback;
-  onRoomLongPress?: RoomCardCallback;
-  onRoomFocus?: RoomCardCallback;
-  onRoomBlur?: RoomCardCallback;
-}
-
-const ROW_TOP_MARGIN_WHEN_SCROLLING = 24;
-const SCROLL_SAMPLE_INTERVAL_MS = 100;
-/** Sections this close to the top scroll all the way up, so the screen header is not half cut. */
-const SNAP_TO_TOP_DISTANCE = 180;
-/** Cell offsets are measured from the content container's origin, which includes its padding. */
-const CONTENT_PADDING_TOP = tvSafeArea.vertical;
-
-export function RoomGrid({
+export const RoomGrid = ({
   ref,
   rooms,
   layout,
@@ -68,7 +34,7 @@ export function RoomGrid({
   onRoomLongPress,
   onRoomFocus,
   onRoomBlur,
-}: RoomGridProps) {
+}: RoomGridProps) => {
   const listRef = useRef<FlatList<GridRow<Room>>>(null);
   const scrollOffsetRef = useRef(0);
   const [headerHeight, setHeaderHeight] = useState(0);
@@ -189,15 +155,4 @@ export function RoomGrid({
       extraData={preferredFocusIndex}
     />
   );
-}
-
-const styles = StyleSheet.create({
-  content: {
-    paddingHorizontal: tvSafeArea.horizontal,
-    paddingTop: CONTENT_PADDING_TOP,
-    paddingBottom: tvSafeArea.vertical * 3,
-  },
-  row: {
-    flexDirection: 'row',
-  },
-});
+};

@@ -1,41 +1,20 @@
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { FocusableButton } from '../../../ui/FocusableButton';
-import { colors, spacing } from '../../../ui/theme';
 
-import type { GenderFilter, RoomFilters, RoomSort } from '../../rooms/model/selectors';
+import { GENDER_OPTIONS, SORT_OPTIONS } from './FilterBar.constants';
+import { styles } from './FilterBar.styles';
 
-const GENDER_OPTIONS: readonly { value: GenderFilter; label: string }[] = [
-  { value: 'all', label: 'All' },
-  { value: 'female', label: 'Women' },
-  { value: 'male', label: 'Men' },
-  { value: 'couple', label: 'Couples' },
-  { value: 'trans', label: 'Trans' },
-];
+import type { FilterBarProps } from './FilterBar.types';
 
-const SORT_OPTIONS: readonly { value: RoomSort; label: string }[] = [
-  { value: 'featured', label: 'Featured' },
-  { value: 'most-viewers', label: 'Most viewers' },
-  { value: 'just-started', label: 'Just started' },
-];
-
-export interface FilterBarProps {
-  filters: RoomFilters;
-  popularTags: readonly string[];
-  onGenderChange: (gender: GenderFilter) => void;
-  onSortChange: (sort: RoomSort) => void;
-  onTagToggle: (tag: string) => void;
-  onTagClear: () => void;
-}
-
-export function FilterBar({
+export const FilterBar = ({
   filters,
   popularTags,
   onGenderChange,
   onSortChange,
   onTagToggle,
   onTagClear,
-}: FilterBarProps) {
+}: FilterBarProps) => {
   return (
     <View style={styles.container}>
       <View style={styles.chipRow}>
@@ -89,31 +68,4 @@ export function FilterBar({
       ) : null}
     </View>
   );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    gap: spacing.md,
-    marginBottom: spacing.xl,
-  },
-  chipRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-  },
-  divider: {
-    width: 2,
-    height: 24,
-    marginHorizontal: spacing.sm,
-    backgroundColor: colors.border,
-  },
-  tagRow: {
-    marginHorizontal: -spacing.sm,
-  },
-  tagRowContent: {
-    gap: spacing.sm,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-  },
-});
+};

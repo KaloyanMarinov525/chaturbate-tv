@@ -62,11 +62,61 @@ module.exports = defineConfig([
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
       ],
       '@typescript-eslint/switch-exhaustiveness-check': 'error',
+      // Components are arrow functions: `export const Card = ({ room }: CardProps) => { … }`.
+      'react/function-component-definition': [
+        'error',
+        { namedComponents: 'arrow-function', unnamedComponents: 'arrow-function' },
+      ],
+      // React 19: `ref` is a regular prop (see RoomGrid), so forwardRef is not needed.
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'react',
+              importNames: ['forwardRef', 'ElementRef'],
+              message: 'React 19 passes `ref` as a prop: type it as `ref?: Ref<…>` instead.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  // A component file holds components (plus their hooks/helpers). Everything else lives next to
+  // it: RoomCard.tsx, RoomCard.styles.ts, RoomCard.types.ts, RoomCard.constants.ts.
+  {
+    files: ['src/**/*.tsx'],
+    ignores: ['**/*.test.tsx'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "CallExpression[callee.object.name='StyleSheet'][callee.property.name='create']",
+          message: 'Move styles to <Component>.styles.ts.',
+        },
+        {
+          selector:
+            ':matches(Program, ExportNamedDeclaration) > :matches(TSInterfaceDeclaration, TSTypeAliasDeclaration)',
+          message: 'Move interfaces and types to <Component>.types.ts.',
+        },
+        {
+          selector:
+            ':matches(Program, ExportNamedDeclaration) > VariableDeclaration > VariableDeclarator[id.name=/^[A-Z][A-Z0-9_]+$/]',
+          message: 'Move constants to <Component>.constants.ts.',
+        },
+        {
+          selector:
+            ':matches(Program, ExportNamedDeclaration) > VariableDeclaration > VariableDeclarator > ArrowFunctionExpression > ObjectPattern > TSTypeAnnotation > TSTypeLiteral',
+          message: 'Name the props type and put it in <Component>.types.ts.',
+        },
+      ],
     },
   },
 
   {
-    files: ['**/__tests__/**', '**/*.test.ts', '**/*.test.tsx'],
+    files: ['**/*.test.ts', '**/*.test.tsx', '**/*.fixtures.ts'],
     languageOptions: {
       globals: globals.jest,
     },
