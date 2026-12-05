@@ -14,7 +14,6 @@ import { usePlayerLibrary } from './hooks/usePlayerLibrary';
 import { usePlayerRemote } from './hooks/usePlayerRemote';
 import { useResolvedStream } from './hooks/useResolvedStream';
 import { useRoomDetails } from './hooks/useRoomDetails';
-import { useTvMenuKey } from './hooks/useTvMenuKey';
 import { derivePlayerStatus } from './model/playerStatus';
 import { usePlaybackSessionStore } from './store/playbackSessionStore';
 
@@ -93,7 +92,6 @@ export function PlayerScreen({ navigation, route }: RootScreenProps<'Player'>) {
   }, [navigation]);
 
   usePlayerRemote({ onZap: handleZap, onRevealOverlay: revealOverlay });
-  useTvMenuKey();
 
   const canZap = queuePosition !== null && queuePosition.total > 1;
 

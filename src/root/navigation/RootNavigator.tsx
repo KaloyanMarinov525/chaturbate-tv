@@ -1,10 +1,16 @@
-import { DarkTheme, NavigationContainer } from '@react-navigation/native';
+import {
+  DarkTheme,
+  NavigationContainer,
+  useNavigationContainerRef,
+} from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { HomeScreen } from '../../features/home/HomeScreen';
 import { PlayerScreen } from '../../features/player/PlayerScreen';
 import { SearchScreen } from '../../features/search/SearchScreen';
 import { colors } from '../../ui/theme';
+
+import { syncTvMenuKey } from './tvMenuKey';
 
 import type { RootStackParamList } from './routes';
 import type { Theme } from '@react-navigation/native';
@@ -24,8 +30,19 @@ const navigationTheme: Theme = {
 };
 
 export function RootNavigator() {
+  const navigationRef = useNavigationContainerRef<RootStackParamList>();
+
+  const handleNavigationChange = () => {
+    syncTvMenuKey(navigationRef.getRootState()?.routes.length ?? 1);
+  };
+
   return (
-    <NavigationContainer theme={navigationTheme}>
+    <NavigationContainer
+      ref={navigationRef}
+      theme={navigationTheme}
+      onReady={handleNavigationChange}
+      onStateChange={handleNavigationChange}
+    >
       <Stack.Navigator
         initialRouteName="Home"
         screenOptions={{

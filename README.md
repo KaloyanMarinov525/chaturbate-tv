@@ -1,0 +1,198 @@
+# Chaturbate TV
+
+A native Android TV app for browsing and watching public Chaturbate live rooms with a remote. It is
+built for personal use and sideloading, not for a store. tvOS is kept buildable but is untested.
+
+- **Home**: room grid with gender / tag / sort filters, Favourites and Recently watched rows, and a
+  refresh every 2 minutes while Home is on screen.
+- **Player**: native HLS (Media3). ◀ ▶ switches to the previous or next room in the list you came
+  from, and Back returns focus to the room you last watched.
+- **Favourites and Recently watched**: stored on the device, with an online/offline marker.
+- **Search** by username or `#tag`, using the TV's on-screen keyboard.
+
+Out of scope: chat, login, tipping, private shows, and anything that handles account credentials.
+
+Stack: Expo SDK 58 + [`react-native-tvos`](https://github.com/react-native-tvos/react-native-tvos)
+0.88 (Continuous Native Generation via `@react-native-tvos/config-tv`), React Navigation native
+stack, TanStack Query, zod, zustand, react-native-video 6 (Media3), react-native-mmkv 4, expo-image.
+
+## Remote controls
+
+| Where  | Key                   | Action                                             |
+| ------ | --------------------- | -------------------------------------------------- |
+| Lists  | D-pad                 | Move between rows and cards                        |
+|        | OK                    | Open the room                                      |
+|        | Hold OK               | Add / remove favourite (a toast confirms)          |
+|        | Back                  | Scrolled down: back to the top. At the top: exit   |
+| Player | ◀ ▶ (or CH+/CH−, ⏮ ⏭) | Previous / next room                               |
+|        | ▲ ▼, OK               | Show room info (hides after 4 s)                   |
+|        | Hold OK               | Add / remove favourite                             |
+|        | Back                  | Back to the list, focused on the room last watched |
+| Search | OK on the field       | Open the keyboard; type a name part or `#tag`      |
+|        | ▼                     | Into the results                                   |
+
+## Prerequisites
+
+- Node.js 20.12 or newer (developed on 26)
+- Ruby 3.2 or newer + Bundler, for the fastlane release build. Windows:
+  `winget install --id RubyInstallerTeam.RubyWithDevKit.3.4 --exact`, then `gem install bundler`.
+  macOS: a Homebrew or rbenv Ruby (not the system Ruby).
+- JDK 17 (React Native's supported version). The scripts look in `JDK17_HOME`, then
+  `~/.jdks/jdk-17`, then `JAVA_HOME`, so a newer system Java can stay the default.
+- Android SDK with `platform-tools`, `platforms;android-36`, `build-tools;36.0.0` and, on Windows,
+  `cmake;3.31.6`. Set `ANDROID_HOME` (Windows default: `%LOCALAPPDATA%\Android\Sdk`).
+- Windows only: long paths enabled (`HKLM\SYSTEM\CurrentControlSet\Control\FileSystem\LongPathsEnabled = 1`).
+  The local plugin `plugins/withCmakeVersion.js` pins CMake 3.31.6 because the default CMake's
+  ninja fails on React Native's long codegen paths.
+
+## Setup
+
+```bash
+npm install
+bundle install            # fastlane (versions pinned in Gemfile.lock)
+cp .env.example .env      # then fill in EXPO_PUBLIC_CHATURBATE_CAMPAIGN
+```
+
+| Variable                          | Meaning                                                                                  |
+| --------------------------------- | ---------------------------------------------------------------------------------------- |
+| `EXPO_PUBLIC_CHATURBATE_CAMPAIGN` | Your affiliate campaign code (the `wm` value). Required for live data.                   |
+| `EXPO_PUBLIC_DATA_SOURCE`         | `live` (default) or `fixtures`: demo rooms and public test streams, no calls to the site |
+
+Both values are inlined into the JS bundle at build time, so restart Metro (`--clear`) or rebuild
+after changing them. `.env` and `credentials/` are gitignored and must never be committed.
+
+## Run on the Android TV emulator
+
+```bash
+# once: a 1080p Android TV device (any recent "google-tv" or "android-tv" x86_64 image)
+sdkmanager "system-images;android-36;google-tv;x86_64"
+avdmanager create avd -n AndroidTV_1080p -k "system-images;android-36;google-tv;x86_64" -d tv_1080p
+emulator -avd AndroidTV_1080p
+
+npm run android           # expo run:android: generates android/, builds a debug app, starts Metro
+```
+
+`android/` and `ios/` are generated (CNG) and gitignored: change `app.config.ts` or `plugins/`,
+never the native folders. Regenerate with `npm run prebuild:tv`.
+
+With the emulator window focused, the arrow keys, Enter and Esc act as the D-pad, OK and Back. From
+a terminal: `adb shell input keyevent KEYCODE_DPAD_DOWN`, and for a long press
+`adb shell input keyevent --duration 1000 KEYCODE_DPAD_CENTER`.
+
+## Build the release APK (fastlane, fully local)
+
+Builds run on your machine with [fastlane](https://docs.fastlane.tools/): no EAS and no cloud
+build service. The `android release` lane in `fastlane/Fastfile` runs `expo prebuild` (clean),
+then Gradle `assembleRelease` with JDK 17, copies the APK to `dist/` and prints its signing
+certificate.
+
+```bash
+npm run keystore          # once: creates credentials/release.keystore + keystore.properties
+npm run build:apk         # = bundle exec fastlane android release → dist/chaturbate-tv-<version>.apk
+```
+
+Lane options are fastlane `key:value` arguments, so they work the same in PowerShell and bash:
+
+```bash
+bundle exec fastlane android release abi:arm64-v8a      # one ABI: smaller APK, faster build
+bundle exec fastlane android release clean:false        # reuse the existing android/ folder
+```
+
+- **Back up `credentials/`.** Android only installs an update over the app if it is signed with
+  the same key. Without the key you have to uninstall first, which deletes favourites.
+- The default APK is universal: `armeabi-v7a` (many TVs run a 32-bit userland), `arm64-v8a` and
+  `x86_64` (emulator).
+- A live build without a campaign code is refused. With `EXPO_PUBLIC_DATA_SOURCE=fixtures` in the
+  environment or `.env`, the lane builds a demo APK (`…-demo.apk`) for trying the app without one.
+- The lane prints the signing certificate and fails if `credentials/` exists but the APK came out
+  debug-signed. A full clean build takes about 8 minutes on a 16-core PC.
+- Release builds use Hermes (the Expo default; `hermesEnabled=true` in the generated project).
+- fastlane's usage metrics are switched off in the Fastfile (`opt_out_usage`). fastlane warns if
+  the locale is not UTF-8; that is harmless for these Android lanes. To silence it, set the user
+  environment variables `LC_ALL` and `LANG` to `en_US.UTF-8`.
+
+## Sideload onto the TV
+
+1. On the TV: **Settings → Device Preferences → About**, press **Build** 7 times to unlock
+   Developer options. Then **Developer options → USB debugging** on (on Google TV also turn on
+   **Network debugging** / **Wireless debugging** if listed).
+2. Find the TV's IP: **Settings → Network & Internet → (your network)**.
+3. From the computer (same network):
+
+   ```bash
+   bundle exec fastlane android install device:<tv-ip>:5555
+   ```
+
+   This runs `adb connect` (accept the "Allow debugging?" prompt on the TV the first time) and
+   `adb install -r` with the newest APK in `dist/`. Pass `apk:<path>` for a specific file. Plain
+   adb works too: `adb connect <tv-ip>:5555` then `adb install -r dist/chaturbate-tv-1.0.0.apk`.
+
+4. The app appears in the TV's app row with its banner. Some launchers list it under
+   **Apps → See all apps** first; hold OK on it to add it to favourites there.
+
+**Updating:** bump `version` / `android.versionCode` in `app.config.ts` (and `package.json`),
+rebuild, and run the same install lane. `INSTALL_FAILED_UPDATE_INCOMPATIBLE` means the APK was
+signed with a different key than the installed app.
+
+## How streams are resolved
+
+All stream URL logic lives in **`src/services/streamResolver.ts`**. When the site changes, that is
+the only file to fix; its parsers have unit tests in `src/services/__tests__/`.
+
+- The room list comes from the affiliate online-rooms feed (all pages, up to 20 × 500 rooms),
+  validated per room with zod. Invalid rooms are dropped, not fatal.
+- Opening a room asks the site player's edge endpoint for the HLS playlist, falling back to the
+  chat video context endpoint. Playlist URLs are single-use, so they are resolved fresh on every
+  open, retry and auto-recovery, and never cached.
+- Offline, away, private, hidden, geo-blocked, rate-limited and challenge responses are shown as
+  clear states in the player with Retry / Next room. They are never bypassed.
+
+## Project layout
+
+```
+app.config.ts                 Expo config: TV plugin, video, local plugins
+plugins/                      Config plugins: release signing + ABIs, CMake pin
+fastlane/                     Local release build + install lanes (Gemfile pins fastlane)
+scripts/                      TV asset generation, release keystore
+src/config/env.ts             Validated environment
+src/services/                 streamResolver.ts, HTTP, storage (MMKV), demo fixtures
+src/features/rooms/           Feed client + schema, room model, selectors, cards and grid
+src/features/home/            Home screen, filters, Back-to-top, initial focus
+src/features/player/          Player screen, overlay, remote handling, playback queue
+src/features/library/         Favourites + recently watched (MMKV, versioned JSON)
+src/features/search/          Search screen
+src/ui/                       Theme (overscan-safe margins), text, buttons, state views, toast
+```
+
+## Development
+
+```bash
+npm run verify            # typecheck + ESLint + Prettier check + Jest
+npm start -- --clear      # Metro only (the debug app must already be installed)
+```
+
+## Troubleshooting
+
+| Symptom                                         | Cause / fix                                                                 |
+| ----------------------------------------------- | --------------------------------------------------------------------------- |
+| "Campaign code missing" on Home                 | `.env` was missing when the bundle was built: fill it in and rebuild        |
+| A room says Offline / Private / Away            | That is the room's real state from the site                                 |
+| "Blocked" with Retry                            | The site answered with a challenge, rate limit or geo block. Wait and retry |
+| All rooms fail to play after a site update      | Fix the parsing in `src/services/streamResolver.ts` (see its tests)         |
+| Build fails with paths over 260 chars (Windows) | Enable long paths and install `cmake;3.31.6`                                |
+| Release APK signed with the debug key           | Run `npm run keystore` (once) and rebuild                                   |
+
+## tvOS (later, on a Mac)
+
+Everything used here supports tvOS (react-native-tvos, react-native-video, MMKV/Nitro, expo-image),
+and `app.config.ts` already includes the Apple TV icons and top shelf images. It has not been
+built or tested yet.
+
+```bash
+npx expo prebuild --platform ios --clean     # generates a tvOS project (isTV: true)
+npx expo run:ios                              # pick an Apple TV simulator or device
+```
+
+Needs Xcode with the tvOS SDK. tvOS may purge app storage under pressure, so favourites are
+best-effort there. The Menu button acts as Back in the player and Search. On Home it leaves the
+app, so there is no Back-to-top on tvOS.

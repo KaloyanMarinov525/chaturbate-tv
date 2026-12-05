@@ -1,0 +1,2 @@
+# Sideloaded only: no Google Play upload, so no json_key_file.
+package_name("com.chaturbatetv.app")

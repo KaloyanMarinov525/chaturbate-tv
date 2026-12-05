@@ -1,0 +1,228 @@
+# Local Android TV release builds. Everything runs on this machine: no EAS, no cloud services.
+# Expo generates the native project (CNG), then Gradle builds the APK and signs it with the key in
+# credentials/ (wired in by plugins/withAndroidReleaseConfig.js).
+#
+#   bundle exec fastlane android release                       # all ABIs → dist/
+#   bundle exec fastlane android release abi:x86_64            # one ABI (fast emulator build)
+#   bundle exec fastlane android release clean:false           # reuse android/ (faster rebuild)
+#   bundle exec fastlane android install device:<tv-ip>:5555   # adb connect + install -r
+#
+# fastlane's Android actions run on Windows, macOS and Linux.
+
+require "dotenv"
+require "fileutils"
+require "json"
+
+# Absolute paths throughout: fastlane runs Fastfile code inside ./fastlane but actions from the
+# project root, so relative paths would mean different things in different places.
+PROJECT_ROOT = File.expand_path("..", File.dirname(File.expand_path(__FILE__)))
+ANDROID_DIR = File.join(PROJECT_ROOT, "android")
+DIST_DIR = File.join(PROJECT_ROOT, "dist")
+KEYSTORE_PROPERTIES = File.join(PROJECT_ROOT, "credentials", "keystore.properties")
+IS_WINDOWS = Gem.win_platform?
+# Expo's env files from lowest to highest precedence; a real environment variable beats them all.
+EXPO_ENV_FILES = %w[.env .env.production .env.local .env.production.local].freeze
+
+# No anonymous usage metrics to fastlane's servers, and no auto-generated fastlane/README.md.
+opt_out_usage
+skip_docs
+
+default_platform(:android)
+
+def project_environment
+  merged = {}
+
+  EXPO_ENV_FILES.each do |file_name|
+    file_path = File.join(PROJECT_ROOT, file_name)
+    merged.merge!(Dotenv.parse(file_path)) if File.exist?(file_path)
+  end
+
+  merged.merge(ENV.to_h)
+end
+
+# Environment paths on Windows use backslashes, which Dir.glob treats as escapes: expand_path
+# turns them into forward slashes, which every Ruby file API (and Windows) accepts.
+def first_existing_directory(candidates, marker)
+  candidates.compact.map { |candidate| File.expand_path(candidate) }.find do |directory|
+    File.directory?(File.join(directory, marker))
+  end
+end
+
+def find_java_home
+  first_existing_directory(
+    [ENV["JDK17_HOME"], File.join(Dir.home, ".jdks", "jdk-17"), ENV["JAVA_HOME"]],
+    "bin",
+  )
+end
+
+def find_android_home
+  candidates = [
+    ENV["ANDROID_HOME"],
+    ENV["ANDROID_SDK_ROOT"],
+    ENV["LOCALAPPDATA"] && File.join(ENV["LOCALAPPDATA"], "Android", "Sdk"),
+    File.join(Dir.home, "Library", "Android", "sdk"),
+    File.join(Dir.home, "Android", "Sdk"),
+  ]
+
+  first_existing_directory(candidates, "platform-tools")
+end
+
+def adb_path(android_home)
+  File.join(android_home, "platform-tools", IS_WINDOWS ? "adb.exe" : "adb")
+end
+
+def build_tools_version(version_dir)
+  Gem::Version.new(File.basename(version_dir))
+rescue ArgumentError
+  Gem::Version.new("0")
+end
+
+def find_apksigner(android_home)
+  version_dirs = Dir.glob(File.join(android_home, "build-tools", "*"))
+  newest_version_dir = version_dirs.max_by { |version_dir| build_tools_version(version_dir) }
+  return nil if newest_version_dir.nil?
+
+  apksigner = File.join(newest_version_dir, IS_WINDOWS ? "apksigner.bat" : "apksigner")
+
+  File.exist?(apksigner) ? apksigner : nil
+end
+
+def quoted(path)
+  "\"#{path}\""
+end
+
+# Points the build at JDK 17 and the Android SDK for this process only (the system Java can stay
+# newer); NODE_ENV makes Expo bundle and load env files as production.
+def prepare_build_environment
+  java_home = find_java_home
+  android_home = find_android_home
+
+  UI.user_error!("JDK 17 not found: set JDK17_HOME (or JAVA_HOME) to a JDK 17 install.") if java_home.nil?
+  UI.user_error!("Android SDK not found: set ANDROID_HOME.") if android_home.nil?
+
+  ENV["JAVA_HOME"] = java_home
+  ENV["ANDROID_HOME"] = android_home
+  ENV["PATH"] = [File.join(java_home, "bin"), ENV["PATH"]].join(File::PATH_SEPARATOR)
+  ENV["NODE_ENV"] = "production"
+
+  { java_home: java_home, android_home: android_home }
+end
+
+def certificate_description(apksigner, apk_path)
+  output = sh("#{quoted(apksigner)} verify --print-certs #{quoted(apk_path)}", log: false)
+
+  output.lines.map(&:strip).select { |line| line.match?(/certificate (DN|SHA-256 digest)/) }.join("\n")
+end
+
+def newest_apk
+  Dir.glob(File.join(DIST_DIR, "*.apk")).max_by { |path| File.mtime(path) }
+end
+
+# Prints the APK's signing certificate. Fails when it is debug-signed although a release key exists
+# (or `require_release_key` is set), so a misconfigured build is never sideloaded.
+def check_apk_signature(apk_path, android_home, require_release_key: false)
+  apksigner = find_apksigner(android_home)
+  UI.user_error!("apksigner not found in the Android SDK build-tools.") if apksigner.nil?
+
+  signer = certificate_description(apksigner, apk_path)
+  UI.message(signer)
+
+  is_debug_signed = signer.include?("Android Debug")
+
+  if is_debug_signed && (require_release_key || File.exist?(KEYSTORE_PROPERTIES))
+    UI.user_error!("#{File.basename(apk_path)} is signed with the DEBUG key, not credentials/.")
+  end
+
+  signer
+end
+
+platform :android do
+  desc "Build the signed release APK into dist/ (options: abi:<abi[,abi]>, clean:false)"
+  lane :release do |options|
+    abi = options[:abi]
+    should_clean = options.fetch(:clean, true).to_s != "false"
+    environment = project_environment
+    is_demo_build = environment["EXPO_PUBLIC_DATA_SOURCE"].to_s.strip == "fixtures"
+    has_campaign = !environment["EXPO_PUBLIC_CHATURBATE_CAMPAIGN"].to_s.strip.empty?
+
+    # The JS bundle reads .env itself; this only stops a live APK without a campaign code from
+    # being built (it would just show "Campaign code missing").
+    if !is_demo_build && !has_campaign
+      UI.user_error!(
+        "EXPO_PUBLIC_CHATURBATE_CAMPAIGN is not set. Copy .env.example to .env and add your " \
+        "campaign code, or set EXPO_PUBLIC_DATA_SOURCE=fixtures to build the demo-data APK.",
+      )
+    end
+
+    has_release_key = File.exist?(KEYSTORE_PROPERTIES)
+
+    unless has_release_key
+      UI.important(
+        "credentials/keystore.properties not found: the APK will be signed with the DEBUG key. " \
+        "Run `npm run keystore` once so later builds install as updates.",
+      )
+    end
+
+    toolchain = prepare_build_environment
+    UI.message("Building #{is_demo_build ? 'DEMO-DATA' : 'live'} release · JDK #{toolchain[:java_home]}")
+
+    Dir.chdir(PROJECT_ROOT) do
+      sh("npx expo prebuild --platform android --no-install#{should_clean ? ' --clean' : ''}")
+    end
+
+    gradle(
+      task: "assemble",
+      build_type: "Release",
+      project_dir: ANDROID_DIR,
+      gradle_path: IS_WINDOWS ? "gradlew.bat" : "./gradlew",
+      properties: abi ? { "reactNativeArchitectures" => abi } : {},
+    )
+
+    built_apk = lane_context[SharedValues::GRADLE_APK_OUTPUT_PATH]
+    UI.user_error!("Gradle finished but no release APK was reported.") if built_apk.nil? || !File.exist?(built_apk)
+
+    version = JSON.parse(File.read(File.join(PROJECT_ROOT, "package.json")))["version"]
+    name_parts = ["chaturbate-tv", version, is_demo_build ? "demo" : nil, abi&.tr(",", "+")].compact
+    output_apk = File.join(DIST_DIR, "#{name_parts.join('-')}.apk")
+
+    FileUtils.mkdir_p(DIST_DIR)
+    FileUtils.cp(built_apk, output_apk)
+
+    check_apk_signature(output_apk, toolchain[:android_home])
+
+    UI.success("APK: #{output_apk}")
+    UI.message("Install: bundle exec fastlane android install device:<tv-ip>:5555")
+
+    output_apk
+  end
+
+  desc "Print and check the signing certificate of the newest APK in dist/ (option: apk:<path>)"
+  lane :verify_apk do |options|
+    toolchain = prepare_build_environment
+    apk = options[:apk] || newest_apk
+    UI.user_error!("No APK in dist/: run `bundle exec fastlane android release` first.") if apk.nil?
+
+    check_apk_signature(apk, toolchain[:android_home], require_release_key: true)
+    UI.success("#{File.basename(apk)} is signed with the release key")
+  end
+
+  desc "Install the newest APK from dist/ (options: device:<serial or ip:port>, apk:<path>)"
+  lane :install do |options|
+    toolchain = prepare_build_environment
+    apk = options[:apk] || newest_apk
+    device = options[:device].to_s
+
+    UI.user_error!("No APK in dist/: run `bundle exec fastlane android release` first.") if apk.nil?
+
+    adb_executable = adb_path(toolchain[:android_home])
+
+    # A network address (TV over Wi-Fi) has to be connected first; the TV asks to allow debugging.
+    adb(adb_path: adb_executable, command: "connect #{device}") if device.include?(":")
+
+    # The device goes in adb's own -s flag: the action's `serial` option prefixes the command with
+    # `ANDROID_SERIAL=…`, which only POSIX shells understand (it fails on Windows).
+    device_flag = device.empty? ? "" : "-s #{device} "
+    adb(adb_path: adb_executable, command: "#{device_flag}install -r #{quoted(apk)}")
+    UI.success("Installed #{File.basename(apk)}#{device.empty? ? '' : " on #{device}"}")
+  end
+end

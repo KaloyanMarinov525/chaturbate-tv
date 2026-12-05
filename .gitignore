@@ -46,6 +46,14 @@ coverage/
 # typescript
 *.tsbuildinfo
 
+# fastlane (lanes and Gemfile.lock are committed; run output is not)
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/README.md
+fastlane/test_output/
+.bundle/
+vendor/bundle/
+
 # generated native folders
 /ios
 /android
