@@ -61,6 +61,11 @@ cp .env.example .env      # then fill in EXPO_PUBLIC_CHATURBATE_CAMPAIGN
 Both values are inlined into the JS bundle at build time, so restart Metro (`--clear`) or rebuild
 after changing them. `.env` and `credentials/` are gitignored and must never be committed.
 
+`src/config/env.ts` validates them with [t3-env](https://env.t3.gg/). An empty value counts as not
+set, but an unknown one (e.g. `EXPO_PUBLIC_DATA_SOURCE=fixture`) stops the app at startup with
+"Invalid environment variables" and the variable's name in the Metro log. To add a variable, add
+it to `client` **and** `runtimeEnvStrict` there (Expo only inlines literal `process.env.NAME` reads).
+
 ## Run on the Android TV emulator
 
 ```bash
@@ -184,7 +189,7 @@ app.config.ts                 Expo config: TV plugin, video, local plugins
 plugins/                      Config plugins: release signing + ABIs, dev app variant, CMake pin
 fastlane/                     Local release build + install lanes (Gemfile pins fastlane)
 scripts/                      TV emulator start, dev run, TV asset generation, release keystore
-src/config/env.ts             Validated environment
+src/config/env.ts             Environment, validated with t3-env
 src/services/                 streamResolver.ts, HTTP, storage (MMKV), demo fixtures
 src/theme/                    Colours, spacing, overscan-safe margins, glyphs
 
@@ -235,6 +240,7 @@ npm run verify            # typecheck + ESLint + Prettier check + Jest, before c
 | Symptom                                         | Cause / fix                                                                 |
 | ----------------------------------------------- | --------------------------------------------------------------------------- |
 | "Campaign code missing" on Home                 | `.env` was missing when the bundle was built: fill it in and rebuild        |
+| "Invalid environment variables" at startup      | A `.env` value is not allowed; the Metro log names it (see Setup)           |
 | A room says Offline / Private / Away            | That is the room's real state from the site                                 |
 | "Blocked" with Retry                            | The site answered with a challenge, rate limit or geo block. Wait and retry |
 | All rooms fail to play after a site update      | Fix the parsing in `src/services/streamResolver.ts` (see its tests)         |

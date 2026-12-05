@@ -8,7 +8,7 @@ import { HomeGridPlaceholder } from '../../components/organisms/HomeGridPlacehol
 import { HomeHeader } from '../../components/organisms/HomeHeader';
 import { LibraryRowSection } from '../../components/organisms/LibraryRowSection';
 import { HomeTemplate } from '../../components/templates/HomeTemplate';
-import { appConfig } from '../../config/env';
+import { env } from '../../config/env';
 import { useBackToTop } from '../../features/home/hooks/useBackToTop';
 import { useHomeRooms } from '../../features/home/hooks/useHomeRooms';
 import { useInitialListFocus } from '../../features/home/hooks/useInitialListFocus';
@@ -112,7 +112,7 @@ export const HomeScreen = ({ navigation }: RootScreenProps<'Home'>) => {
             isRefreshing: snapshotQuery.isFetching && snapshot !== undefined,
             isLoading: snapshotQuery.isFetching && snapshot === undefined,
             staleReason,
-            isDemoData: appConfig.dataSource === 'fixtures',
+            isDemoData: env.EXPO_PUBLIC_DATA_SOURCE === 'fixtures',
           }}
           onRefresh={handleRefresh}
           extraActions={<FocusableButton label="Search" onPress={handleOpenSearch} />}

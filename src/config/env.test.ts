@@ -1,24 +1,54 @@
-import { parseAppConfig } from './env';
+import { createAppEnv } from './env';
 
-describe('parseAppConfig', () => {
+describe('createAppEnv', () => {
+  // t3-env reports what failed through console.error before throwing.
+  beforeEach(() => {
+    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+  });
+
   it('trims the campaign code and defaults to the live data source', () => {
-    expect(parseAppConfig({ campaignCode: '  ABC123 ', dataSource: undefined })).toEqual({
-      campaignCode: 'ABC123',
-      dataSource: 'live',
+    const appEnv = createAppEnv({
+      EXPO_PUBLIC_CHATURBATE_CAMPAIGN: '  ABC123 ',
+      EXPO_PUBLIC_DATA_SOURCE: undefined,
     });
+
+    expect(appEnv.EXPO_PUBLIC_CHATURBATE_CAMPAIGN).toBe('ABC123');
+    expect(appEnv.EXPO_PUBLIC_DATA_SOURCE).toBe('live');
   });
 
-  it('treats a blank campaign code as missing', () => {
-    expect(parseAppConfig({ campaignCode: '   ', dataSource: 'live' }).campaignCode).toBeNull();
-    expect(parseAppConfig({ campaignCode: undefined, dataSource: 'live' }).campaignCode).toBeNull();
+  it('treats an empty or blank campaign code as not set', () => {
+    for (const campaignCode of [undefined, '', '   ']) {
+      const appEnv = createAppEnv({
+        EXPO_PUBLIC_CHATURBATE_CAMPAIGN: campaignCode,
+        EXPO_PUBLIC_DATA_SOURCE: 'live',
+      });
+
+      expect(appEnv.EXPO_PUBLIC_CHATURBATE_CAMPAIGN).toBeUndefined();
+    }
   });
 
-  it('only switches to fixtures for the exact value', () => {
-    expect(parseAppConfig({ campaignCode: undefined, dataSource: 'fixtures' }).dataSource).toBe(
-      'fixtures',
-    );
-    expect(parseAppConfig({ campaignCode: undefined, dataSource: 'FIXTURES!' }).dataSource).toBe(
-      'live',
-    );
+  it('treats an empty data source as the live default', () => {
+    expect(
+      createAppEnv({ EXPO_PUBLIC_CHATURBATE_CAMPAIGN: undefined, EXPO_PUBLIC_DATA_SOURCE: '' })
+        .EXPO_PUBLIC_DATA_SOURCE,
+    ).toBe('live');
+  });
+
+  it('switches to fixtures', () => {
+    expect(
+      createAppEnv({
+        EXPO_PUBLIC_CHATURBATE_CAMPAIGN: undefined,
+        EXPO_PUBLIC_DATA_SOURCE: 'fixtures',
+      }).EXPO_PUBLIC_DATA_SOURCE,
+    ).toBe('fixtures');
+  });
+
+  it('rejects an unknown data source instead of guessing', () => {
+    expect(() =>
+      createAppEnv({
+        EXPO_PUBLIC_CHATURBATE_CAMPAIGN: undefined,
+        EXPO_PUBLIC_DATA_SOURCE: 'FIXTURES!',
+      }),
+    ).toThrow('Invalid environment variables');
   });
 });
