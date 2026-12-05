@@ -1,0 +1,8 @@
+node_modules/
+android/
+ios/
+dist/
+.expo/
+coverage/
+assets/generated/
+package-lock.json

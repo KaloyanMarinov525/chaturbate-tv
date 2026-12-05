@@ -30,8 +30,18 @@ yarn-error.*
 .DS_Store
 *.pem
 
-# local env files
-.env*.local
+# local env files and secrets (never commit)
+.env
+.env.*
+!.env.example
+credentials/
+*.keystore
+!debug.keystore
+
+# build outputs
+*.apk
+*.aab
+coverage/
 
 # typescript
 *.tsbuildinfo

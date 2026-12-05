@@ -1,0 +1,67 @@
+import type { ConfigContext, ExpoConfig } from 'expo/config';
+
+const APP_IDENTIFIER = 'com.chaturbatetv.app';
+const BACKGROUND_COLOR = '#0B0B12';
+const GENERATED_ASSETS = './assets/generated';
+
+export default ({ config }: ConfigContext): ExpoConfig => ({
+  ...config,
+  name: 'Chaturbate TV',
+  slug: 'chaturbate-tv',
+  version: '1.0.0',
+  orientation: 'landscape',
+  icon: `${GENERATED_ASSETS}/icon.png`,
+  userInterfaceStyle: 'dark',
+  backgroundColor: BACKGROUND_COLOR,
+  android: {
+    package: APP_IDENTIFIER,
+    versionCode: 1,
+    adaptiveIcon: {
+      foregroundImage: `${GENERATED_ASSETS}/adaptive-icon-foreground.png`,
+      backgroundColor: BACKGROUND_COLOR,
+    },
+    predictiveBackGestureEnabled: false,
+  },
+  ios: {
+    bundleIdentifier: APP_IDENTIFIER,
+  },
+  plugins: [
+    [
+      '@react-native-tvos/config-tv',
+      {
+        isTV: true,
+        androidTVRequired: true,
+        tvosDeploymentTarget: '15.1',
+        androidTVBanner: `${GENERATED_ASSETS}/tv-banner.png`,
+        androidTVIcon: `${GENERATED_ASSETS}/tv-icon.png`,
+        appleTVImages: {
+          icon: `${GENERATED_ASSETS}/appletv-icon-1280x768.png`,
+          iconSmall: `${GENERATED_ASSETS}/appletv-icon-400x240.png`,
+          iconSmall2x: `${GENERATED_ASSETS}/appletv-icon-800x480.png`,
+          topShelf: `${GENERATED_ASSETS}/appletv-topshelf-1920x720.png`,
+          topShelf2x: `${GENERATED_ASSETS}/appletv-topshelf-3840x1440.png`,
+          topShelfWide: `${GENERATED_ASSETS}/appletv-topshelf-wide-2320x720.png`,
+          topShelfWide2x: `${GENERATED_ASSETS}/appletv-topshelf-wide-4640x1440.png`,
+        },
+      },
+    ],
+    [
+      'react-native-video',
+      {
+        enableNotificationControls: false,
+        enableBackgroundAudio: false,
+        enableADSExtension: false,
+        enableCacheExtension: false,
+        enableAndroidPictureInPicture: false,
+        androidExtensions: {
+          useExoplayerHls: true,
+          useExoplayerDash: false,
+          useExoplayerSmoothStreaming: false,
+          useExoplayerRtsp: false,
+        },
+      },
+    ],
+    './plugins/withAndroidReleaseConfig.js',
+    './plugins/withCmakeVersion.js',
+  ],
+});
