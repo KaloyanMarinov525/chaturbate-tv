@@ -27,8 +27,25 @@ Native Android TV app (tvOS kept buildable) built with Expo SDK 58 + `react-nati
   `RoomCard.types.ts`, `RoomCard.constants.ts`. Inline prop types get a name in `.types.ts`.
 - Tests sit next to the file they test (`format.ts` + `format.test.ts`), never in `__tests__/`.
   Test data goes next to the code it describes as `*.fixtures.ts`.
-- Small components, hooks for data/logic, feature folders under `src/features/`.
 - `import type` for type-only imports; import groups alphabetised.
+
+## UI structure: Atomic Design
+
+UI follows https://atomicdesign.bradfrost.com/chapter-2/. Every component has its own folder with
+an `index.ts` (`export *` from the component, `export type *` from its types). Import a component
+through its folder (`../../atoms/AppText`), never a file inside another component's folder.
+
+| Level     | Where                       | What belongs there                                                                         |
+| --------- | --------------------------- | ------------------------------------------------------------------------------------------ |
+| Atoms     | `src/components/atoms/`     | Smallest building blocks, props only: `AppText`, `FocusableButton`, `Badge`                |
+| Molecules | `src/components/molecules/` | Small groups of atoms, props only: `RoomCard`, `KeyHint`, `SectionTitle`                   |
+| Organisms | `src/components/organisms/` | Distinct sections; may read feature hooks/stores: `RoomGrid`, `FilterBar`, `PlayerOverlay` |
+| Templates | `src/components/templates/` | Page layout only: place organisms into slot props, no data                                 |
+| Pages     | `src/pages/`                | One per route: fetch data, wire hooks and navigation, render a template                    |
+
+Logic lives outside the UI tree and never imports it: `src/features/<feature>/{api,model,hooks,store}`,
+`src/services/`, `src/shared/`, `src/theme/`. ESLint (`import/no-restricted-paths`) enforces the
+direction: a level only imports the levels below it.
 
 ## Before declaring work done
 

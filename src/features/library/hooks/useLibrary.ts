@@ -1,10 +1,12 @@
 import { useMemo, useSyncExternalStore } from 'react';
 
-import { HEART_GLYPH } from '../../../ui/glyphs';
-import { showToast } from '../../../ui/toast/toastStore';
+import { HEART_GLYPH } from '../../../theme/glyphs';
+import { showToast } from '../../toast/store/toastStore';
+import { toLibraryEntry } from '../model/libraryEntry';
 import { containsUsername, recordRecentEntry, toggleEntry } from '../model/libraryLists';
 import { favouritesList, recentsList } from '../store/libraryStores';
 
+import type { Room } from '../../rooms/model/room';
 import type { LibraryEntry } from '../model/libraryEntry';
 import type { PersistedEntryList } from '../store/persistedEntryList';
 
@@ -46,6 +48,11 @@ export function toggleFavouriteWithToast(entry: LibraryEntry): boolean {
   );
 
   return isFavourite;
+}
+
+/** Long-press handler for room cards: toggles the room as a favourite, with a toast. */
+export function toggleFavouriteRoom(room: Room): void {
+  toggleFavouriteWithToast(toLibraryEntry(room, Date.now()));
 }
 
 export function recordRecentlyWatched(entry: LibraryEntry): void {

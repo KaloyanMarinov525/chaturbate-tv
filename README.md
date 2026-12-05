@@ -186,13 +186,25 @@ fastlane/                     Local release build + install lanes (Gemfile pins 
 scripts/                      TV emulator start, dev run, TV asset generation, release keystore
 src/config/env.ts             Validated environment
 src/services/                 streamResolver.ts, HTTP, storage (MMKV), demo fixtures
-src/features/rooms/           Feed client + schema, room model, selectors, cards and grid
-src/features/home/            Home screen, filters, Back-to-top, initial focus
-src/features/player/          Player screen, overlay, remote handling, playback queue
+src/theme/                    Colours, spacing, overscan-safe margins, glyphs
+
+UI (Atomic Design, one folder per component):
+src/components/atoms/         AppText, FocusableButton, Badge, Skeleton, SearchField, VideoSurface
+src/components/molecules/     RoomCard, KeyHint, SectionTitle, TagChipRow, StateView
+src/components/organisms/     RoomGrid, LibraryRow, FilterBar, HomeHeader, PlayerOverlay, ToastHost
+src/components/templates/     HomeTemplate, SearchTemplate, PlayerTemplate (layout slots only)
+src/pages/                    HomeScreen, SearchScreen, PlayerScreen (data + navigation)
+
+Logic (no UI):
+src/features/rooms/           Feed client + schema, room model, selectors, grid focus
+src/features/home/            Filters, Back-to-top, initial focus
+src/features/player/          Stream lookup, playback state, remote handling, playback queue
 src/features/library/         Favourites + recently watched (MMKV, versioned JSON)
-src/features/search/          Search screen
-src/ui/                       Theme (overscan-safe margins), text, buttons, state views, toast
+src/features/search/          Username/tag search
+src/features/toast/           Toast queue
 ```
+
+See AGENTS.md for which level a new component belongs to.
 
 ## Development
 

@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useWindowDimensions } from 'react-native';
 
-import { getRoomCardHeight, roomCardLayout, tvSafeArea } from '../../../ui/theme';
+import { getRoomCardHeight, roomCardLayout, tvSafeArea } from '../../../theme/theme';
 
 export interface CardGridLayout {
   columnCount: number;

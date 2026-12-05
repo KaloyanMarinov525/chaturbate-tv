@@ -1,0 +1,19 @@
+import { StyleSheet } from 'react-native';
+
+import { colors, spacing } from '../../../theme/theme';
+
+export const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  header: {
+    gap: spacing.lg,
+    marginBottom: spacing.md,
+  },
+  fieldRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+});

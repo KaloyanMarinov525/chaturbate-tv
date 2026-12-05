@@ -115,6 +115,64 @@ module.exports = defineConfig([
     },
   },
 
+  // Atomic Design (https://atomicdesign.bradfrost.com/chapter-2/): each level only builds on the
+  // levels below it. Atoms and molecules are driven by props alone; organisms may read feature
+  // hooks and stores; pages wire data into templates. Logic (features, services, shared) never
+  // imports UI.
+  {
+    files: ['src/**/*.ts', 'src/**/*.tsx'],
+    rules: {
+      'import/no-restricted-paths': [
+        'error',
+        {
+          zones: [
+            {
+              target: './src/components/atoms',
+              from: [
+                './src/components/molecules',
+                './src/components/organisms',
+                './src/components/templates',
+              ],
+              message: 'Atoms are the smallest level: they cannot use molecules or above.',
+            },
+            {
+              target: './src/components/molecules',
+              from: ['./src/components/organisms', './src/components/templates'],
+              message: 'Molecules are built from atoms only.',
+            },
+            {
+              target: './src/components/organisms',
+              from: './src/components/templates',
+              message: 'Organisms are built from molecules and atoms, not templates.',
+            },
+            {
+              target: ['./src/components/atoms/**', './src/components/molecules/**'],
+              from: ['./src/features/*/hooks/**', './src/features/*/store/**'],
+              message:
+                'Atoms and molecules are driven by props: read data in an organism or a page.',
+            },
+            {
+              target: './src/components',
+              from: './src/pages',
+              message: 'Components never import pages.',
+            },
+            {
+              target: [
+                './src/features',
+                './src/services',
+                './src/shared',
+                './src/config',
+                './src/theme',
+              ],
+              from: ['./src/components', './src/pages'],
+              message: 'Logic modules never import UI.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
   {
     files: ['**/*.test.ts', '**/*.test.tsx', '**/*.fixtures.ts'],
     languageOptions: {
