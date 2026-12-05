@@ -6,7 +6,7 @@
  *   npm run android                       # the running emulator or connected device
  *   npm run android -- --device <name>    # other expo run:android flags pass through
  *
- * The package suffix comes from plugins/withDevVariant.js.
+ * The package suffix comes from plugins/withDevVariant.ts.
  */
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';

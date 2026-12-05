@@ -42,7 +42,7 @@ stack, TanStack Query, zod, zustand, react-native-video 6 (Media3), react-native
 - Android SDK with `platform-tools`, `platforms;android-36`, `build-tools;36.0.0` and, on Windows,
   `cmake;3.31.6`. Set `ANDROID_HOME` (Windows default: `%LOCALAPPDATA%\Android\Sdk`).
 - Windows only: long paths enabled (`HKLM\SYSTEM\CurrentControlSet\Control\FileSystem\LongPathsEnabled = 1`).
-  The local plugin `plugins/withCmakeVersion.js` pins CMake 3.31.6 because the default CMake's
+  The local plugin `plugins/withCmakeVersion.ts` pins CMake 3.31.6 because the default CMake's
   ninja fails on React Native's long codegen paths.
 
 ## Setup

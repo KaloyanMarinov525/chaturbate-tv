@@ -4,21 +4,24 @@
   "private": true,
   "main": "index.ts",
   "scripts": {
-    "start": "expo start",
-    "emulator": "node scripts/start-tv-emulator.mjs",
     "android": "node scripts/run-android-dev.mjs",
-    "ios": "expo run:ios",
-    "prebuild:tv": "expo prebuild --clean",
-    "typecheck": "tsc --noEmit",
-    "lint": "eslint . --max-warnings 0",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "test": "jest",
-    "verify": "npm run typecheck && npm run lint && npm run format:check && npm test",
     "assets": "node scripts/generate-tv-assets.mjs",
     "build:apk": "bundle exec fastlane android release",
+    "emulator": "node scripts/start-tv-emulator.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "install:apk": "bundle exec fastlane android install",
-    "keystore": "node scripts/create-release-keystore.mjs"
+    "ios": "expo run:ios",
+    "keystore": "node scripts/create-release-keystore.mjs",
+    "lint": "eslint . --max-warnings 0",
+    "prebuild:tv": "expo prebuild --clean",
+    "start": "expo start",
+    "test": "jest",
+    "typecheck": "tsc --noEmit",
+    "verify": "npm run typecheck && npm run lint && npm run format:check && npm test"
+  },
+  "overrides": {
+    "react-native": "$react-native"
   },
   "dependencies": {
     "@react-navigation/native": "^7.5.2",
@@ -49,11 +52,9 @@
     "jest": "^30.2.0",
     "jest-expo": "~58.0.16",
     "prettier": "^3.10.2",
+    "tsx": "^4.23.15",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.59.0"
-  },
-  "overrides": {
-    "react-native": "$react-native"
   },
   "expo": {
     "install": {

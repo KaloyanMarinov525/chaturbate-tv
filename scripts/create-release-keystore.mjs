@@ -85,7 +85,7 @@ if (keytoolResult.status !== 0) {
 writeFileSync(
   propertiesPath,
   [
-    '# Read by plugins/withAndroidReleaseConfig.js at Gradle time. Never commit this folder.',
+    '# Read by plugins/withAndroidReleaseConfig.ts at Gradle time. Never commit this folder.',
     `storeFile=${keystoreFileName}`,
     `storePassword=${password}`,
     `keyAlias=${keyAlias}`,

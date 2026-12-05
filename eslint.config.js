@@ -123,7 +123,7 @@ module.exports = defineConfig([
   },
 
   {
-    files: ['*.config.js', 'plugins/**/*.js', 'scripts/**/*.mjs', 'scripts/**/*.js'],
+    files: ['*.config.js', 'plugins/**/*.ts', 'scripts/**/*.mjs', 'scripts/**/*.js'],
     languageOptions: {
       globals: globals.node,
     },

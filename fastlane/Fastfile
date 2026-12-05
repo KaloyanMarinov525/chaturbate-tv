@@ -1,6 +1,6 @@
 # Local Android TV release builds. Everything runs on this machine: no EAS, no cloud services.
 # Expo generates the native project (CNG), then Gradle builds the APK and signs it with the key in
-# credentials/ (wired in by plugins/withAndroidReleaseConfig.js).
+# credentials/ (wired in by plugins/withAndroidReleaseConfig.ts).
 #
 #   bundle exec fastlane android release                       # all ABIs → dist/
 #   bundle exec fastlane android release abi:x86_64            # one ABI (fast emulator build)

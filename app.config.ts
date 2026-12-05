@@ -1,3 +1,6 @@
+// Lets Node load the TypeScript config plugins in plugins/ (Expo's documented setup).
+import 'tsx/cjs';
+
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 const APP_IDENTIFIER = 'com.chaturbatetv.app';
@@ -61,8 +64,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         },
       },
     ],
-    './plugins/withAndroidReleaseConfig.js',
-    './plugins/withDevVariant.js',
-    './plugins/withCmakeVersion.js',
+    './plugins/withAndroidReleaseConfig.ts',
+    './plugins/withDevVariant.ts',
+    './plugins/withCmakeVersion.ts',
   ],
 });

@@ -1,4 +1,3 @@
-// @ts-check
 /**
  * Android release configuration for sideloading:
  *
@@ -8,7 +7,9 @@
  * 2. ABIs: builds armeabi-v7a (many TVs run a 32-bit userland), arm64-v8a and x86_64 (emulator).
  *    `expo run:android` still narrows this to the connected device's ABI for debug builds.
  */
-const { withAppBuildGradle, withGradleProperties } = require('expo/config-plugins');
+import { withAppBuildGradle, withGradleProperties } from 'expo/config-plugins';
+
+import type { ConfigPlugin } from 'expo/config-plugins';
 
 const MARKER = '// @generated withAndroidReleaseConfig';
 const RELEASE_ARCHITECTURES = 'armeabi-v7a,arm64-v8a,x86_64';
@@ -36,11 +37,7 @@ const releaseSigningSelection = `${MARKER}
                 signingConfig signingConfigs.debug
             }`;
 
-/**
- * @param {string} buildGradle
- * @returns {string}
- */
-function injectReleaseSigning(buildGradle) {
+const injectReleaseSigning = (buildGradle: string): string => {
   if (buildGradle.includes(MARKER)) {
     return buildGradle;
   }
@@ -80,10 +77,9 @@ function injectReleaseSigning(buildGradle) {
     beforeBuildTypes +
     buildTypesSection.replace(releaseBuildTypePattern, `$1${releaseSigningSelection}`)
   );
-}
+};
 
-/** @type {import('expo/config-plugins').ConfigPlugin} */
-const withAndroidReleaseConfig = (config) => {
+const withAndroidReleaseConfig: ConfigPlugin = (config) => {
   const withSigning = withAppBuildGradle(config, (gradleConfig) => {
     if (gradleConfig.modResults.language !== 'groovy') {
       throw new Error('withAndroidReleaseConfig: only Groovy app/build.gradle is supported');
@@ -108,4 +104,4 @@ const withAndroidReleaseConfig = (config) => {
   });
 };
 
-module.exports = withAndroidReleaseConfig;
+export default withAndroidReleaseConfig;

@@ -1,4 +1,3 @@
-// @ts-check
 /**
  * Debug builds install as a separate app next to the sideloaded release build:
  *
@@ -10,19 +9,17 @@
  *
  * The dev app has its own storage, so its favourites and recents are separate.
  */
-const { mkdirSync, writeFileSync } = require('node:fs');
-const path = require('node:path');
+import { mkdirSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 
-const { withAppBuildGradle, withDangerousMod } = require('expo/config-plugins');
+import { withAppBuildGradle, withDangerousMod } from 'expo/config-plugins';
+
+import type { ConfigPlugin } from 'expo/config-plugins';
 
 const MARKER = '// @generated withDevVariant';
 const APPLICATION_ID_SUFFIX = '.dev';
 
-/**
- * @param {string} buildGradle
- * @returns {string}
- */
-function injectApplicationIdSuffix(buildGradle) {
+const injectApplicationIdSuffix = (buildGradle: string): string => {
   if (buildGradle.includes(MARKER)) {
     return buildGradle;
   }
@@ -37,18 +34,12 @@ function injectApplicationIdSuffix(buildGradle) {
     debugBuildTypePattern,
     `$1\n            ${MARKER}\n            applicationIdSuffix '${APPLICATION_ID_SUFFIX}'`,
   );
-}
+};
 
-/**
- * @param {string} text
- * @returns {string}
- */
-function escapeStringResource(text) {
-  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/'/g, "\\'");
-}
+const escapeStringResource = (text: string): string =>
+  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/'/g, "\\'");
 
-/** @type {import('expo/config-plugins').ConfigPlugin} */
-const withDevVariant = (config) => {
+const withDevVariant: ConfigPlugin = (config) => {
   const withSuffix = withAppBuildGradle(config, (gradleConfig) => {
     if (gradleConfig.modResults.language !== 'groovy') {
       throw new Error('withDevVariant: only Groovy app/build.gradle is supported');
@@ -90,4 +81,4 @@ const withDevVariant = (config) => {
   ]);
 };
 
-module.exports = withDevVariant;
+export default withDevVariant;

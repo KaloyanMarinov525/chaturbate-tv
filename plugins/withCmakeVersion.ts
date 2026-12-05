@@ -1,4 +1,3 @@
-// @ts-check
 /**
  * Pins the CMake used by every Android module (app + native libraries) to a version whose bundled
  * ninja (>= 1.12) supports Windows long paths. AGP's default CMake 3.22.1 ships ninja 1.10, which
@@ -6,7 +5,9 @@
  * project lives in a deep directory. Requires Windows long paths enabled (LongPathsEnabled=1) and
  * the SDK package `cmake;3.31.6`. Harmless on macOS/Linux.
  */
-const { withProjectBuildGradle } = require('expo/config-plugins');
+import { withProjectBuildGradle } from 'expo/config-plugins';
+
+import type { ConfigPlugin } from 'expo/config-plugins';
 
 const MARKER = '// @generated withCmakeVersion';
 const CMAKE_VERSION = '3.31.6';
@@ -25,11 +26,8 @@ subprojects { subproject ->
 /**
  * The block must run before `apply plugin: "com.facebook.react.rootproject"`, which forces `:app`
  * to be evaluated immediately; registering the callbacks afterwards is "too late to set version".
- *
- * @param {string} buildGradle
- * @returns {string}
  */
-function injectBeforeRootPlugins(buildGradle) {
+const injectBeforeRootPlugins = (buildGradle: string): string => {
   if (buildGradle.includes(MARKER)) {
     return buildGradle;
   }
@@ -46,10 +44,9 @@ function injectBeforeRootPlugins(buildGradle) {
     '\n' +
     buildGradle.slice(firstApplyPluginIndex)
   );
-}
+};
 
-/** @type {import('expo/config-plugins').ConfigPlugin} */
-const withCmakeVersion = (config) =>
+const withCmakeVersion: ConfigPlugin = (config) =>
   withProjectBuildGradle(config, (gradleConfig) => {
     if (gradleConfig.modResults.language !== 'groovy') {
       throw new Error('withCmakeVersion: only a Groovy root build.gradle is supported');
@@ -60,4 +57,4 @@ const withCmakeVersion = (config) =>
     return gradleConfig;
   });
 
-module.exports = withCmakeVersion;
+export default withCmakeVersion;
