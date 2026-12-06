@@ -12,7 +12,16 @@ Native Android TV app (tvOS kept buildable) built with Expo SDK 58 + `react-nati
   `useTVEventHandler`), not a JS spatial-navigation library.
 - All stream URL resolution lives in `src/services/streamResolver.ts`. When the site changes, that
   is the only file to fix. Blocked/challenge responses are surfaced as a UI state, never bypassed.
-- Add SDK-managed packages with `npx expo install <package>` so versions match the SDK.
+- Add SDK-managed packages with `npx expo install <package>` so versions match the SDK. After a
+  native package, rebuild the dev app (`npm run android`) and restart Metro with `--clear`.
+- Animation uses `react-native-reanimated` (shared values with `.get()`/`.set()`, layout animations
+  such as `FadeIn`). ESLint forbids `Animated`, `Easing` and `LayoutAnimation` from `react-native`.
+- Environment variables live in `src/config/env.ts` (t3-env): add a new one to both `client` and
+  `runtimeEnvStrict`, because Expo only inlines literal `process.env.NAME` reads.
+- Rooms are named by `username` everywhere in the UI; the feed's `display_name` is ignored on
+  purpose.
+- Keyboard Escape is rewritten to Back natively (`plugins/withEscapeAsBack.ts`), so Back handling
+  covers both; don't special-case Escape in JS.
 - Expo APIs change between SDKs: check `https://docs.expo.dev/versions/v58.0.0/` before relying on
   an Expo API from memory.
 
@@ -53,6 +62,9 @@ Logic lives outside the UI tree and never imports it: `src/features/<feature>/{a
 direction: a level only imports the levels below it.
 
 ## Before declaring work done
+
+- Update README.md and AGENTS.md in the same change when it affects what they describe (commands,
+  keys, project layout, conventions, libraries).
 
 ```bash
 npm run verify   # typecheck + lint + prettier check + jest

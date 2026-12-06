@@ -31,6 +31,8 @@ stack, TanStack Query, zod, zustand, react-native-video 6 (Media3), react-native
 | Search | OK on the field       | Open the keyboard; type a name part or `#tag`      |
 |        | ▼                     | Into the results                                   |
 
+A keyboard connected to the TV works too: arrow keys, Enter for OK and Esc for Back.
+
 ## Prerequisites
 
 - Node.js 20.12 or newer (developed on 26)
@@ -94,7 +96,7 @@ never the native folders. Regenerate with `npm run prebuild:tv`.
 | D-pad    | Arrow keys                            | `adb shell input keyevent KEYCODE_DPAD_DOWN`                   |
 | OK       | Enter                                 | `adb shell input keyevent KEYCODE_DPAD_CENTER`                 |
 | Hold OK  | Hold Enter for about a second         | `adb shell input keyevent --duration 1000 KEYCODE_DPAD_CENTER` |
-| Back     | Ctrl+Backspace                        | `adb shell input keyevent KEYCODE_BACK`                        |
+| Back     | Esc (or Ctrl+Backspace)               | `adb shell input keyevent KEYCODE_BACK`                        |
 | Home     | Ctrl+H                                | `adb shell input keyevent KEYCODE_HOME`                        |
 | Dev menu | Ctrl+M (or `m` in the Metro terminal) | `adb shell input keyevent KEYCODE_MENU`                        |
 
@@ -186,7 +188,8 @@ the only file to fix; its parsers have unit tests next to it in `src/services/st
 
 ```
 app.config.ts                 Expo config: TV plugin, video, local plugins
-plugins/                      Config plugins: release signing + ABIs, dev app variant, CMake pin
+plugins/                      Config plugins: release signing + ABIs, dev app variant, CMake pin,
+                              Esc key as Back
 fastlane/                     Local release build + install lanes (Gemfile pins fastlane)
 scripts/                      TV emulator start, dev run, TV asset generation, release keystore
 src/config/env.ts             Environment, validated with t3-env
@@ -224,7 +227,8 @@ npm run verify            # typecheck + ESLint + Prettier check + Jest, before c
 - **JS/TS changes** (everything in `src/`) apply instantly with Fast Refresh; `r` in the Metro
   terminal reloads the app.
 - **Native changes** (a new native package, `app.config.ts`, `plugins/`) need
-  `npm run prebuild:tv` and then `npm run android` again.
+  `npm run prebuild:tv` and then `npm run android` again. After adding a native package, also
+  restart Metro with `npm start -- --clear` (its cache predates the package).
 - **`.env` changes** are inlined at bundle time: restart Metro with `npm start -- --clear`.
 - **Demo data:** `EXPO_PUBLIC_DATA_SOURCE=fixtures` in `.env` gives demo rooms, public test
   streams and special rooms that simulate offline, private and blocked, with no calls to the site.
