@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Animated } from 'react-native';
+import { useEffect } from 'react';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import { AppText } from '@/components/atoms/AppText';
 import { useToastStore } from '@/features/toast/store/toastStore';
@@ -11,44 +11,35 @@ import { styles } from './ToastHost.styles';
 export const ToastHost = () => {
   const current = useToastStore((state) => state.current);
   const dismissToast = useToastStore((state) => state.dismissToast);
-  const [opacity] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     if (current === null) {
       return;
     }
 
-    opacity.setValue(0);
-    const fadeIn = Animated.timing(opacity, {
-      toValue: 1,
-      duration: FADE_DURATION_MS,
-      useNativeDriver: true,
-    });
-
-    fadeIn.start();
-
     const hideHandle = setTimeout(() => {
-      Animated.timing(opacity, {
-        toValue: 0,
-        duration: FADE_DURATION_MS,
-        useNativeDriver: true,
-      }).start(() => {
-        dismissToast(current.id);
-      });
+      dismissToast(current.id);
     }, TOAST_VISIBLE_MS);
 
     return () => {
-      fadeIn.stop();
       clearTimeout(hideHandle);
     };
-  }, [current, dismissToast, opacity]);
+  }, [current, dismissToast]);
 
   if (current === null) {
     return null;
   }
 
+  // Keyed by id, so a new toast fades in while the one it replaces fades out. Unmounting (on
+  // dismiss) plays the exit fade.
   return (
-    <Animated.View style={[styles.toast, { opacity }]} pointerEvents="none">
+    <Animated.View
+      key={current.id}
+      entering={FadeIn.duration(FADE_DURATION_MS)}
+      exiting={FadeOut.duration(FADE_DURATION_MS)}
+      style={styles.toast}
+      pointerEvents="none"
+    >
       <AppText variant="subheading">{current.text}</AppText>
     </Animated.View>
   );

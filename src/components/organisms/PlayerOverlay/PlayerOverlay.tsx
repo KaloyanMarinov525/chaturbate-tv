@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
+import { useEffect } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { AppText } from '@/components/atoms/AppText';
 import { VerticalFade } from '@/components/atoms/VerticalFade';
@@ -13,18 +14,15 @@ import { styles } from './PlayerOverlay.styles';
 
 import type { PlayerOverlayProps } from './PlayerOverlay.types';
 
-function useFade(isVisible: boolean): Animated.Value {
-  const [opacity] = useState(() => new Animated.Value(isVisible ? 1 : 0));
+/** Fades the overlay in and out on the UI thread. */
+function useFadeStyle(isVisible: boolean) {
+  const opacity = useSharedValue(isVisible ? 1 : 0);
 
   useEffect(() => {
-    Animated.timing(opacity, {
-      toValue: isVisible ? 1 : 0,
-      duration: FADE_DURATION_MS,
-      useNativeDriver: true,
-    }).start();
+    opacity.set(withTiming(isVisible ? 1 : 0, { duration: FADE_DURATION_MS }));
   }, [isVisible, opacity]);
 
-  return opacity;
+  return useAnimatedStyle(() => ({ opacity: opacity.get() }));
 }
 
 export const PlayerOverlay = ({
@@ -35,12 +33,12 @@ export const PlayerOverlay = ({
   isPlaying,
   isFavourite,
 }: PlayerOverlayProps) => {
-  const opacity = useFade(isVisible);
+  const fadeStyle = useFadeStyle(isVisible);
   const canZap = queuePosition !== null && queuePosition.total > 1;
 
   return (
     <Animated.View
-      style={[StyleSheet.absoluteFill, styles.container, { opacity }]}
+      style={[StyleSheet.absoluteFill, styles.container, fadeStyle]}
       pointerEvents="none"
     >
       <VerticalFade height={PANEL_FADE_HEIGHT} maxOpacity={scrimStrongOpacity} />

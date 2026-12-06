@@ -7,7 +7,7 @@
  *   npm run emulator -- --cold        # full boot instead of the quick-boot snapshot
  *
  * It also turns on the AVD's keyboard input (hw.keyboard=yes). avdmanager creates TV AVDs without
- * it, and then the computer's arrow keys, Enter and Esc never reach the emulator.
+ * it, and then the computer's arrow keys and Enter never reach the emulator.
  */
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, openSync, readFileSync, writeFileSync } from 'node:fs';
@@ -196,7 +196,9 @@ while (Date.now() - startedAt < BOOT_TIMEOUT_MS) {
     const seconds = Math.round((Date.now() - startedAt) / 1000);
 
     log(`${avdName} is ready (${serial}) after ${seconds} s.`);
-    log('Click its window, then: arrow keys = D-pad, Enter = OK, Esc = Back, Ctrl+M = dev menu.');
+    log(
+      'Click its window, then: arrow keys = D-pad, Enter = OK, Ctrl+Backspace = Back, Ctrl+M = dev menu.',
+    );
     process.exit(0);
   }
 

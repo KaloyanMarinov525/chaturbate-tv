@@ -94,7 +94,7 @@ never the native folders. Regenerate with `npm run prebuild:tv`.
 | D-pad    | Arrow keys                            | `adb shell input keyevent KEYCODE_DPAD_DOWN`                   |
 | OK       | Enter                                 | `adb shell input keyevent KEYCODE_DPAD_CENTER`                 |
 | Hold OK  | Hold Enter for about a second         | `adb shell input keyevent --duration 1000 KEYCODE_DPAD_CENTER` |
-| Back     | Esc                                   | `adb shell input keyevent KEYCODE_BACK`                        |
+| Back     | Ctrl+Backspace                        | `adb shell input keyevent KEYCODE_BACK`                        |
 | Home     | Ctrl+H                                | `adb shell input keyevent KEYCODE_HOME`                        |
 | Dev menu | Ctrl+M (or `m` in the Metro terminal) | `adb shell input keyevent KEYCODE_MENU`                        |
 
@@ -246,6 +246,7 @@ npm run verify            # typecheck + ESLint + Prettier check + Jest, before c
 | Build fails with paths over 260 chars (Windows) | Enable long paths and install `cmake;3.31.6`                                |
 | Release APK signed with the debug key           | Run `npm run keystore` (once) and rebuild                                   |
 | Keyboard does nothing in the emulator           | Close the emulator and start it with `npm run emulator` (turns keys on)     |
+| Red screen "NativeWorklets … bytecode" at start | Metro predates the Reanimated install: stop it, then `npm start -- --clear` |
 
 ## tvOS (later, on a Mac)
 

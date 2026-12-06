@@ -1,49 +1,49 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Animated, Easing } from 'react-native';
+import { useCallback, useState } from 'react';
+import { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { focusAnimation } from '@/theme/theme';
 
+interface FocusScaleStyle {
+  transform: { scale: number }[];
+}
+
 export interface FocusScale {
   isFocused: boolean;
-  /** Spread into an Animated.View style. */
-  animatedStyle: { transform: { scale: Animated.Value }[] };
+  /** Pass to a Reanimated `Animated.View` style. */
+  animatedStyle: ReturnType<typeof useAnimatedStyle<FocusScaleStyle>>;
   handleFocus: () => void;
   handleBlur: () => void;
 }
 
-/** Smooth scale-up on TV focus, driven on the native thread. */
+const FOCUS_EASING = Easing.out(Easing.quad);
+
+/** Smooth scale-up on TV focus, animated on the UI thread by Reanimated. */
 export function useFocusScale(focusedScale: number = focusAnimation.cardScale): FocusScale {
-  // Lazy state keeps one Animated.Value per component without reading a ref during render.
-  const [scale] = useState(() => new Animated.Value(1));
+  const scale = useSharedValue(1);
   const [isFocused, setIsFocused] = useState(false);
 
-  useEffect(() => {
-    const animation = Animated.timing(scale, {
-      toValue: isFocused ? focusedScale : 1,
-      duration: focusAnimation.durationMs,
-      easing: Easing.out(Easing.quad),
-      useNativeDriver: true,
-    });
+  const animatedStyle = useAnimatedStyle<FocusScaleStyle>(() => ({
+    transform: [{ scale: scale.get() }],
+  }));
 
-    animation.start();
-
-    return () => {
-      animation.stop();
-    };
-  }, [focusedScale, isFocused, scale]);
+  const animateTo = useCallback(
+    (targetScale: number) => {
+      scale.set(
+        withTiming(targetScale, { duration: focusAnimation.durationMs, easing: FOCUS_EASING }),
+      );
+    },
+    [scale],
+  );
 
   const handleFocus = useCallback(() => {
     setIsFocused(true);
-  }, []);
+    animateTo(focusedScale);
+  }, [animateTo, focusedScale]);
 
   const handleBlur = useCallback(() => {
     setIsFocused(false);
-  }, []);
+    animateTo(1);
+  }, [animateTo]);
 
-  return {
-    isFocused,
-    animatedStyle: { transform: [{ scale }] },
-    handleFocus,
-    handleBlur,
-  };
+  return { isFocused, animatedStyle, handleFocus, handleBlur };
 }

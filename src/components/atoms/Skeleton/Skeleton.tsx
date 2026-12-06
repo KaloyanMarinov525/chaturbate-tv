@@ -1,39 +1,38 @@
-import { useEffect, useState } from 'react';
-import { Animated, Easing } from 'react-native';
+import { useEffect } from 'react';
+import Animated, {
+  cancelAnimation,
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
 
-import { PULSE_DURATION_MS } from './Skeleton.constants';
+import { PULSE_DURATION_MS, PULSE_MIN_OPACITY } from './Skeleton.constants';
 import { styles } from './Skeleton.styles';
 
 import type { SkeletonProps } from './Skeleton.types';
 
-/** Placeholder block with a soft opacity pulse (native driver). */
+/** Placeholder block with a soft opacity pulse, animated on the UI thread. */
 export const Skeleton = ({ style }: SkeletonProps) => {
-  const [opacity] = useState(() => new Animated.Value(0.45));
+  const opacity = useSharedValue(PULSE_MIN_OPACITY);
 
   useEffect(() => {
-    const pulse = Animated.loop(
-      Animated.sequence([
-        Animated.timing(opacity, {
-          toValue: 1,
-          duration: PULSE_DURATION_MS,
-          easing: Easing.inOut(Easing.quad),
-          useNativeDriver: true,
-        }),
-        Animated.timing(opacity, {
-          toValue: 0.45,
-          duration: PULSE_DURATION_MS,
-          easing: Easing.inOut(Easing.quad),
-          useNativeDriver: true,
-        }),
-      ]),
+    // Up to full opacity and back down, forever (-1 repeats, `true` reverses each pass).
+    opacity.set(
+      withRepeat(
+        withTiming(1, { duration: PULSE_DURATION_MS, easing: Easing.inOut(Easing.quad) }),
+        -1,
+        true,
+      ),
     );
 
-    pulse.start();
-
     return () => {
-      pulse.stop();
+      cancelAnimation(opacity);
     };
   }, [opacity]);
 
-  return <Animated.View style={[styles.block, style, { opacity }]} />;
+  const pulseStyle = useAnimatedStyle(() => ({ opacity: opacity.get() }));
+
+  return <Animated.View style={[styles.block, style, pulseStyle]} />;
 };

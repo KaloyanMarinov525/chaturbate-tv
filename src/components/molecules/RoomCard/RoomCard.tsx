@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { memo, useCallback } from 'react';
-import { Animated, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { AppText } from '@/components/atoms/AppText';
 import { Badge } from '@/components/atoms/Badge';

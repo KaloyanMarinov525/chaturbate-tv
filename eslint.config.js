@@ -5,12 +5,18 @@ const globals = require('globals');
 
 const SHORT_NAME_EXCEPTIONS = ['id', 'to', 'up', 'ok', 'tv', 'ms', '_'];
 
-// React 19: `ref` is a regular prop (see RoomGrid), so forwardRef is not needed.
-const REACT_19_RESTRICTED_IMPORTS = [
+const RESTRICTED_IMPORT_PATHS = [
+  // React 19: `ref` is a regular prop (see RoomGrid), so forwardRef is not needed.
   {
     name: 'react',
     importNames: ['forwardRef', 'ElementRef'],
     message: 'React 19 passes `ref` as a prop: type it as `ref?: Ref<…>` instead.',
+  },
+  // All animation runs on Reanimated, on the UI thread.
+  {
+    name: 'react-native',
+    importNames: ['Animated', 'Easing', 'LayoutAnimation'],
+    message: 'Animate with react-native-reanimated (Animated, Easing, layout animations).',
   },
 ];
 
@@ -76,7 +82,7 @@ module.exports = defineConfig([
         'error',
         { namedComponents: 'arrow-function', unnamedComponents: 'arrow-function' },
       ],
-      'no-restricted-imports': ['error', { paths: REACT_19_RESTRICTED_IMPORTS }],
+      'no-restricted-imports': ['error', { paths: RESTRICTED_IMPORT_PATHS }],
     },
   },
 
@@ -91,7 +97,7 @@ module.exports = defineConfig([
       'no-restricted-imports': [
         'error',
         {
-          paths: REACT_19_RESTRICTED_IMPORTS,
+          paths: RESTRICTED_IMPORT_PATHS,
           patterns: [
             {
               regex: '^\\.\\./',

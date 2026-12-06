@@ -1,4 +1,5 @@
-import { Animated, Pressable } from 'react-native';
+import { Pressable } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { AppText } from '@/components/atoms/AppText';
 import { useFocusScale } from '@/shared/hooks/useFocusScale';
