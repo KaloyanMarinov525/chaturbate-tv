@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { RoomGrid } from '@/components/organisms/RoomGrid';
 import { SearchPlaceholder } from '@/components/organisms/SearchPlaceholder';
-import { toggleFavouriteRoom } from '@/features/library/hooks/useLibrary';
+import { useToggleFavouriteRoom } from '@/features/library/hooks/useLibrary';
 import { useOpenRoom } from '@/features/player/hooks/useOpenRoom';
 import { useListFocusRestore } from '@/features/rooms/hooks/useListFocusRestore';
 import { useRoomSearch } from '@/features/search/hooks/useRoomSearch';
@@ -23,6 +23,7 @@ export const SearchScreen = () => {
   const { settledQuery, results, resultUsernames, usernameToOpen } = useRoomSearch(query);
   const gridRef = useRef<RoomGridHandle>(null);
   const openRoom = useOpenRoom();
+  const toggleFavouriteRoom = useToggleFavouriteRoom();
 
   const scrollGridToItem = useCallback((index: number) => {
     gridRef.current?.scrollToItem(index);

@@ -7,11 +7,10 @@ import { RoomGrid } from '@/components/organisms/RoomGrid';
 import { useBackToTop } from '@/features/home/hooks/useBackToTop';
 import { useInitialListFocus } from '@/features/home/hooks/useInitialListFocus';
 import { useVisibleRooms } from '@/features/home/hooks/useVisibleRooms';
-import { toggleFavouriteRoom, useLibraryEntries } from '@/features/library/hooks/useLibrary';
-import { useLibraryFeedSync } from '@/features/library/hooks/useLibraryFeedSync';
+import { useLibraryEntries, useToggleFavouriteRoom } from '@/features/library/hooks/useLibrary';
 import { useOpenRoom } from '@/features/player/hooks/useOpenRoom';
 import { useListFocusRestore } from '@/features/rooms/hooks/useListFocusRestore';
-import { useRoomsSnapshot } from '@/features/rooms/hooks/useRoomsSnapshot';
+import { useRoomsSnapshotRefresh } from '@/features/rooms/hooks/useRoomsSnapshotRefresh';
 
 import { styles } from './HomeScreen.styles';
 import { useHomeGridHeader } from './useHomeGridHeader';
@@ -27,14 +26,14 @@ import type { Room } from '@/features/rooms/model/room.types';
 export const HomeScreen = () => {
   const isScreenFocused = useIsFocused();
 
-  useRoomsSnapshot({ autoRefresh: isScreenFocused });
-  useLibraryFeedSync();
+  useRoomsSnapshotRefresh(isScreenFocused);
 
   const { visibleRooms, visibleUsernames } = useVisibleRooms();
   const favouriteCount = useLibraryEntries('favourites').length;
   const recentCount = useLibraryEntries('recents').length;
   const gridRef = useRef<RoomGridHandle>(null);
   const openRoom = useOpenRoom();
+  const toggleFavouriteRoom = useToggleFavouriteRoom();
   const initialFocus = useInitialListFocus([
     { listId: 'favourites', count: favouriteCount },
     { listId: 'recents', count: recentCount },

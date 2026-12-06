@@ -5,8 +5,8 @@ import { AppText } from '@/components/atoms/AppText';
 import { RoomCard } from '@/components/molecules/RoomCard';
 import { useFavouriteUsernames } from '@/features/library/hooks/useLibrary';
 import { useCardGridLayout } from '@/features/rooms/hooks/useCardGridLayout';
-import { formatInteger } from '@/shared/format';
 import { tvSafeArea } from '@/theme/theme';
+import { formatInteger } from '@/utils/format';
 
 import { styles } from './LibraryRow.styles';
 

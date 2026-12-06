@@ -1,12 +1,9 @@
-import { getRoomIndex } from '@/features/rooms/model/roomIndex';
-
-import { useCachedRoomsSnapshot } from './useCachedRoomsSnapshot';
+import { selectRoomIndex } from '@/features/rooms/store/roomsSelectors';
+import { useAppSelector } from '@/store/hooks';
 
 import type { Room } from '@/features/rooms/model/room.types';
 
-/** Live rooms by username from the cached snapshot (shared index), or null before it loads. */
+/** Live rooms by username from the cached snapshot (built once per snapshot), or null before. */
 export function useRoomIndex(): ReadonlyMap<string, Room> | null {
-  const { data: snapshot } = useCachedRoomsSnapshot();
-
-  return snapshot ? getRoomIndex(snapshot.rooms) : null;
+  return useAppSelector(selectRoomIndex);
 }

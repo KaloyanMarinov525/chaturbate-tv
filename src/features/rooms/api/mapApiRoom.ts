@@ -1,5 +1,5 @@
 import { normalizeUsername } from '@/features/rooms/model/room';
-import { toDisplayText } from '@/shared/text';
+import { toDisplayText } from '@/utils/text';
 
 import { GENDER_BY_API_CODE, SHOW_BY_API_VALUE } from './mapApiRoom.constants';
 

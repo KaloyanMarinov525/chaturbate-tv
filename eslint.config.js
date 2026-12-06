@@ -5,6 +5,14 @@ const globals = require('globals');
 
 const SHORT_NAME_EXCEPTIONS = ['id', 'to', 'up', 'ok', 'tv', 'ms', '_'];
 
+// State goes through the typed hooks: thunks then return their results and selectors know
+// RootState. src/store/hooks.ts is the one file that builds them from react-redux.
+const UNTYPED_REDUX_HOOKS = {
+  name: 'react-redux',
+  importNames: ['useDispatch', 'useSelector'],
+  message: 'Use useAppDispatch / useAppSelector from @/store/hooks.',
+};
+
 const RESTRICTED_IMPORT_PATHS = [
   // React 19: `ref` is a regular prop (see RoomGrid), so forwardRef is not needed.
   {
@@ -17,6 +25,14 @@ const RESTRICTED_IMPORT_PATHS = [
     name: 'react-native',
     importNames: ['Animated', 'Easing', 'LayoutAnimation'],
     message: 'Animate with react-native-reanimated (Animated, Easing, layout animations).',
+  },
+];
+
+// `../` imports: outside the file's own folder, use the `@/` alias.
+const RELATIVE_PARENT_IMPORT_PATTERNS = [
+  {
+    regex: '^\\.\\./',
+    message: 'Import from outside this folder with the alias: `@/features/…`.',
   },
 ];
 
@@ -158,16 +174,21 @@ module.exports = defineConfig([
       'no-restricted-imports': [
         'error',
         {
-          paths: RESTRICTED_IMPORT_PATHS,
-          patterns: [
-            {
-              regex: '^\\.\\./',
-              message: 'Import from outside this folder with the alias: `@/features/…`.',
-            },
-          ],
+          paths: [...RESTRICTED_IMPORT_PATHS, UNTYPED_REDUX_HOOKS],
+          patterns: RELATIVE_PARENT_IMPORT_PATTERNS,
         },
       ],
       'import/no-cycle': ['error', { ignoreExternal: true }],
+    },
+  },
+
+  {
+    files: ['src/store/hooks.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { paths: RESTRICTED_IMPORT_PATHS, patterns: RELATIVE_PARENT_IMPORT_PATTERNS },
+      ],
     },
   },
 
@@ -218,9 +239,9 @@ module.exports = defineConfig([
 
   // Atomic Design (https://atomicdesign.bradfrost.com/chapter-2/): each level only builds on the
   // levels below it. Atoms and molecules are driven by props alone; organisms may read feature
-  // hooks and stores; pages lay out organisms and wire in data and navigation; route files in
+  // hooks and Redux state; pages lay out organisms and wire in data and navigation; route files in
   // src/app (Expo Router) only map URLs to pages. There is no template level. Logic (features,
-  // services, shared) never imports UI.
+  // services, utils, hooks) never imports UI.
   {
     files: ['src/**/*.ts', 'src/**/*.tsx'],
     rules: {
@@ -259,12 +280,48 @@ module.exports = defineConfig([
               target: [
                 './src/features',
                 './src/services',
-                './src/shared',
+                './src/utils',
+                './src/hooks',
                 './src/config',
                 './src/theme',
+                './src/store',
               ],
               from: ['./src/components', './src/pages', './src/app'],
               message: 'Logic modules never import UI.',
+            },
+            // src/store assembles the store from the feature slices, so it sits above them; the
+            // one way back down is the typed hooks and types. Only src/providers (AppProviders)
+            // uses the store itself.
+            {
+              target: ['./src/features', './src/components', './src/pages', './src/app'],
+              from: './src/store',
+              except: ['./hooks.ts', './store.types.ts'],
+              message:
+                'Use the store through @/store/hooks and @/store/store.types; only AppProviders (src/providers) wires the store itself.',
+            },
+            {
+              target: './src/providers',
+              from: ['./src/components', './src/pages', './src/app'],
+              message: 'Providers wrap the app; they never import its UI.',
+            },
+            {
+              target: [
+                './src/services',
+                './src/utils',
+                './src/hooks',
+                './src/config',
+                './src/theme',
+              ],
+              from: './src/store',
+              message: 'Services, utils, hooks, config and theme sit below the store.',
+            },
+            // The generic level: plain functions (utils) and React hooks (hooks) that know nothing
+            // about the app. They build on libraries and the theme only.
+            {
+              target: ['./src/utils', './src/hooks'],
+              from: ['./src/features', './src/services', './src/config', './src/providers'],
+              message:
+                'src/utils and src/hooks are generic: app logic goes in a feature, not in them.',
             },
           ],
         },

@@ -1,14 +1,15 @@
 import { useRouter } from 'expo-router';
 import { useCallback } from 'react';
 
-import { usePlaybackSessionStore } from '@/features/player/store/playbackSessionStore';
+import { sessionStarted } from '@/features/player/store/playbackSessionSlice';
+import { useAppDispatch } from '@/store/hooks';
 
 import type { OpenRoom } from './useOpenRoom.types';
 
 /** Opens the player on one room of a list; the list becomes the queue for Left/Right zapping. */
 export function useOpenRoom(): OpenRoom {
   const router = useRouter();
-  const startSession = usePlaybackSessionStore((state) => state.startSession);
+  const dispatch = useAppDispatch();
 
   return useCallback(
     (listId, usernames, index) => {
@@ -18,9 +19,9 @@ export function useOpenRoom(): OpenRoom {
         return;
       }
 
-      startSession(listId, usernames, index);
+      dispatch(sessionStarted({ listId, usernames, index }));
       router.push({ pathname: '/player/[username]', params: { username } });
     },
-    [router, startSession],
+    [dispatch, router],
   );
 }

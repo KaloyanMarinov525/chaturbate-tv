@@ -14,8 +14,8 @@ Out of scope: chat, login, tipping, private shows, and anything that handles acc
 
 Stack: Expo SDK 58 + [`react-native-tvos`](https://github.com/react-native-tvos/react-native-tvos)
 0.88 (Continuous Native Generation via `@react-native-tvos/config-tv`), Expo Router (file-based,
-native stack), TanStack Query, zod, zustand, react-native-video 6 (Media3), react-native-mmkv 4,
-expo-image, Reanimated.
+native stack), Redux Toolkit (slices, RTK Query, listener middleware), zod, react-native-video 6
+(Media3), react-native-mmkv 4, expo-image, Reanimated.
 
 ## Remote controls
 
@@ -194,10 +194,13 @@ scripts/                      TV emulator start, dev run, TV asset generation, r
 src/config/env.ts             Environment, validated with t3-env
 src/services/                 streamResolver.ts, HTTP, storage (MMKV), demo fixtures
 src/theme/                    Colours, spacing, overscan-safe margins, glyphs
-src/root/                     Query client, navigation theme, tvOS Menu-key handling
+src/utils/                    Generic functions: number/time formatting, text cleanup, retry
+src/hooks/                    Generic React hooks: the TV focus zoom
+src/store/                    Redux store: combines feature slices + RTK Query, listeners, hooks
+src/providers/                AppProviders: every app-wide provider (Redux store, navigation theme)
 
 Routes (Expo Router; each file maps a URL to a page):
-src/app/_layout.tsx           Root: providers, the stack (crash screen for any screen), toasts
+src/app/_layout.tsx           Root: AppProviders around the RootLayout page
 src/app/index.tsx             /                   Home
 src/app/search.tsx            /search             Search
 src/app/player/[username].tsx /player/<username>  Player (zapping changes the param)
@@ -207,15 +210,16 @@ src/components/atoms/         AppText, FocusableButton, Badge, Skeleton, SearchF
 src/components/molecules/     RoomCard, KeyHint, SectionTitle, TagChipRow, StateView
 src/components/organisms/     Header, RoomGrid, LibraryRow, FilterBar, PlayerOverlay, ToastHost
 src/pages/                    HomeScreen, SearchScreen, PlayerScreen (layout, data, navigation),
+                              RootLayout (stack, toasts, tvOS Menu key),
                               CrashScreen (shown in place of a screen that throws)
 
 Logic (no UI):
-src/features/rooms/           Feed client + schema, room model, selectors, grid focus
-src/features/home/            Filters store, visible rooms and filter tags, Back-to-top, initial focus
-src/features/player/          Stream lookup, playback state, remote handling, playback queue
-src/features/library/         Favourites + recently watched (MMKV, versioned JSON)
+src/features/rooms/           Feed client + schema, RTK Query snapshot API, room model, grid focus
+src/features/home/            Filters slice, visible rooms and filter tags, Back-to-top, initial focus
+src/features/player/          Stream lookup, playback state, remote handling, playback session slice
+src/features/library/         Favourites + recently watched (slice, saved to MMKV as versioned JSON)
 src/features/search/          Username/tag search
-src/features/toast/           Toast queue
+src/features/toast/           Toast slice
 ```
 
 See AGENTS.md for which level a new component belongs to.

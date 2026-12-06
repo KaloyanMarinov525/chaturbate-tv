@@ -1,18 +1,11 @@
-import { isFeedError } from './feedError';
-
 import type { FeedErrorDescription } from './describeFeedError.types';
+import type { FeedErrorData } from './feedError.types';
 
-/** Turns any feed failure into copy for the UI. */
-export function describeFeedError(error: unknown): FeedErrorDescription {
-  if (!isFeedError(error)) {
-    return {
-      title: 'Something went wrong',
-      message: error instanceof Error ? error.message : 'An unexpected error occurred.',
-      canRetry: true,
-    };
-  }
-
+/** Turns a feed failure into copy for the UI. */
+export function describeFeedError(error: FeedErrorData): FeedErrorDescription {
   switch (error.kind) {
+    case 'unexpected':
+      return { title: 'Something went wrong', message: error.message, canRetry: true };
     case 'config-missing':
       return {
         title: 'Campaign code missing',

@@ -1,4 +1,4 @@
-import { formatClockTime, formatInteger } from '@/shared/format';
+import { formatClockTime, formatInteger } from '@/utils/format';
 
 import type { RoomsSnapshot } from './room.types';
 

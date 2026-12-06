@@ -1,12 +1,11 @@
-import { useCallback } from 'react';
-
 import { EmptyState, ErrorState } from '@/components/molecules/StateView';
 import { RoomGridSkeleton } from '@/components/organisms/RoomGridSkeleton';
 import { useVisibleRooms } from '@/features/home/hooks/useVisibleRooms';
-import { useRoomFiltersStore } from '@/features/home/store/roomFiltersStore';
+import { filtersReset, selectRoomFilters } from '@/features/home/store/roomFiltersSlice';
 import { describeFeedError } from '@/features/rooms/api/describeFeedError';
 import { useCachedRoomsSnapshot } from '@/features/rooms/hooks/useCachedRoomsSnapshot';
 import { areDefaultRoomFilters } from '@/features/rooms/model/selectors';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
 
 import type { HomeGridPlaceholderProps } from './HomeGridPlaceholder.types';
 
@@ -17,12 +16,12 @@ import type { HomeGridPlaceholderProps } from './HomeGridPlaceholder.types';
 export const HomeGridPlaceholder = ({ wantsFocus }: HomeGridPlaceholderProps) => {
   const { data: snapshot, isPending, error, refetch } = useCachedRoomsSnapshot();
   const { visibleRooms } = useVisibleRooms();
-  const filters = useRoomFiltersStore((state) => state.filters);
-  const resetFilters = useRoomFiltersStore((state) => state.reset);
+  const filters = useAppSelector(selectRoomFilters);
+  const dispatch = useAppDispatch();
 
-  const handleRetry = useCallback(() => {
-    void refetch({ cancelRefetch: false });
-  }, [refetch]);
+  const handleClearFilters = () => {
+    dispatch(filtersReset());
+  };
 
   if (snapshot === undefined && isPending) {
     return <RoomGridSkeleton />;
@@ -35,7 +34,7 @@ export const HomeGridPlaceholder = ({ wantsFocus }: HomeGridPlaceholderProps) =>
       <ErrorState
         title={description.title}
         message={description.message}
-        primaryAction={description.canRetry ? { label: 'Retry', onPress: handleRetry } : undefined}
+        primaryAction={description.canRetry ? { label: 'Retry', onPress: refetch } : undefined}
         focusPrimaryAction={description.canRetry && wantsFocus}
       />
     );
@@ -50,7 +49,7 @@ export const HomeGridPlaceholder = ({ wantsFocus }: HomeGridPlaceholderProps) =>
       <EmptyState
         title="No rooms are live right now"
         message="The list refreshes automatically every couple of minutes."
-        primaryAction={{ label: 'Refresh', onPress: handleRetry }}
+        primaryAction={{ label: 'Refresh', onPress: refetch }}
         focusPrimaryAction={wantsFocus}
       />
     );
@@ -64,7 +63,7 @@ export const HomeGridPlaceholder = ({ wantsFocus }: HomeGridPlaceholderProps) =>
         primaryAction={
           areDefaultRoomFilters(filters)
             ? undefined
-            : { label: 'Clear filters', onPress: resetFilters }
+            : { label: 'Clear filters', onPress: handleClearFilters }
         }
       />
     );

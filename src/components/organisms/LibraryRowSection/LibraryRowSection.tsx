@@ -2,7 +2,7 @@ import { useCallback, useMemo, useRef } from 'react';
 import { View } from 'react-native';
 
 import { LibraryRow } from '@/components/organisms/LibraryRow';
-import { toggleFavouriteRoom } from '@/features/library/hooks/useLibrary';
+import { useToggleFavouriteRoom } from '@/features/library/hooks/useLibrary';
 import { useLibraryRooms } from '@/features/library/hooks/useLibraryRooms';
 import { useOpenRoom } from '@/features/player/hooks/useOpenRoom';
 import { useListFocusRestore } from '@/features/rooms/hooks/useListFocusRestore';
@@ -23,6 +23,7 @@ export const LibraryRowSection = ({
 }: LibraryRowSectionProps) => {
   const libraryRooms = useLibraryRooms(listId);
   const openRoom = useOpenRoom();
+  const toggleFavouriteRoom = useToggleFavouriteRoom();
   const rowRef = useRef<LibraryRowHandle>(null);
   const rowTopRef = useRef(0);
   const usernames = useMemo(() => libraryRooms.map(({ room }) => room.username), [libraryRooms]);

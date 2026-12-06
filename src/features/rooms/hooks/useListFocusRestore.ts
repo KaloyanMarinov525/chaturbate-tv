@@ -2,8 +2,9 @@ import { useNavigation } from 'expo-router';
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 
 import { resolveRestoreIndex } from '@/features/player/model/playbackQueue';
-import { usePlaybackSessionStore } from '@/features/player/store/playbackSessionStore';
+import { consumeFocusRestoreTarget } from '@/features/player/store/playbackSessionThunks';
 import { resolveFocusAfterResize } from '@/features/rooms/model/listFocus';
+import { useAppDispatch } from '@/store/hooks';
 
 import type { ListFocusRestore, UseListFocusRestoreOptions } from './useListFocusRestore.types';
 import type { Room } from '@/features/rooms/model/room.types';
@@ -33,12 +34,10 @@ export function useListFocusRestore({
   const focusedIndexRef = useRef<number | null>(null);
   // Card to focus once the screen has finished appearing after the player (see below).
   const pendingRestoreIndexRef = useRef<number | null>(null);
-  const consumeFocusRestoreTarget = usePlaybackSessionStore(
-    (state) => state.consumeFocusRestoreTarget,
-  );
+  const dispatch = useAppDispatch();
 
   const prepareFocusRestore = useEffectEvent(() => {
-    const target = consumeFocusRestoreTarget(listId);
+    const target = dispatch(consumeFocusRestoreTarget(listId));
 
     if (target === null) {
       return;

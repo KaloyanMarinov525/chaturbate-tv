@@ -60,12 +60,12 @@ UI follows https://atomicdesign.bradfrost.com/chapter-2/. Every component has it
 an `index.ts` (`export *` from the component, `export type *` from its types). Import a component
 through its folder (`@/components/atoms/AppText`), never a file inside another component's folder.
 
-| Level     | Where                       | What belongs there                                                                         |
-| --------- | --------------------------- | ------------------------------------------------------------------------------------------ |
-| Atoms     | `src/components/atoms/`     | Smallest building blocks, props only: `AppText`, `FocusableButton`, `Badge`                |
-| Molecules | `src/components/molecules/` | Small groups of atoms, props only: `RoomCard`, `KeyHint`, `SectionTitle`                   |
-| Organisms | `src/components/organisms/` | Distinct sections; may read feature hooks/stores: `RoomGrid`, `FilterBar`, `PlayerOverlay` |
-| Pages     | `src/pages/`                | One per route: fetch data, wire hooks and navigation, lay out organisms                    |
+| Level     | Where                       | What belongs there                                                                                  |
+| --------- | --------------------------- | --------------------------------------------------------------------------------------------------- |
+| Atoms     | `src/components/atoms/`     | Smallest building blocks, props only: `AppText`, `FocusableButton`, `Badge`                         |
+| Molecules | `src/components/molecules/` | Small groups of atoms, props only: `RoomCard`, `KeyHint`, `SectionTitle`                            |
+| Organisms | `src/components/organisms/` | Distinct sections; may read feature hooks and Redux state: `RoomGrid`, `FilterBar`, `PlayerOverlay` |
+| Pages     | `src/pages/`                | One per route: fetch data, wire hooks and navigation, lay out organisms                             |
 
 There is no template level: a page lays out its organisms itself (styles in `<Page>.styles.ts`).
 A hook that returns JSX cannot live in `src/features/` (logic never imports UI), so it sits with
@@ -78,28 +78,66 @@ and `useHomeGridHeader.tsx`.
 
 Components and hooks read shared data themselves instead of having it passed down:
 
-- The room snapshot: Home alone calls `useRoomsSnapshot({ autoRefresh })` to keep it loaded and
-  fresh; everything else reads it with `useCachedRoomsSnapshot()` (same cache, never downloads on
-  its own, `refetch` for Retry). Lookups by username use `useRoomIndex()`, built once per snapshot.
-- Home's filters live in a store (`@/features/home/store/roomFiltersStore`); `useVisibleRooms()`
-  and `useFilterTags()` derive from it and are memoised across callers, so reading them twice
-  costs nothing.
+- The room snapshot: Home alone calls `useRoomsSnapshotRefresh(autoRefresh)` to keep it loaded
+  and fresh; everything else reads it with `useCachedRoomsSnapshot()` (reads the cache, never
+  downloads on its own, `refetch` for Retry/Refresh). Lookups by username use `useRoomIndex()`.
+- Home's filters: the `roomFilters` slice; `useVisibleRooms()` and `useFilterTags()` read
+  memoised selectors, so reading them in several places costs nothing.
 - Favourites and recents: `useLibraryRooms(listId)`, `useLibraryEntries(listId)`,
-  `useFavouriteUsernames()`. `useLibraryFeedSync()` (mounted once, on Home) keeps stored entries
-  current with each snapshot.
+  `useFavouriteUsernames()`, `useToggleFavouriteRoom()`.
 - Layout and navigation: `useCardGridLayout()`, `useOpenRoom()`, `useRouter()`.
 
 A page passes only what it owns: focus coordination between its lists (`useInitialListFocus`),
 refs, and per-visit state such as Search's query. Destructure query results
 (`const { data: snapshot, error, refetch } = …`); never pass a query object around.
 Route files in `src/app/` sit above pages and only render them; nothing imports a route file.
-`CrashScreen` is the one page without a route: the root stack shows it in place of any screen that
-throws while rendering (`unstable_screenErrorBoundary` in `src/app/_layout.tsx`), so a new route
-needs no `ErrorBoundary` of its own.
+The root layout route (`src/app/_layout.tsx`) wraps the `RootLayout` page in `AppProviders`
+(`src/providers/AppProviders.tsx`), which holds every app-wide provider: the Redux store (with
+its foreground tracking) and the navigation theme. A new app-wide provider goes there, not in a
+route or page. `RootLayout` holds the stack and its options (`RootLayout.constants.ts`), the
+toasts and the tvOS Menu-key hook (`useTvMenuKey`). `CrashScreen` is the one page without a
+route: the stack shows it in place of any screen that throws while rendering
+(`unstable_screenErrorBoundary` in `RootLayout.tsx`), so a new route needs no `ErrorBoundary`
+of its own.
 
-Logic lives outside the UI tree and never imports it: `src/features/<feature>/{api,model,hooks,store}`,
-`src/services/`, `src/shared/`, `src/theme/`. ESLint (`import/no-restricted-paths`) enforces the
-direction: a level only imports the levels below it.
+Logic lives outside the UI tree and never imports it:
+`src/features/<feature>/{api,model,hooks,store}`, `src/services/`, `src/utils/`, `src/hooks/`,
+`src/theme/`. ESLint (`import/no-restricted-paths`) enforces the direction: a level only imports
+the levels below it. The lowest level is generic code that knows nothing about the app:
+`src/utils/` (plain functions: formatting, text cleanup, retry) and `src/hooks/` (React hooks:
+the focus zoom). They import only libraries and `src/theme/`; anything about rooms, the feed or
+the store belongs in a feature. The Redux store (`src/store/`, see below) sits above the
+features and is wired in by `AppProviders`.
+
+## State: Redux Toolkit
+
+- One store, built in `src/store`: `rootReducer.ts` combines the feature slices and
+  `roomsApi` with `combineSlices`; `createAppStore({ libraryStorage, roomsDataSource })` builds it
+  (tests build their own with memory storage and a fake feed); `appStore.ts` is the app's instance.
+- Slices live in their features (`src/features/<feature>/store/`); `src/store` only combines and
+  configures them. Features, components and pages import just `@/store/hooks` and
+  `@/store/store.types` from it; only `AppProviders` uses the store itself (ESLint enforces both).
+- Read and write through `useAppSelector` / `useAppDispatch` from `@/store/hooks`; ESLint
+  blocks react-redux's untyped `useSelector` / `useDispatch`.
+- A slice lives in `src/features/<feature>/store/<name>Slice.ts`, its state interface in the
+  `.types.ts`. Actions are named as events (`genderChanged`, `favouriteToggled`); plain lookups go
+  in the slice's `selectors`. Anything that builds a new object or array is a `createSelector` in
+  `<feature>Selectors.ts` (memoised; a plain selector returning a new value re-renders every
+  time). Logic that reads state or returns a value is a thunk in `<name>Thunks.ts`, typed
+  `AppThunk<Result>` (`dispatch(zapInSession('next'))` returns the next username).
+- Server data is RTK Query: `src/features/rooms/api/roomsApi.ts`, with its fetch policy (polling,
+  stale time, cache lifetime, retries) in `roomsApi.constants.ts`. The data source comes in
+  through the store's thunk `extra`. Errors are stored as plain `FeedErrorData`, never class
+  instances, so the state stays serializable.
+- Side effects that follow state live in listener middleware (`src/store/listeners.ts`): the
+  library is saved to MMKV when it changes and refreshed from every new snapshot. `appFocus.ts`
+  maps the app's foreground state onto RTK Query focus (polling pauses in the background).
+- The dev-only immutability and serializability checks skip the snapshot (`store.ts`): the RTK
+  Query cache and the action that delivers it (`payload.rooms`). It holds thousands of rooms,
+  costing hundreds of ms per check, and RTK Query only ever replaces it whole.
+- Jest: RTK batches store notifications to the next animation frame, which the React Native preset
+  implements as a timer. A test that builds a store uses fake timers and flushes them in
+  `afterEach` (see `src/store/store.test.ts`).
 
 ## Before declaring work done
 

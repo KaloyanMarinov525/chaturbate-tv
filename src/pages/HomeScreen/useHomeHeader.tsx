@@ -16,11 +16,7 @@ import { describeFeedStatus } from '@/features/rooms/model/describeFeedStatus';
 export function useHomeHeader(wantsFallbackFocus: boolean): void {
   const router = useRouter();
   // HomeScreen loads and auto-refreshes the snapshot; this only reads it (Refresh fetches it again).
-  const { data: snapshot, error, isError, isFetching, refetch } = useCachedRoomsSnapshot();
-
-  const handleRefresh = useCallback(() => {
-    void refetch({ cancelRefetch: false });
-  }, [refetch]);
+  const { data: snapshot, error, isFetching, refetch } = useCachedRoomsSnapshot();
 
   const handleOpenSearch = useCallback(() => {
     router.push('/search');
@@ -31,7 +27,7 @@ export function useHomeHeader(wantsFallbackFocus: boolean): void {
   const shouldFocusRefresh = wantsFallbackFocus && feedError !== null && !feedError.canRetry;
 
   const staleReason =
-    snapshot && isError
+    snapshot && error
       ? `Couldn't refresh (${describeFeedError(error).title}). Showing the last list.`
       : null;
 
@@ -51,7 +47,7 @@ export function useHomeHeader(wantsFallbackFocus: boolean): void {
       <>
         <FocusableButton
           label="Refresh"
-          onPress={handleRefresh}
+          onPress={refetch}
           disabled={isFetching && snapshot !== undefined}
           hasTVPreferredFocus={shouldFocusRefresh}
         />

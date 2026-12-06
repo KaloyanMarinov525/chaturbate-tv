@@ -5,10 +5,10 @@ import Animated from 'react-native-reanimated';
 
 import { AppText } from '@/components/atoms/AppText';
 import { Badge } from '@/components/atoms/Badge';
-import { formatCompactCount } from '@/shared/format';
-import { useFocusScale } from '@/shared/hooks/useFocusScale';
+import { useFocusScale } from '@/hooks/useFocusScale';
 import { HEART_GLYPH } from '@/theme/glyphs.constants';
 import { roomCardLayout } from '@/theme/theme';
+import { formatCompactCount } from '@/utils/format';
 
 import { LONG_PRESS_DELAY_MS } from './RoomCard.constants';
 import { styles } from './RoomCard.styles';

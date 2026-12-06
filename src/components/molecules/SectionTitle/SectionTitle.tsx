@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 
 import { AppText } from '@/components/atoms/AppText';
-import { formatInteger } from '@/shared/format';
+import { formatInteger } from '@/utils/format';
 
 import { styles } from './SectionTitle.styles';
 

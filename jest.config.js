@@ -1,7 +1,7 @@
 const expoPreset = require('jest-expo/android/jest-preset');
 
 // ESM-only packages that Jest has to transform, on top of the ones jest-expo already lists.
-const ESM_PACKAGES = ['@t3-oss/env-core'];
+const ESM_PACKAGES = ['@t3-oss/env-core', 'immer', 'react-redux'];
 
 /** @type {import('jest').Config} */
 module.exports = {
@@ -13,7 +13,7 @@ module.exports = {
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
   },
-  // Tests sit next to the file they test: src/shared/format.ts + src/shared/format.test.ts.
+  // Tests sit next to the file they test: src/utils/format.ts + src/utils/format.test.ts.
   testMatch: ['<rootDir>/src/**/*.test.ts', '<rootDir>/src/**/*.test.tsx'],
   testPathIgnorePatterns: ['/node_modules/', '/android/', '/ios/'],
   clearMocks: true,

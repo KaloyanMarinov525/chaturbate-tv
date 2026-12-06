@@ -2,14 +2,22 @@ import { ScrollView, View } from 'react-native';
 
 import { FocusableButton } from '@/components/atoms/FocusableButton';
 import { useFilterTags } from '@/features/home/hooks/useFilterTags';
-import { useRoomFiltersStore } from '@/features/home/store/roomFiltersStore';
+import {
+  genderChanged,
+  selectRoomFilters,
+  sortChanged,
+  tagCleared,
+  tagToggled,
+} from '@/features/home/store/roomFiltersSlice';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
 
 import { GENDER_OPTIONS, SORT_OPTIONS } from './FilterBar.constants';
 import { styles } from './FilterBar.styles';
 
-/** Home's gender, sort and tag filters, read from and written to the filters store. */
+/** Home's gender, sort and tag filters, read from and dispatched to the filters slice. */
 export const FilterBar = () => {
-  const { filters, setGender, setSort, toggleTag, clearTag } = useRoomFiltersStore();
+  const filters = useAppSelector(selectRoomFilters);
+  const dispatch = useAppDispatch();
   const filterTags = useFilterTags();
 
   return (
@@ -21,7 +29,7 @@ export const FilterBar = () => {
             label={option.label}
             variant="chip"
             isSelected={filters.gender === option.value}
-            onPress={() => setGender(option.value)}
+            onPress={() => dispatch(genderChanged(option.value))}
           />
         ))}
 
@@ -33,7 +41,7 @@ export const FilterBar = () => {
             label={option.label}
             variant="chip"
             isSelected={filters.sort === option.value}
-            onPress={() => setSort(option.value)}
+            onPress={() => dispatch(sortChanged(option.value))}
           />
         ))}
       </View>
@@ -50,7 +58,7 @@ export const FilterBar = () => {
             label="All tags"
             variant="chip"
             isSelected={filters.tag === null}
-            onPress={clearTag}
+            onPress={() => dispatch(tagCleared())}
           />
           {filterTags.map((tag) => (
             <FocusableButton
@@ -58,7 +66,7 @@ export const FilterBar = () => {
               label={`#${tag}`}
               variant="chip"
               isSelected={filters.tag === tag}
-              onPress={() => toggleTag(tag)}
+              onPress={() => dispatch(tagToggled(tag))}
             />
           ))}
         </ScrollView>

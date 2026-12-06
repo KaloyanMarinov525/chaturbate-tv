@@ -1,6 +1,6 @@
 import { createTestRoom } from '@/features/rooms/model/room.fixtures';
 
-import { selectFilterTags } from './filterTags';
+import { rankFilterTags } from './filterTags';
 
 const ROOMS = [
   createTestRoom({ username: 'alice', gender: 'female', tags: ['music', 'art'] }),
@@ -8,14 +8,14 @@ const ROOMS = [
   createTestRoom({ username: 'carl', gender: 'male', tags: ['gaming'] }),
 ];
 
-describe('selectFilterTags', () => {
+describe('rankFilterTags', () => {
   it('ranks tags among the rooms of the chosen gender', () => {
-    expect(selectFilterTags(ROOMS, { gender: 'female', tag: null }, 5)).toEqual(['music', 'art']);
-    expect(selectFilterTags(ROOMS, { gender: 'male', tag: null }, 5)).toEqual(['gaming']);
+    expect(rankFilterTags(ROOMS, { gender: 'female', tag: null }, 5)).toEqual(['music', 'art']);
+    expect(rankFilterTags(ROOMS, { gender: 'male', tag: null }, 5)).toEqual(['gaming']);
   });
 
   it('keeps the active tag first when it is not among the top tags', () => {
-    expect(selectFilterTags(ROOMS, { gender: 'female', tag: 'gaming' }, 2)).toEqual([
+    expect(rankFilterTags(ROOMS, { gender: 'female', tag: 'gaming' }, 2)).toEqual([
       'gaming',
       'music',
     ]);

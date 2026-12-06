@@ -1,4 +1,4 @@
-import { formatClockTime } from '@/shared/format';
+import { formatClockTime } from '@/utils/format';
 
 import { describeFeedStatus } from './describeFeedStatus';
 import { createTestSnapshot } from './room.fixtures';

@@ -5,9 +5,9 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import { AppText } from '@/components/atoms/AppText';
 import { VerticalFade } from '@/components/atoms/VerticalFade';
 import { KeyHint } from '@/components/molecules/KeyHint';
-import { formatDuration, formatInteger, formatViewerCount } from '@/shared/format';
 import { HEART_GLYPH } from '@/theme/glyphs.constants';
 import { scrimStrongOpacity } from '@/theme/theme';
+import { formatDuration, formatInteger, formatViewerCount } from '@/utils/format';
 
 import { FADE_DURATION_MS, PANEL_FADE_HEIGHT } from './PlayerOverlay.constants';
 import { styles } from './PlayerOverlay.styles';

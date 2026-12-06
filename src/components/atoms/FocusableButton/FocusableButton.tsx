@@ -2,7 +2,7 @@ import { Pressable } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { AppText } from '@/components/atoms/AppText';
-import { useFocusScale } from '@/shared/hooks/useFocusScale';
+import { useFocusScale } from '@/hooks/useFocusScale';
 import { focusAnimation } from '@/theme/theme';
 
 import { styles, variantStyles } from './FocusableButton.styles';

@@ -1,19 +1,9 @@
-import { useMemo } from 'react';
-
-import { toLibraryRooms } from '@/features/library/model/libraryLists';
-import { useRoomIndex } from '@/features/rooms/hooks/useRoomIndex';
-
-import { useLibraryEntries } from './useLibrary';
+import { selectLibraryRooms } from '@/features/library/store/librarySelectors';
+import { useAppSelector } from '@/store/hooks';
 
 import type { LibraryListId, LibraryRoom } from '@/features/library/model/libraryLists.types';
 
-/**
- * One stored list as card-ready rooms, with live status from the cached snapshot (unknown before
- * it loads). Read-only: `useLibraryFeedSync` keeps the stored entries current.
- */
+/** One stored list as card-ready rooms, with live status from the cached snapshot. */
 export function useLibraryRooms(listId: LibraryListId): readonly LibraryRoom[] {
-  const entries = useLibraryEntries(listId);
-  const roomIndex = useRoomIndex();
-
-  return useMemo(() => toLibraryRooms(entries, roomIndex), [entries, roomIndex]);
+  return useAppSelector((state) => selectLibraryRooms(state, listId));
 }

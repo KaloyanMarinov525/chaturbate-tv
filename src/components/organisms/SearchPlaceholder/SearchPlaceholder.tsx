@@ -1,5 +1,3 @@
-import { useCallback } from 'react';
-
 import { EmptyState, ErrorState } from '@/components/molecules/StateView';
 import { RoomGridSkeleton } from '@/components/organisms/RoomGridSkeleton';
 import { describeFeedError } from '@/features/rooms/api/describeFeedError';
@@ -16,10 +14,6 @@ export const SearchPlaceholder = ({
 }: SearchPlaceholderProps) => {
   const { data: snapshot, isPending, error, refetch } = useCachedRoomsSnapshot();
 
-  const handleRetry = useCallback(() => {
-    void refetch({ cancelRefetch: false });
-  }, [refetch]);
-
   if (snapshot === undefined && isPending) {
     return <RoomGridSkeleton rowCount={1} />;
   }
@@ -31,7 +25,7 @@ export const SearchPlaceholder = ({
       <ErrorState
         title={description.title}
         message={`Search needs the room list. ${description.message}`}
-        primaryAction={description.canRetry ? { label: 'Retry', onPress: handleRetry } : undefined}
+        primaryAction={description.canRetry ? { label: 'Retry', onPress: refetch } : undefined}
       />
     );
   }

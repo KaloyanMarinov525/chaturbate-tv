@@ -2,15 +2,16 @@ import { useEffect } from 'react';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import { AppText } from '@/components/atoms/AppText';
-import { useToastStore } from '@/features/toast/store/toastStore';
+import { selectCurrentToast, toastDismissed } from '@/features/toast/store/toastSlice';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
 
 import { FADE_DURATION_MS, TOAST_VISIBLE_MS } from './ToastHost.constants';
 import { styles } from './ToastHost.styles';
 
 /** Renders the current toast above every screen. Never focusable, so it cannot steal TV focus. */
 export const ToastHost = () => {
-  const current = useToastStore((state) => state.current);
-  const dismissToast = useToastStore((state) => state.dismissToast);
+  const current = useAppSelector(selectCurrentToast);
+  const dispatch = useAppDispatch();
 
   useEffect(() => {
     if (current === null) {
@@ -18,13 +19,13 @@ export const ToastHost = () => {
     }
 
     const hideHandle = setTimeout(() => {
-      dismissToast(current.id);
+      dispatch(toastDismissed(current.id));
     }, TOAST_VISIBLE_MS);
 
     return () => {
       clearTimeout(hideHandle);
     };
-  }, [current, dismissToast]);
+  }, [current, dispatch]);
 
   if (current === null) {
     return null;

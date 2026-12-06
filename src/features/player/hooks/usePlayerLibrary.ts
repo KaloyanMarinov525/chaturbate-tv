@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useEffectEvent } from 'react';
 
-import {
-  recordRecentlyWatched,
-  toggleFavouriteWithToast,
-  useFavouriteUsernames,
-} from '@/features/library/hooks/useLibrary';
+import { useFavouriteUsernames } from '@/features/library/hooks/useLibrary';
 import { createEntryForUsername, toLibraryEntry } from '@/features/library/model/libraryEntry';
+import { recentRecorded } from '@/features/library/store/librarySlice';
+import { toggleFavourite } from '@/features/library/store/libraryThunks';
 import { normalizeUsername } from '@/features/rooms/model/room';
+import { useAppDispatch } from '@/store/hooks';
 
 import { useRoomDetails } from './useRoomDetails';
 
@@ -26,15 +25,16 @@ export function usePlayerLibrary({
 }: UsePlayerLibraryOptions): PlayerLibrary {
   // Feed details when the room is in the snapshot (search can open rooms that are not).
   const room = useRoomDetails(username);
+  const dispatch = useAppDispatch();
   const favouriteUsernames = useFavouriteUsernames();
   const isFavourite = favouriteUsernames.has(normalizeUsername(username));
 
-  const toggleFavourite = useCallback(() => {
-    toggleFavouriteWithToast(createEntry(username, room));
-  }, [room, username]);
+  const handleToggleFavourite = useCallback(() => {
+    dispatch(toggleFavourite(createEntry(username, room)));
+  }, [dispatch, room, username]);
 
   const recordWatched = useEffectEvent(() => {
-    recordRecentlyWatched(createEntry(username, room));
+    dispatch(recentRecorded(createEntry(username, room)));
   });
 
   useEffect(() => {
@@ -43,5 +43,5 @@ export function usePlayerLibrary({
     }
   }, [hasStartedPlaying, playbackKey]);
 
-  return { isFavourite, toggleFavourite };
+  return { isFavourite, toggleFavourite: handleToggleFavourite };
 }

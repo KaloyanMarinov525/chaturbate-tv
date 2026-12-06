@@ -14,7 +14,8 @@ import { useQueuePosition } from '@/features/player/hooks/useQueuePosition';
 import { useResolvedStream } from '@/features/player/hooks/useResolvedStream';
 import { useRoomDetails } from '@/features/player/hooks/useRoomDetails';
 import { derivePlayerStatus } from '@/features/player/model/playerStatus';
-import { usePlaybackSessionStore } from '@/features/player/store/playbackSessionStore';
+import { zapInSession } from '@/features/player/store/playbackSessionThunks';
+import { useAppDispatch } from '@/store/hooks';
 
 import { ZAP_SETTLE_MS } from './PlayerScreen.constants';
 import { styles } from './PlayerScreen.styles';
@@ -26,7 +27,7 @@ export const PlayerScreen = ({ username }: PlayerScreenProps) => {
   const router = useRouter();
   const room = useRoomDetails(username);
   const queuePosition = useQueuePosition();
-  const zapInSession = usePlaybackSessionStore((state) => state.zap);
+  const dispatch = useAppDispatch();
 
   const [lookupUsername] = useDebounce(username, ZAP_SETTLE_MS);
   const isSettling = lookupUsername !== username;
@@ -59,7 +60,7 @@ export const PlayerScreen = ({ username }: PlayerScreenProps) => {
 
   const handleZap = useCallback(
     (direction: ZapDirection) => {
-      const nextUsername = zapInSession(direction);
+      const nextUsername = dispatch(zapInSession(direction));
 
       if (nextUsername === null) {
         return;
@@ -68,7 +69,7 @@ export const PlayerScreen = ({ username }: PlayerScreenProps) => {
       router.setParams({ username: nextUsername });
       revealOverlay();
     },
-    [revealOverlay, router, zapInSession],
+    [dispatch, revealOverlay, router],
   );
 
   const handleNextRoom = useCallback(() => {
