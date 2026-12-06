@@ -37,13 +37,12 @@ export const PlayerScreen = ({ navigation, route }: RootScreenProps<'Player'>) =
 
   const resolution = isSettling ? null : stream.resolution;
   const hlsUrl = resolution?.kind === 'playable' ? resolution.hlsUrl : null;
-  const roomName = room?.displayName ?? username;
   const status = derivePlayerStatus({
     resolution,
     hasFirstFrame: playback.hasFirstFrame,
     isBuffering: playback.isBuffering,
     playbackFailure: playback.failure,
-    roomName,
+    roomName: username,
   });
   const isShowingProblem = status?.kind === 'problem';
   const isPlaying = hlsUrl !== null && playback.hasFirstFrame && playback.failure === null;
@@ -101,7 +100,7 @@ export const PlayerScreen = ({ navigation, route }: RootScreenProps<'Player'>) =
           }
           isBackdropVisible={hlsUrl === null || !playback.hasFirstFrame}
           thumbnailUrl={room?.thumbnailUrl ?? null}
-          accessibilityLabel={`Playing ${roomName}`}
+          accessibilityLabel={`Playing ${username}`}
           hasTVPreferredFocus={!isShowingProblem}
           onPress={revealOverlay}
           onLongPress={library.toggleFavourite}

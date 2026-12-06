@@ -40,7 +40,6 @@ function createFixtureRoom(index: number, username: string, fetchedAt: number): 
 
   return {
     username,
-    displayName: username.replace(/_/g, ' '),
     thumbnailUrl: `https://picsum.photos/seed/${username}/360/270`,
     subject: pickCyclic(FIXTURE_SUBJECTS, index),
     viewerCount: Math.max(1, 4200 - index * 97 + refreshDrift * 13),

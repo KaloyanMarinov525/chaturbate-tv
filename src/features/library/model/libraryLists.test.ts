@@ -12,7 +12,7 @@ import {
 import type { LibraryEntry } from './libraryEntry';
 
 function createEntry(username: string, savedAt = 1): LibraryEntry {
-  return { username, displayName: username, thumbnailUrl: '', savedAt };
+  return { username, thumbnailUrl: '', savedAt };
 }
 
 describe('decodeLibraryDocument', () => {
@@ -30,6 +30,7 @@ describe('decodeLibraryDocument', () => {
   });
 
   it('skips invalid entries, normalises usernames and drops duplicates', () => {
+    // Older versions also stored a displayName; it is dropped on load.
     const rawValue = JSON.stringify({
       version: 1,
       entries: [
@@ -47,13 +48,8 @@ describe('decodeLibraryDocument', () => {
     });
 
     expect(decodeLibraryDocument(rawValue)).toEqual([
-      {
-        username: 'alpha',
-        displayName: 'Alpha',
-        thumbnailUrl: 'https://img.test/a.jpg',
-        savedAt: 5,
-      },
-      { username: 'gamma', displayName: 'Gamma', thumbnailUrl: '', savedAt: 3 },
+      { username: 'alpha', thumbnailUrl: 'https://img.test/a.jpg', savedAt: 5 },
+      { username: 'gamma', thumbnailUrl: '', savedAt: 3 },
     ]);
   });
 });
@@ -98,17 +94,15 @@ describe('recordRecentEntry', () => {
 });
 
 describe('refreshEntriesFromFeed', () => {
-  it('updates names and thumbnails of live rooms', () => {
+  it('updates thumbnails of live rooms', () => {
     const entries = [createEntry('alpha'), createEntry('beta')];
     const liveRoom = createTestRoom({
       username: 'alpha',
-      displayName: 'Alpha Live',
       thumbnailUrl: 'https://img.test/alpha.jpg',
     });
 
     expect(refreshEntriesFromFeed(entries, new Map([['alpha', liveRoom]]))[0]).toEqual({
       username: 'alpha',
-      displayName: 'Alpha Live',
       thumbnailUrl: 'https://img.test/alpha.jpg',
       savedAt: 1,
     });
@@ -116,7 +110,7 @@ describe('refreshEntriesFromFeed', () => {
 
   it('returns the same array when nothing changed', () => {
     const entries = [createEntry('alpha')];
-    const sameRoom = createTestRoom({ username: 'alpha', displayName: 'alpha', thumbnailUrl: '' });
+    const sameRoom = createTestRoom({ username: 'alpha', thumbnailUrl: '' });
 
     expect(refreshEntriesFromFeed(entries, new Map([['alpha', sameRoom]]))).toBe(entries);
     expect(refreshEntriesFromFeed(entries, new Map())).toBe(entries);

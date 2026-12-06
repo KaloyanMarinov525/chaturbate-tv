@@ -52,7 +52,7 @@ export const PlayerOverlay = ({
             </View>
           ) : null}
           <AppText variant="title" numberOfLines={1} style={styles.title}>
-            {room?.displayName ?? username}
+            {username}
           </AppText>
           {isFavourite ? (
             <View style={styles.favouritePill}>

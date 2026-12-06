@@ -72,7 +72,7 @@ const RoomCardComponent = ({
           {room.thumbnailUrl ? null : (
             <View style={styles.monogram}>
               <AppText variant="title" tone="muted">
-                {getMonogram(room.displayName)}
+                {getMonogram(room.username)}
               </AppText>
             </View>
           )}
@@ -109,7 +109,7 @@ const RoomCardComponent = ({
             numberOfLines={1}
             tone={isFocused ? 'primary' : 'secondary'}
           >
-            {room.displayName}
+            {room.username}
           </AppText>
           {isFocused && room.subject ? (
             <AppText variant="caption" tone="muted" numberOfLines={1}>
@@ -123,15 +123,15 @@ const RoomCardComponent = ({
 };
 
 /** Shown instead of a thumbnail for rooms that have none (e.g. opened by name from search). */
-function getMonogram(displayName: string): string {
-  return displayName.trim().charAt(0).toUpperCase() || '?';
+function getMonogram(username: string): string {
+  return username.trim().charAt(0).toUpperCase() || '?';
 }
 
 function describeCard(room: Room, liveStatus: LiveStatus, isFavourite: boolean): string {
   const statusText =
     liveStatus === 'live' ? `${formatCompactCount(room.viewerCount)} viewers` : liveStatus;
 
-  return [room.displayName, statusText, isFavourite ? 'favourite' : null]
+  return [room.username, statusText, isFavourite ? 'favourite' : null]
     .filter((part) => part !== null)
     .join(', ');
 }

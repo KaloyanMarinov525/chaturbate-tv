@@ -13,7 +13,6 @@ import {
 const rooms = [
   createTestRoom({
     username: 'alpha_star',
-    displayName: 'Alpha Star',
     gender: 'female',
     viewerCount: 50,
     secondsOnline: 900,
@@ -35,7 +34,6 @@ const rooms = [
   }),
   createTestRoom({
     username: 'delta',
-    displayName: 'Delta Music Room',
     gender: 'trans',
     viewerCount: 5,
     secondsOnline: 30,
@@ -126,18 +124,20 @@ describe('searchRooms', () => {
       ...rooms,
       createTestRoom({ username: 'music', viewerCount: 1 }),
       createTestRoom({ username: 'musicbox', viewerCount: 2 }),
+      createTestRoom({ username: 'live_music', viewerCount: 3 }),
     ];
 
     expect(usernamesOf(searchRooms(extendedRooms, 'music'))).toEqual([
       'music',
       'musicbox',
-      'delta',
+      'live_music',
       'charlie_duo',
       'alpha_star',
+      'delta',
     ]);
   });
 
-  it('matches display names case-insensitively', () => {
+  it('matches any part of a username, case-insensitively', () => {
     expect(usernamesOf(searchRooms(rooms, 'STAR'))).toEqual(['alpha_star']);
   });
 

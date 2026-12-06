@@ -14,7 +14,6 @@ describe('mapApiRoom', () => {
 
     expect(room).toEqual({
       username: 'sample_room',
-      displayName: 'Sample Room',
       thumbnailUrl: `https://thumbs.example.test/ri/sample_room.jpg?refresh=${FETCHED_AT}`,
       subject: 'Hello & welcome! Goal : 100 tokens #music #Chill',
       viewerCount: 1234,
@@ -33,7 +32,6 @@ describe('mapApiRoom', () => {
 
     expect(room).toEqual({
       username: 'minimal_room',
-      displayName: 'minimal_room',
       thumbnailUrl: '',
       subject: '',
       viewerCount: 7,

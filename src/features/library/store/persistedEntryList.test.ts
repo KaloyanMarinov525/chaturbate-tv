@@ -7,7 +7,6 @@ import type { LibraryEntry } from '@/features/library/model/libraryEntry';
 
 const ALPHA: LibraryEntry = {
   username: 'alpha',
-  displayName: 'Alpha',
   thumbnailUrl: '',
   savedAt: 1,
 };

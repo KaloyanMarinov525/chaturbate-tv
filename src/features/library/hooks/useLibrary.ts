@@ -47,8 +47,8 @@ export function toggleFavouriteWithToast(entry: LibraryEntry): boolean {
 
   showToast(
     isFavourite
-      ? `${HEART_GLYPH} ${entry.displayName} added to favourites`
-      : `${entry.displayName} removed from favourites`,
+      ? `${HEART_GLYPH} ${entry.username} added to favourites`
+      : `${entry.username} removed from favourites`,
   );
 
   return isFavourite;

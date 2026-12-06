@@ -79,12 +79,10 @@ function toNonNegativeInteger(value: number | undefined): number {
 
 export function mapApiRoom(apiRoom: ApiRoom, options: MapApiRoomOptions): Room {
   const username = normalizeUsername(apiRoom.username);
-  const displayName = toDisplayText(apiRoom.display_name ?? '') || apiRoom.username.trim();
   const rawThumbnailUrl = apiRoom.image_url_360x270 ?? apiRoom.image_url ?? '';
 
   return {
     username,
-    displayName,
     thumbnailUrl: appendCacheBuster(rawThumbnailUrl.trim(), options.fetchedAt),
     subject: toDisplayText(apiRoom.room_subject ?? ''),
     viewerCount: toNonNegativeInteger(apiRoom.num_users),

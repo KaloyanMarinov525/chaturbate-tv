@@ -6,9 +6,12 @@ export type RoomShow = 'public' | 'private' | 'group' | 'away' | 'unknown';
 
 /** App-level room, decoupled from the affiliate feed's field names. */
 export interface Room {
-  /** Lower-case, unique; also the key for favourites, recents and stream resolution. */
+  /**
+   * Lower-case, unique. It is also the room's name everywhere in the UI, as in the site's URL
+   * (chaturbate.com/<username>/): the feed's `display_name` is a free-form nickname and is ignored.
+   * The key for favourites, recents and stream resolution.
+   */
   username: string;
-  displayName: string;
   /** Thumbnail URL, already cache-busted for the snapshot it came from ('' when the feed had none). */
   thumbnailUrl: string;
   subject: string;

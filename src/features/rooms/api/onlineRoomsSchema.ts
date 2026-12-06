@@ -13,7 +13,6 @@ const optionalStringArray = zod.array(zod.string()).optional().catch(undefined);
 export const apiRoomSchema = zod.object({
   username: zod.string().trim().min(1),
   num_users: zod.number().nonnegative(),
-  display_name: optionalString,
   image_url: optionalString,
   image_url_360x270: optionalString,
   room_subject: optionalString,

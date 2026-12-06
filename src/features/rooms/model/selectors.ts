@@ -82,7 +82,7 @@ export function parseSearchQuery(rawQuery: string): ParsedSearchQuery {
 const SEARCH_RANK = {
   exactUsername: 0,
   usernamePrefix: 1,
-  nameContains: 2,
+  usernameContains: 2,
   exactTag: 3,
   tagPrefix: 4,
 } as const;
@@ -97,8 +97,8 @@ function rankRoomForQuery(room: Room, query: ParsedSearchQuery): number | null {
       return SEARCH_RANK.usernamePrefix;
     }
 
-    if (room.username.includes(query.text) || room.displayName.toLowerCase().includes(query.text)) {
-      return SEARCH_RANK.nameContains;
+    if (room.username.includes(query.text)) {
+      return SEARCH_RANK.usernameContains;
     }
   }
 

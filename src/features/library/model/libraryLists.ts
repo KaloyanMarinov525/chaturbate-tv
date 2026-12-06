@@ -87,7 +87,7 @@ export function recordRecentEntry(
 }
 
 /**
- * Refreshes stored names and thumbnails from the live feed so offline cards look current.
+ * Refreshes stored thumbnails from the live feed so offline cards look current.
  * Returns the same array when nothing changed, so callers can skip a storage write.
  */
 export function refreshEntriesFromFeed(
@@ -99,16 +99,13 @@ export function refreshEntriesFromFeed(
   const refreshedEntries = entries.map((entry) => {
     const liveRoom = roomIndex.get(entry.username);
 
-    if (
-      liveRoom === undefined ||
-      (liveRoom.displayName === entry.displayName && liveRoom.thumbnailUrl === entry.thumbnailUrl)
-    ) {
+    if (liveRoom === undefined || liveRoom.thumbnailUrl === entry.thumbnailUrl) {
       return entry;
     }
 
     hasChanges = true;
 
-    return { ...entry, displayName: liveRoom.displayName, thumbnailUrl: liveRoom.thumbnailUrl };
+    return { ...entry, thumbnailUrl: liveRoom.thumbnailUrl };
   });
 
   return hasChanges ? refreshedEntries : entries;
