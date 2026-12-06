@@ -4,7 +4,7 @@ import Video from 'react-native-video';
 
 import { colors } from '@/theme/theme';
 
-import { LIVE_BUFFER_CONFIG } from './VideoSurface.constants';
+import { LIVE_BUFFER_CONFIG, NATIVE_CONTROLS_STYLES } from './VideoSurface.constants';
 
 import type { VideoSurfaceProps } from './VideoSurface.types';
 import type { ReactVideoSource } from 'react-native-video';
@@ -31,6 +31,7 @@ export const VideoSurface = ({
       style={StyleSheet.absoluteFill}
       resizeMode="contain"
       controls={false}
+      controlsStyles={NATIVE_CONTROLS_STYLES}
       paused={false}
       // The surface underneath owns TV focus; the native player view must not take it.
       focusable={false}
