@@ -20,8 +20,8 @@ Native Android TV app (tvOS kept buildable) built with Expo SDK 58 + `react-nati
   `runtimeEnvStrict`, because Expo only inlines literal `process.env.NAME` reads.
 - Rooms are named by `username` everywhere in the UI; the feed's `display_name` is ignored on
   purpose.
-- Keyboard Escape is rewritten to Back natively (`plugins/withEscapeAsBack.ts`), so Back handling
-  covers both; don't special-case Escape in JS.
+- Keyboard Escape, and Backspace outside text fields, are rewritten to Back natively
+  (`plugins/withKeyboardBack.ts`), so Back handling covers them; don't special-case them in JS.
 - Expo APIs change between SDKs: check `https://docs.expo.dev/versions/v58.0.0/` before relying on
   an Expo API from memory.
 
