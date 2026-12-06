@@ -44,8 +44,9 @@ through its folder (`@/components/atoms/AppText`), never a file inside another c
 | Atoms     | `src/components/atoms/`     | Smallest building blocks, props only: `AppText`, `FocusableButton`, `Badge`                |
 | Molecules | `src/components/molecules/` | Small groups of atoms, props only: `RoomCard`, `KeyHint`, `SectionTitle`                   |
 | Organisms | `src/components/organisms/` | Distinct sections; may read feature hooks/stores: `RoomGrid`, `FilterBar`, `PlayerOverlay` |
-| Templates | `src/components/templates/` | Page layout only: place organisms into slot props, no data                                 |
-| Pages     | `src/pages/`                | One per route: fetch data, wire hooks and navigation, render a template                    |
+| Pages     | `src/pages/`                | One per route: fetch data, wire hooks and navigation, lay out organisms                    |
+
+There is no template level: a page lays out its organisms itself (styles in `<Page>.styles.ts`).
 
 Logic lives outside the UI tree and never imports it: `src/features/<feature>/{api,model,hooks,store}`,
 `src/services/`, `src/shared/`, `src/theme/`. ESLint (`import/no-restricted-paths`) enforces the

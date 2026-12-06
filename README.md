@@ -197,8 +197,7 @@ UI (Atomic Design, one folder per component):
 src/components/atoms/         AppText, FocusableButton, Badge, Skeleton, SearchField, VideoSurface
 src/components/molecules/     RoomCard, KeyHint, SectionTitle, TagChipRow, StateView
 src/components/organisms/     RoomGrid, LibraryRow, FilterBar, HomeHeader, PlayerOverlay, ToastHost
-src/components/templates/     HomeTemplate, SearchTemplate, PlayerTemplate (layout slots only)
-src/pages/                    HomeScreen, SearchScreen, PlayerScreen (data + navigation)
+src/pages/                    HomeScreen, SearchScreen, PlayerScreen (layout, data, navigation)
 
 Logic (no UI):
 src/features/rooms/           Feed client + schema, room model, selectors, grid focus

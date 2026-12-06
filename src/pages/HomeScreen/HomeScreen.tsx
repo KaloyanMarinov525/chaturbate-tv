@@ -1,5 +1,6 @@
 import { useIsFocused } from '@react-navigation/native';
 import { useCallback, useRef } from 'react';
+import { View } from 'react-native';
 
 import { FocusableButton } from '@/components/atoms/FocusableButton';
 import { SectionTitle } from '@/components/molecules/SectionTitle';
@@ -7,7 +8,7 @@ import { FilterBar } from '@/components/organisms/FilterBar';
 import { HomeGridPlaceholder } from '@/components/organisms/HomeGridPlaceholder';
 import { HomeHeader } from '@/components/organisms/HomeHeader';
 import { LibraryRowSection } from '@/components/organisms/LibraryRowSection';
-import { HomeTemplate } from '@/components/templates/HomeTemplate';
+import { RoomGrid } from '@/components/organisms/RoomGrid';
 import { env } from '@/config/env';
 import { useBackToTop } from '@/features/home/hooks/useBackToTop';
 import { useHomeRooms } from '@/features/home/hooks/useHomeRooms';
@@ -20,6 +21,8 @@ import { describeFeedError } from '@/features/rooms/api/describeFeedError';
 import { useCardGridLayout } from '@/features/rooms/hooks/useCardGridLayout';
 import { useListFocusRestore } from '@/features/rooms/hooks/useListFocusRestore';
 import { useRoomsSnapshot } from '@/features/rooms/hooks/useRoomsSnapshot';
+
+import { styles } from './HomeScreen.styles';
 
 import type { RoomGridHandle } from '@/components/organisms/RoomGrid';
 import type { Room } from '@/features/rooms/model/room';
@@ -101,99 +104,105 @@ export const HomeScreen = ({ navigation }: RootScreenProps<'Home'>) => {
 
   const shouldShowPlaceholder = snapshot === undefined || visibleRooms.length === 0;
 
-  return (
-    <HomeTemplate
-      header={
-        <HomeHeader
-          status={{
-            liveRoomCount: snapshot?.rooms.length ?? null,
-            fetchedAt: snapshot?.fetchedAt ?? null,
-            isTruncated: snapshot?.isTruncated ?? false,
-            isRefreshing: snapshotQuery.isFetching && snapshot !== undefined,
-            isLoading: snapshotQuery.isFetching && snapshot === undefined,
-            staleReason,
-            isDemoData: env.EXPO_PUBLIC_DATA_SOURCE === 'fixtures',
-          }}
-          onRefresh={handleRefresh}
-          extraActions={<FocusableButton label="Search" onPress={handleOpenSearch} />}
-          focusRefresh={shouldFocusRefresh}
-        />
-      }
-      shelves={
-        <>
-          <LibraryRowSection
-            listId="favourites"
-            title="Favourites"
-            libraryRooms={favouriteRooms}
-            layout={layout}
-            favouriteUsernames={favouriteUsernames}
-            wantsInitialFocus={initialListId === 'favourites'}
-            onCardFocus={markCardFocused}
-            onRequestFocusElsewhere={rearmInitialFocus}
-            onRowFocus={revealHeaderSection}
-            onOpenRoom={openRoom}
-            onToggleFavourite={toggleFavouriteRoom}
-          />
+  // Status, shelves and filters sit in the grid's list header, all inside one vertical list:
+  // D-pad Up from the first row then always reaches the filters (a separate list would trap
+  // vertical focus).
+  const header = (
+    <View>
+      <HomeHeader
+        status={{
+          liveRoomCount: snapshot?.rooms.length ?? null,
+          fetchedAt: snapshot?.fetchedAt ?? null,
+          isTruncated: snapshot?.isTruncated ?? false,
+          isRefreshing: snapshotQuery.isFetching && snapshot !== undefined,
+          isLoading: snapshotQuery.isFetching && snapshot === undefined,
+          staleReason,
+          isDemoData: env.EXPO_PUBLIC_DATA_SOURCE === 'fixtures',
+        }}
+        onRefresh={handleRefresh}
+        extraActions={<FocusableButton label="Search" onPress={handleOpenSearch} />}
+        focusRefresh={shouldFocusRefresh}
+      />
 
-          <LibraryRowSection
-            listId="recents"
-            title="Recently watched"
-            libraryRooms={recentRooms}
-            layout={layout}
-            favouriteUsernames={favouriteUsernames}
-            wantsInitialFocus={initialListId === 'recents'}
-            onCardFocus={markCardFocused}
-            onRequestFocusElsewhere={rearmInitialFocus}
-            onRowFocus={revealHeaderSection}
-            onOpenRoom={openRoom}
-            onToggleFavourite={toggleFavouriteRoom}
-          />
-        </>
-      }
-      filterBar={
-        <FilterBar
-          filters={filtersController.filters}
-          popularTags={popularTags}
-          onGenderChange={filtersController.setGender}
-          onSortChange={filtersController.setSort}
-          onTagToggle={filtersController.toggleTag}
-          onTagClear={filtersController.clearTag}
-        />
-      }
-      gridTitle={
-        snapshot && visibleRooms.length > 0 ? (
+      <LibraryRowSection
+        listId="favourites"
+        title="Favourites"
+        libraryRooms={favouriteRooms}
+        layout={layout}
+        favouriteUsernames={favouriteUsernames}
+        wantsInitialFocus={initialListId === 'favourites'}
+        onCardFocus={markCardFocused}
+        onRequestFocusElsewhere={rearmInitialFocus}
+        onRowFocus={revealHeaderSection}
+        onOpenRoom={openRoom}
+        onToggleFavourite={toggleFavouriteRoom}
+      />
+
+      <LibraryRowSection
+        listId="recents"
+        title="Recently watched"
+        libraryRooms={recentRooms}
+        layout={layout}
+        favouriteUsernames={favouriteUsernames}
+        wantsInitialFocus={initialListId === 'recents'}
+        onCardFocus={markCardFocused}
+        onRequestFocusElsewhere={rearmInitialFocus}
+        onRowFocus={revealHeaderSection}
+        onOpenRoom={openRoom}
+        onToggleFavourite={toggleFavouriteRoom}
+      />
+
+      <FilterBar
+        filters={filtersController.filters}
+        popularTags={popularTags}
+        onGenderChange={filtersController.setGender}
+        onSortChange={filtersController.setSort}
+        onTagToggle={filtersController.toggleTag}
+        onTagClear={filtersController.clearTag}
+      />
+
+      {snapshot && visibleRooms.length > 0 ? (
+        <View style={styles.gridTitle}>
           <SectionTitle
             title="Live now"
             count={visibleRooms.length}
             hint="Hold OK on a room to add or remove a favourite"
           />
-        ) : null
-      }
-      grid={{
-        ref: gridRef,
-        rooms: visibleRooms,
-        layout,
-        placeholder: shouldShowPlaceholder ? (
-          <HomeGridPlaceholder
-            layout={layout}
-            isLoading={snapshotQuery.isPending}
-            error={snapshotQuery.error}
-            hasSnapshot={snapshot !== undefined}
-            totalRoomCount={snapshot?.rooms.length ?? 0}
-            visibleRoomCount={visibleRooms.length}
-            filtersAreDefault={filtersController.isDefault}
-            wantsFocus={wantsFallbackFocus}
-            onRetry={handleRefresh}
-            onClearFilters={filtersController.reset}
-          />
-        ) : null,
-        preferredFocusIndex: gridFocus.preferredFocusIndex,
-        favouriteUsernames,
-        onRoomPress: handleGridRoomPress,
-        onRoomLongPress: toggleFavouriteRoom,
-        onRoomFocus: gridFocus.handleRoomFocus,
-        onRoomBlur: gridFocus.handleRoomBlur,
-      }}
+        </View>
+      ) : null}
+    </View>
+  );
+
+  const placeholder = (
+    <HomeGridPlaceholder
+      layout={layout}
+      isLoading={snapshotQuery.isPending}
+      error={snapshotQuery.error}
+      hasSnapshot={snapshot !== undefined}
+      totalRoomCount={snapshot?.rooms.length ?? 0}
+      visibleRoomCount={visibleRooms.length}
+      filtersAreDefault={filtersController.isDefault}
+      wantsFocus={wantsFallbackFocus}
+      onRetry={handleRefresh}
+      onClearFilters={filtersController.reset}
     />
+  );
+
+  return (
+    <View style={styles.screen}>
+      <RoomGrid
+        ref={gridRef}
+        rooms={visibleRooms}
+        layout={layout}
+        header={header}
+        placeholder={shouldShowPlaceholder ? placeholder : null}
+        preferredFocusIndex={gridFocus.preferredFocusIndex}
+        favouriteUsernames={favouriteUsernames}
+        onRoomPress={handleGridRoomPress}
+        onRoomLongPress={toggleFavouriteRoom}
+        onRoomFocus={gridFocus.handleRoomFocus}
+        onRoomBlur={gridFocus.handleRoomBlur}
+      />
+    </View>
   );
 };

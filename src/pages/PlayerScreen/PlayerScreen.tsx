@@ -1,10 +1,10 @@
 import { useCallback } from 'react';
+import { View } from 'react-native';
 import { useDebounce } from 'use-debounce';
 
 import { PlayerOverlay } from '@/components/organisms/PlayerOverlay';
 import { PlayerStage } from '@/components/organisms/PlayerStage';
 import { PlayerStatusView } from '@/components/organisms/PlayerStatusView';
-import { PlayerTemplate } from '@/components/templates/PlayerTemplate';
 import { useOverlayVisibility } from '@/features/player/hooks/useOverlayVisibility';
 import { usePlaybackState } from '@/features/player/hooks/usePlaybackState';
 import { usePlayerLibrary } from '@/features/player/hooks/usePlayerLibrary';
@@ -16,6 +16,7 @@ import { derivePlayerStatus } from '@/features/player/model/playerStatus';
 import { usePlaybackSessionStore } from '@/features/player/store/playbackSessionStore';
 
 import { ZAP_SETTLE_MS } from './PlayerScreen.constants';
+import { styles } from './PlayerScreen.styles';
 
 import type { ZapDirection } from '@/features/player/model/playbackQueue';
 import type { RootScreenProps } from '@/root/navigation/routes';
@@ -82,50 +83,47 @@ export const PlayerScreen = ({ navigation, route }: RootScreenProps<'Player'>) =
 
   const canZap = queuePosition !== null && queuePosition.total > 1;
 
+  // Stacked bottom to top: the video, the room info over it, and the status panel above both.
   return (
-    <PlayerTemplate
-      stage={
-        <PlayerStage
-          video={
-            hlsUrl
-              ? {
-                  streamKey: stream.requestKey,
-                  hlsUrl,
-                  onReadyForDisplay: playback.handleReadyForDisplay,
-                  onBuffer: playback.handleBuffer,
-                  onError: playback.handleError,
-                  onEnd: playback.handleEnd,
-                }
-              : null
-          }
-          isBackdropVisible={hlsUrl === null || !playback.hasFirstFrame}
-          thumbnailUrl={room?.thumbnailUrl ?? null}
-          accessibilityLabel={`Playing ${username}`}
-          hasTVPreferredFocus={!isShowingProblem}
-          onPress={revealOverlay}
-          onLongPress={library.toggleFavourite}
+    <View style={styles.screen}>
+      <PlayerStage
+        video={
+          hlsUrl
+            ? {
+                streamKey: stream.requestKey,
+                hlsUrl,
+                onReadyForDisplay: playback.handleReadyForDisplay,
+                onBuffer: playback.handleBuffer,
+                onError: playback.handleError,
+                onEnd: playback.handleEnd,
+              }
+            : null
+        }
+        isBackdropVisible={hlsUrl === null || !playback.hasFirstFrame}
+        thumbnailUrl={room?.thumbnailUrl ?? null}
+        accessibilityLabel={`Playing ${username}`}
+        hasTVPreferredFocus={!isShowingProblem}
+        onPress={revealOverlay}
+        onLongPress={library.toggleFavourite}
+      />
+
+      <PlayerOverlay
+        isVisible={isOverlayVisible}
+        username={username}
+        room={room}
+        queuePosition={queuePosition}
+        isPlaying={isPlaying}
+        isFavourite={library.isFavourite}
+      />
+
+      {status ? (
+        <PlayerStatusView
+          status={status}
+          onRetry={stream.retry}
+          onNextRoom={canZap ? handleNextRoom : undefined}
+          onBack={handleBack}
         />
-      }
-      overlay={
-        <PlayerOverlay
-          isVisible={isOverlayVisible}
-          username={username}
-          room={room}
-          queuePosition={queuePosition}
-          isPlaying={isPlaying}
-          isFavourite={library.isFavourite}
-        />
-      }
-      status={
-        status ? (
-          <PlayerStatusView
-            status={status}
-            onRetry={stream.retry}
-            onNextRoom={canZap ? handleNextRoom : undefined}
-            onBack={handleBack}
-          />
-        ) : null
-      }
-    />
+      ) : null}
+    </View>
   );
 };

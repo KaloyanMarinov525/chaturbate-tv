@@ -138,8 +138,8 @@ module.exports = defineConfig([
 
   // Atomic Design (https://atomicdesign.bradfrost.com/chapter-2/): each level only builds on the
   // levels below it. Atoms and molecules are driven by props alone; organisms may read feature
-  // hooks and stores; pages wire data into templates. Logic (features, services, shared) never
-  // imports UI.
+  // hooks and stores; pages lay out organisms and wire in data and navigation. There is no
+  // template level. Logic (features, services, shared) never imports UI.
   {
     files: ['src/**/*.ts', 'src/**/*.tsx'],
     rules: {
@@ -149,22 +149,13 @@ module.exports = defineConfig([
           zones: [
             {
               target: './src/components/atoms',
-              from: [
-                './src/components/molecules',
-                './src/components/organisms',
-                './src/components/templates',
-              ],
-              message: 'Atoms are the smallest level: they cannot use molecules or above.',
+              from: ['./src/components/molecules', './src/components/organisms'],
+              message: 'Atoms are the smallest level: they cannot use molecules or organisms.',
             },
             {
               target: './src/components/molecules',
-              from: ['./src/components/organisms', './src/components/templates'],
+              from: './src/components/organisms',
               message: 'Molecules are built from atoms only.',
-            },
-            {
-              target: './src/components/organisms',
-              from: './src/components/templates',
-              message: 'Organisms are built from molecules and atoms, not templates.',
             },
             {
               target: ['./src/components/atoms/**', './src/components/molecules/**'],
