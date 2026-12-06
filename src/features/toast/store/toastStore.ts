@@ -1,16 +1,6 @@
 import { create } from 'zustand';
 
-export interface ToastMessage {
-  /** Increments per toast so the same text shown twice still restarts the timer. */
-  id: number;
-  text: string;
-}
-
-interface ToastState {
-  current: ToastMessage | null;
-  showToast: (text: string) => void;
-  dismissToast: (id: number) => void;
-}
+import type { ToastState } from './toastStore.types';
 
 export const useToastStore = create<ToastState>()((setState) => ({
   current: null,

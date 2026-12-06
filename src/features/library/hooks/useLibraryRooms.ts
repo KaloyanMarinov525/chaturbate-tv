@@ -1,45 +1,19 @@
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 
-import { refreshEntriesFromFeed, toLibraryRooms } from '@/features/library/model/libraryLists';
-import { favouritesList, recentsList } from '@/features/library/store/libraryStores';
+import { toLibraryRooms } from '@/features/library/model/libraryLists';
+import { useRoomIndex } from '@/features/rooms/hooks/useRoomIndex';
 
-import { useFavouriteEntries, useFavouriteUsernames, useRecentEntries } from './useLibrary';
+import { useLibraryEntries } from './useLibrary';
 
-import type { LibraryRoom } from '@/features/library/model/libraryLists';
-import type { Room } from '@/features/rooms/model/room';
-
-export interface LibraryRooms {
-  favouriteRooms: readonly LibraryRoom[];
-  recentRooms: readonly LibraryRoom[];
-  favouriteUsernames: ReadonlySet<string>;
-}
+import type { LibraryListId, LibraryRoom } from '@/features/library/model/libraryLists.types';
 
 /**
- * Favourites and recents as card-ready rooms with live status from the feed (null before the
- * first snapshot). Each new snapshot also refreshes stored names and thumbnails.
+ * One stored list as card-ready rooms, with live status from the cached snapshot (unknown before
+ * it loads). Read-only: `useLibraryFeedSync` keeps the stored entries current.
  */
-export function useLibraryRooms(roomIndex: ReadonlyMap<string, Room> | null): LibraryRooms {
-  const favouriteEntries = useFavouriteEntries();
-  const recentEntries = useRecentEntries();
-  const favouriteUsernames = useFavouriteUsernames();
+export function useLibraryRooms(listId: LibraryListId): readonly LibraryRoom[] {
+  const entries = useLibraryEntries(listId);
+  const roomIndex = useRoomIndex();
 
-  useEffect(() => {
-    if (roomIndex === null) {
-      return;
-    }
-
-    favouritesList.update((entries) => refreshEntriesFromFeed(entries, roomIndex));
-    recentsList.update((entries) => refreshEntriesFromFeed(entries, roomIndex));
-  }, [roomIndex]);
-
-  const favouriteRooms = useMemo(
-    () => toLibraryRooms(favouriteEntries, roomIndex),
-    [favouriteEntries, roomIndex],
-  );
-  const recentRooms = useMemo(
-    () => toLibraryRooms(recentEntries, roomIndex),
-    [recentEntries, roomIndex],
-  );
-
-  return { favouriteRooms, recentRooms, favouriteUsernames };
+  return useMemo(() => toLibraryRooms(entries, roomIndex), [entries, roomIndex]);
 }

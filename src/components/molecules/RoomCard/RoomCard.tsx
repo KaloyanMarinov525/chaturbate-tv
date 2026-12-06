@@ -7,15 +7,15 @@ import { AppText } from '@/components/atoms/AppText';
 import { Badge } from '@/components/atoms/Badge';
 import { formatCompactCount } from '@/shared/format';
 import { useFocusScale } from '@/shared/hooks/useFocusScale';
-import { HEART_GLYPH } from '@/theme/glyphs';
+import { HEART_GLYPH } from '@/theme/glyphs.constants';
 import { roomCardLayout } from '@/theme/theme';
 
 import { LONG_PRESS_DELAY_MS } from './RoomCard.constants';
 import { styles } from './RoomCard.styles';
 
 import type { RoomCardProps } from './RoomCard.types';
-import type { LiveStatus } from '@/features/rooms/model/liveStatus';
-import type { Room } from '@/features/rooms/model/room';
+import type { LiveStatus } from '@/features/rooms/model/liveStatus.types';
+import type { Room } from '@/features/rooms/model/room.types';
 
 const RoomCardComponent = ({
   room,

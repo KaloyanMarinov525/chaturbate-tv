@@ -2,7 +2,7 @@ import { usePathname } from 'expo-router';
 import { useEffect } from 'react';
 import { Platform, TVEventControl } from 'react-native';
 
-const HOME_PATH = '/';
+import { HOME_PATH } from './useTvMenuKey.constants';
 
 /**
  * On tvOS the Menu key leaves the app unless the app opts in, in which case it reaches the

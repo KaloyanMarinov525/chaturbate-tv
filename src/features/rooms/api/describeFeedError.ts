@@ -1,11 +1,6 @@
 import { isFeedError } from './feedError';
 
-export interface FeedErrorDescription {
-  title: string;
-  message: string;
-  /** False when retrying cannot help until the app is rebuilt (missing config). */
-  canRetry: boolean;
-}
+import type { FeedErrorDescription } from './describeFeedError.types';
 
 /** Turns any feed failure into copy for the UI. */
 export function describeFeedError(error: unknown): FeedErrorDescription {

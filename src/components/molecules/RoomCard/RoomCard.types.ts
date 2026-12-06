@@ -1,5 +1,5 @@
-import type { LiveStatus } from '@/features/rooms/model/liveStatus';
-import type { Room } from '@/features/rooms/model/room';
+import type { LiveStatus } from '@/features/rooms/model/liveStatus.types';
+import type { Room } from '@/features/rooms/model/room.types';
 
 export type RoomCardCallback = (room: Room, index: number) => void;
 

@@ -1,19 +1,22 @@
 import { normalizeUsername } from './room';
+import { DEFAULT_ROOM_FILTERS, SEARCH_RANK } from './selectors.constants';
 
-import type { Room, RoomGender } from './room';
+import type { Room } from './room.types';
+import type {
+  GenderFilter,
+  ParsedSearchQuery,
+  RankedRoom,
+  RoomFilters,
+  RoomSort,
+} from './selectors.types';
 
-export type GenderFilter = 'all' | RoomGender;
-
-/** `featured` keeps the feed's own ranking. */
-export type RoomSort = 'featured' | 'most-viewers' | 'just-started';
-
-export interface RoomFilters {
-  gender: GenderFilter;
-  tag: string | null;
-  sort: RoomSort;
+export function areDefaultRoomFilters(filters: RoomFilters): boolean {
+  return (
+    filters.gender === DEFAULT_ROOM_FILTERS.gender &&
+    filters.tag === DEFAULT_ROOM_FILTERS.tag &&
+    filters.sort === DEFAULT_ROOM_FILTERS.sort
+  );
 }
-
-export const DEFAULT_ROOM_FILTERS: RoomFilters = { gender: 'all', tag: null, sort: 'featured' };
 
 export function matchesGender(room: Room, gender: GenderFilter): boolean {
   return gender === 'all' || room.gender === gender;
@@ -63,13 +66,6 @@ export function selectPopularTags(rooms: readonly Room[], limit: number): string
     .map(([tag]) => tag);
 }
 
-export interface ParsedSearchQuery {
-  /** Normalised text without a leading `#`. Empty when there is nothing to search for. */
-  text: string;
-  /** True when the query started with `#`: only tags are matched. */
-  isTagOnly: boolean;
-}
-
 export function parseSearchQuery(rawQuery: string): ParsedSearchQuery {
   const trimmedQuery = rawQuery.trim().toLowerCase();
   const isTagOnly = trimmedQuery.startsWith('#');
@@ -77,15 +73,6 @@ export function parseSearchQuery(rawQuery: string): ParsedSearchQuery {
 
   return { text, isTagOnly };
 }
-
-// Lower rank = better match.
-const SEARCH_RANK = {
-  exactUsername: 0,
-  usernamePrefix: 1,
-  usernameContains: 2,
-  exactTag: 3,
-  tagPrefix: 4,
-} as const;
 
 function rankRoomForQuery(room: Room, query: ParsedSearchQuery): number | null {
   if (!query.isTagOnly) {
@@ -124,7 +111,7 @@ export function searchRooms(rooms: readonly Room[], rawQuery: string, limit = 20
     return [];
   }
 
-  const rankedRooms: { room: Room; rank: number }[] = [];
+  const rankedRooms: RankedRoom[] = [];
 
   for (const room of rooms) {
     const rank = rankRoomForQuery(room, query);

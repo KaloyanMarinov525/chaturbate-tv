@@ -3,9 +3,7 @@ import { useCallback } from 'react';
 
 import { usePlaybackSessionStore } from '@/features/player/store/playbackSessionStore';
 
-import type { RoomListId } from '@/features/player/model/playbackQueue';
-
-export type OpenRoom = (listId: RoomListId, usernames: readonly string[], index: number) => void;
+import type { OpenRoom } from './useOpenRoom.types';
 
 /** Opens the player on one room of a list; the list becomes the queue for Left/Right zapping. */
 export function useOpenRoom(): OpenRoom {

@@ -7,7 +7,8 @@ import { PlayerScreen } from '@/pages/PlayerScreen';
  * another room only changes the `username` param, so the player screen stays mounted.
  */
 const PlayerRoute = () => {
-  const { username } = useLocalSearchParams<{ username?: string | string[] }>();
+  // Typed from this route's file name; still checked, since a hand-typed link can be anything.
+  const { username } = useLocalSearchParams<'/player/[username]'>();
 
   if (typeof username !== 'string' || username.trim().length === 0) {
     return <Redirect href="/" />;

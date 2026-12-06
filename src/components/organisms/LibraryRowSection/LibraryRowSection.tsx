@@ -2,27 +2,27 @@ import { useCallback, useMemo, useRef } from 'react';
 import { View } from 'react-native';
 
 import { LibraryRow } from '@/components/organisms/LibraryRow';
+import { toggleFavouriteRoom } from '@/features/library/hooks/useLibrary';
+import { useLibraryRooms } from '@/features/library/hooks/useLibraryRooms';
+import { useOpenRoom } from '@/features/player/hooks/useOpenRoom';
 import { useListFocusRestore } from '@/features/rooms/hooks/useListFocusRestore';
 
 import type { LibraryRowSectionProps } from './LibraryRowSection.types';
 import type { LibraryRowHandle } from '@/components/organisms/LibraryRow';
-import type { Room } from '@/features/rooms/model/room';
+import type { Room } from '@/features/rooms/model/room.types';
 import type { LayoutChangeEvent } from 'react-native';
 
 /** A favourites/recents row with its own focus restore; renders nothing when empty. */
 export const LibraryRowSection = ({
   listId,
   title,
-  libraryRooms,
-  layout,
-  favouriteUsernames,
   wantsInitialFocus,
   onCardFocus,
   onRequestFocusElsewhere,
   onRowFocus,
-  onOpenRoom,
-  onToggleFavourite,
 }: LibraryRowSectionProps) => {
+  const libraryRooms = useLibraryRooms(listId);
+  const openRoom = useOpenRoom();
   const rowRef = useRef<LibraryRowHandle>(null);
   const rowTopRef = useRef(0);
   const usernames = useMemo(() => libraryRooms.map(({ room }) => room.username), [libraryRooms]);
@@ -54,16 +54,9 @@ export const LibraryRowSection = ({
 
   const handleRoomPress = useCallback(
     (_: Room, index: number) => {
-      onOpenRoom(listId, usernames, index);
+      openRoom(listId, usernames, index);
     },
-    [listId, onOpenRoom, usernames],
-  );
-
-  const handleRoomLongPress = useCallback(
-    (room: Room) => {
-      onToggleFavourite(room);
-    },
-    [onToggleFavourite],
+    [listId, openRoom, usernames],
   );
 
   if (libraryRooms.length === 0) {
@@ -76,11 +69,9 @@ export const LibraryRowSection = ({
         ref={rowRef}
         title={title}
         libraryRooms={libraryRooms}
-        layout={layout}
         preferredFocusIndex={preferredFocusIndex}
-        favouriteUsernames={favouriteUsernames}
         onRoomPress={handleRoomPress}
-        onRoomLongPress={handleRoomLongPress}
+        onRoomLongPress={toggleFavouriteRoom}
         onRoomFocus={handleCardFocus}
         onRoomBlur={handleRoomBlur}
       />

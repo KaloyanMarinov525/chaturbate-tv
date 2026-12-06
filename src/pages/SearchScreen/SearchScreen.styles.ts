@@ -7,10 +7,6 @@ export const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
-  header: {
-    gap: spacing.lg,
-    marginBottom: spacing.md,
-  },
   fieldRow: {
     flexDirection: 'row',
     alignItems: 'center',

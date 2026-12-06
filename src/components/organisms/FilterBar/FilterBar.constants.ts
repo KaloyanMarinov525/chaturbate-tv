@@ -1,5 +1,5 @@
 import type { FilterOption } from './FilterBar.types';
-import type { GenderFilter, RoomSort } from '@/features/rooms/model/selectors';
+import type { GenderFilter, RoomSort } from '@/features/rooms/model/selectors.types';
 
 export const GENDER_OPTIONS: readonly FilterOption<GenderFilter>[] = [
   { value: 'all', label: 'All' },

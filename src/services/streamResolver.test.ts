@@ -9,7 +9,7 @@ import {
   parseJsonBody,
 } from './streamResolver';
 
-import type { HttpRequest, HttpResponse, HttpTransport } from './streamResolver';
+import type { HttpRequest, HttpResponse, HttpTransport } from './streamResolver.types';
 
 const NOW = 1_700_000_000_000;
 const STREAM_URL =

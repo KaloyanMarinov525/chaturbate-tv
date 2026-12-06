@@ -25,12 +25,8 @@ export const apiRoomSchema = zod.object({
   current_show: optionalString,
 });
 
-export type ApiRoom = zod.infer<typeof apiRoomSchema>;
-
 /** Page envelope. Items are validated one by one afterwards so bad rooms can be skipped. */
 export const apiFeedPageSchema = zod.object({
   results: zod.array(zod.unknown()),
   count: zod.number().int().nonnegative(),
 });
-
-export type ApiFeedPage = zod.infer<typeof apiFeedPageSchema>;

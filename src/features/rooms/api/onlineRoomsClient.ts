@@ -6,39 +6,21 @@ import {
 
 import { FeedError } from './feedError';
 import { mapApiRoom } from './mapApiRoom';
+import {
+  FEED_ENDPOINT,
+  FEED_MAX_PAGES,
+  FEED_PAGE_SIZE,
+  FEED_REQUEST_TIMEOUT_MS,
+} from './onlineRoomsClient.constants';
 import { apiFeedPageSchema, apiRoomSchema } from './onlineRoomsSchema';
 
-import type { Room, RoomsSnapshot } from '@/features/rooms/model/room';
-
-export const FEED_ENDPOINT = 'https://chaturbate.com/api/public/affiliates/onlinerooms/';
-export const FEED_PAGE_SIZE = 500;
-/** Safety cap: 20 pages x 500 rooms. Beyond this the snapshot is marked truncated. */
-export const FEED_MAX_PAGES = 20;
-const FEED_REQUEST_TIMEOUT_MS = 20_000;
-
-export interface FeedPageRequest {
-  campaignCode: string;
-  offset: number;
-  limit: number;
-}
-
-export interface ParsedFeedPage {
-  rooms: Room[];
-  /** Number of raw items in the page, valid or not (drives paging). */
-  itemCount: number;
-  droppedCount: number;
-  totalCount: number;
-}
-
-/** Fetches one URL and returns its parsed JSON body. Injected so paging is testable. */
-export type RequestJson = (url: string, signal?: AbortSignal) => Promise<unknown>;
-
-export interface FetchSnapshotOptions {
-  campaignCode: string;
-  signal?: AbortSignal;
-  requestJson?: RequestJson;
-  now?: () => number;
-}
+import type {
+  FeedPageRequest,
+  FetchSnapshotOptions,
+  ParsedFeedPage,
+  RequestJson,
+} from './onlineRoomsClient.types';
+import type { Room, RoomsSnapshot } from '@/features/rooms/model/room.types';
 
 export function buildFeedPageUrl({ campaignCode, offset, limit }: FeedPageRequest): string {
   const queryParameters: [string, string][] = [

@@ -1,14 +1,9 @@
 import { completeApiRoom, createApiRoomPage, minimalApiRoom } from './apiRooms.fixtures';
 import { FeedError } from './feedError';
-import {
-  buildFeedPageUrl,
-  FEED_MAX_PAGES,
-  FEED_PAGE_SIZE,
-  fetchOnlineRoomsSnapshot,
-  parseFeedPage,
-} from './onlineRoomsClient';
+import { buildFeedPageUrl, fetchOnlineRoomsSnapshot, parseFeedPage } from './onlineRoomsClient';
+import { FEED_MAX_PAGES, FEED_PAGE_SIZE } from './onlineRoomsClient.constants';
 
-import type { RequestJson } from './onlineRoomsClient';
+import type { RequestJson } from './onlineRoomsClient.types';
 
 const FIXED_NOW = () => 1_000;
 

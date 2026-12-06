@@ -20,7 +20,7 @@ import { ZAP_SETTLE_MS } from './PlayerScreen.constants';
 import { styles } from './PlayerScreen.styles';
 
 import type { PlayerScreenProps } from './PlayerScreen.types';
-import type { ZapDirection } from '@/features/player/model/playbackQueue';
+import type { ZapDirection } from '@/features/player/model/playbackQueue.types';
 
 export const PlayerScreen = ({ username }: PlayerScreenProps) => {
   const router = useRouter();
@@ -50,7 +50,6 @@ export const PlayerScreen = ({ username }: PlayerScreenProps) => {
   const isPlaying = hlsUrl !== null && playback.hasFirstFrame && playback.failure === null;
   const library = usePlayerLibrary({
     username,
-    room,
     hasStartedPlaying: isPlaying,
     playbackKey: stream.requestKey,
   });

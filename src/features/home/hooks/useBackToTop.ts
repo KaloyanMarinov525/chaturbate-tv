@@ -2,14 +2,9 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
 import { BackHandler } from 'react-native';
 
-/** Below this the header is still on screen, so Back exits instead of scrolling. */
-const SCROLLED_DOWN_THRESHOLD_DP = 48;
+import { SCROLLED_DOWN_THRESHOLD_DP } from './useBackToTop.constants';
 
-export interface UseBackToTopOptions {
-  getScrollOffset: () => number;
-  /** Scrolls to the top and puts focus back where the screen starts (first card of the first row). */
-  returnToTop: () => void;
-}
+import type { UseBackToTopOptions } from './useBackToTop.types';
 
 /**
  * The usual TV launcher pattern: Back on a scrolled-down home screen returns to the top first;

@@ -6,28 +6,29 @@ import {
   recordRecentEntry,
   toggleEntry,
 } from '@/features/library/model/libraryLists';
-import { favouritesList, recentsList } from '@/features/library/store/libraryStores';
+import {
+  favouritesList,
+  getLibraryList,
+  recentsList,
+} from '@/features/library/store/libraryStores';
 import { showToast } from '@/features/toast/store/toastStore';
-import { HEART_GLYPH } from '@/theme/glyphs';
+import { HEART_GLYPH } from '@/theme/glyphs.constants';
 
-import type { LibraryEntry } from '@/features/library/model/libraryEntry';
-import type { PersistedEntryList } from '@/features/library/store/persistedEntryList';
-import type { Room } from '@/features/rooms/model/room';
+import type { LibraryEntry } from '@/features/library/model/libraryEntry.types';
+import type { LibraryListId } from '@/features/library/model/libraryLists.types';
+import type { PersistedEntryList } from '@/features/library/store/persistedEntryList.types';
+import type { Room } from '@/features/rooms/model/room.types';
 
 function useEntryList(list: PersistedEntryList): readonly LibraryEntry[] {
   return useSyncExternalStore(list.subscribe, list.getSnapshot);
 }
 
-export function useFavouriteEntries(): readonly LibraryEntry[] {
-  return useEntryList(favouritesList);
-}
-
-export function useRecentEntries(): readonly LibraryEntry[] {
-  return useEntryList(recentsList);
+export function useLibraryEntries(listId: LibraryListId): readonly LibraryEntry[] {
+  return useEntryList(getLibraryList(listId));
 }
 
 export function useFavouriteUsernames(): ReadonlySet<string> {
-  const favourites = useFavouriteEntries();
+  const favourites = useLibraryEntries('favourites');
 
   return useMemo(() => new Set(favourites.map((entry) => entry.username)), [favourites]);
 }

@@ -1,12 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 
-export const OVERLAY_AUTO_HIDE_MS = 4_000;
+import { OVERLAY_AUTO_HIDE_MS } from './useOverlayVisibility.constants';
 
-export interface OverlayVisibility {
-  isVisible: boolean;
-  /** Shows the overlay and restarts the hide timer. */
-  reveal: () => void;
-}
+import type { OverlayVisibility } from './useOverlayVisibility.types';
 
 /**
  * Auto-hiding overlay state. While `isPinned` (e.g. connecting or buffering) the overlay stays up;

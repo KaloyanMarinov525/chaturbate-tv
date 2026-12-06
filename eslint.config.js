@@ -20,6 +20,55 @@ const RESTRICTED_IMPORT_PATHS = [
   },
 ];
 
+// Declarations that live in sibling files next to the code that owns them:
+// Thing.ts(x) + Thing.types.ts + Thing.constants.ts + Thing.styles.ts.
+const SIBLING_FILE_SELECTORS = {
+  types: {
+    selector:
+      ':matches(Program, ExportNamedDeclaration) > :matches(TSInterfaceDeclaration, TSTypeAliasDeclaration)',
+    message: 'Move interfaces and types to a sibling <name>.types.ts.',
+  },
+  constants: {
+    selector:
+      ':matches(Program, ExportNamedDeclaration) > VariableDeclaration > VariableDeclarator[id.name=/^[A-Z][A-Z0-9_]+$/]',
+    message: 'Move constants to a sibling <name>.constants.ts.',
+  },
+  styles: {
+    selector: "CallExpression[callee.object.name='StyleSheet'][callee.property.name='create']",
+    message: 'Move styles to a sibling <name>.styles.ts.',
+  },
+  values: {
+    selector:
+      ':matches(Program, ExportNamedDeclaration) > :matches(VariableDeclaration, FunctionDeclaration, ClassDeclaration)',
+    message: 'A .types.ts file holds only types: move values next to the code that uses them.',
+  },
+};
+
+// Object shapes are interfaces (consistent-type-definitions); a union of shapes names each variant.
+const INTERFACE_VARIANT_SELECTORS = [
+  {
+    selector: 'TSTypeAliasDeclaration > :matches(TSUnionType, TSIntersectionType) > TSTypeLiteral',
+    message:
+      'Declare each object shape as an interface and combine the names (A | B, or extends for &).',
+  },
+];
+
+// Props, options, state shapes, generic arguments: every object type gets a name.
+const INLINE_OBJECT_TYPE_SELECTOR = {
+  selector: 'TSTypeLiteral',
+  message: 'Name this object type as an interface in a sibling <name>.types.ts.',
+};
+
+const NON_CODE_FILES = [
+  '**/*.types.ts',
+  '**/*.constants.ts',
+  '**/*.styles.ts',
+  '**/*.test.ts',
+  '**/*.test.tsx',
+  '**/*.fixtures.ts',
+  '**/*.d.ts',
+];
+
 module.exports = defineConfig([
   globalIgnores([
     'node_modules/',
@@ -51,6 +100,8 @@ module.exports = defineConfig([
         { blankLine: 'always', prev: '*', next: 'block-like' },
         { blankLine: 'always', prev: 'directive', next: '*' },
       ],
+      // Names inside braces sorted too; import/order sorts the declarations themselves.
+      'sort-imports': ['error', { ignoreCase: true, ignoreDeclarationSort: true }],
       'import/order': [
         'error',
         {
@@ -86,6 +137,7 @@ module.exports = defineConfig([
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
       ],
       '@typescript-eslint/switch-exhaustiveness-check': 'error',
+      '@typescript-eslint/consistent-type-definitions': ['error', 'interface'],
       // Components are arrow functions: `export const Card = ({ room }: CardProps) => { … }`.
       'react/function-component-definition': [
         'error',
@@ -119,35 +171,48 @@ module.exports = defineConfig([
     },
   },
 
-  // A component file holds components (plus their hooks/helpers). Everything else lives next to
-  // it: RoomCard.tsx, RoomCard.styles.ts, RoomCard.types.ts, RoomCard.constants.ts.
+  // Code files hold code. Types, constants and styles live next to it in sibling files, so a
+  // module, hook or component file reads as behaviour only (see SIBLING_FILE_SELECTORS).
   {
-    files: ['src/**/*.tsx'],
-    ignores: ['**/*.test.tsx'],
+    files: ['src/**/*.ts'],
+    ignores: NON_CODE_FILES,
     rules: {
       'no-restricted-syntax': [
         'error',
-        {
-          selector:
-            "CallExpression[callee.object.name='StyleSheet'][callee.property.name='create']",
-          message: 'Move styles to <Component>.styles.ts.',
-        },
-        {
-          selector:
-            ':matches(Program, ExportNamedDeclaration) > :matches(TSInterfaceDeclaration, TSTypeAliasDeclaration)',
-          message: 'Move interfaces and types to <Component>.types.ts.',
-        },
-        {
-          selector:
-            ':matches(Program, ExportNamedDeclaration) > VariableDeclaration > VariableDeclarator[id.name=/^[A-Z][A-Z0-9_]+$/]',
-          message: 'Move constants to <Component>.constants.ts.',
-        },
-        {
-          selector:
-            ':matches(Program, ExportNamedDeclaration) > VariableDeclaration > VariableDeclarator > ArrowFunctionExpression > ObjectPattern > TSTypeAnnotation > TSTypeLiteral',
-          message: 'Name the props type and put it in <Component>.types.ts.',
-        },
+        SIBLING_FILE_SELECTORS.types,
+        SIBLING_FILE_SELECTORS.constants,
+        SIBLING_FILE_SELECTORS.styles,
+        INLINE_OBJECT_TYPE_SELECTOR,
       ],
+    },
+  },
+  {
+    files: ['src/**/*.tsx'],
+    ignores: NON_CODE_FILES,
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        SIBLING_FILE_SELECTORS.types,
+        SIBLING_FILE_SELECTORS.constants,
+        SIBLING_FILE_SELECTORS.styles,
+        INLINE_OBJECT_TYPE_SELECTOR,
+      ],
+    },
+  },
+  {
+    files: ['src/**/*.types.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        SIBLING_FILE_SELECTORS.values,
+        ...INTERFACE_VARIANT_SELECTORS,
+      ],
+    },
+  },
+  {
+    files: ['src/**/*.constants.ts', 'src/**/*.styles.ts'],
+    rules: {
+      'no-restricted-syntax': ['error', SIBLING_FILE_SELECTORS.types],
     },
   },
 

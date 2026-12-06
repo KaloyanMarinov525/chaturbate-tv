@@ -1,9 +1,4 @@
-/** The few storage operations the app needs, so features never depend on MMKV directly. */
-export interface KeyValueStore {
-  getString: (key: string) => string | undefined;
-  setString: (key: string, value: string) => void;
-  remove: (key: string) => void;
-}
+import type { KeyValueStore } from './keyValueStore.types';
 
 export function createMemoryKeyValueStore(
   initialValues: Readonly<Record<string, string>> = {},

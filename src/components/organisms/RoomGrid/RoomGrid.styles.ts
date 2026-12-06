@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { tvSafeArea } from '@/theme/theme';
+import { spacing, tvSafeArea } from '@/theme/theme';
 
 import { CONTENT_PADDING_TOP } from './RoomGrid.constants';
 
@@ -12,5 +12,8 @@ export const styles = StyleSheet.create({
   },
   row: {
     flexDirection: 'row',
+  },
+  title: {
+    marginBottom: spacing.md,
   },
 });

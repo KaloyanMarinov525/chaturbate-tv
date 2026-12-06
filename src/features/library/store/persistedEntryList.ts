@@ -3,18 +3,9 @@ import {
   encodeLibraryDocument,
 } from '@/features/library/model/libraryLists';
 
-import type { LibraryEntry } from '@/features/library/model/libraryEntry';
-import type { KeyValueStore } from '@/services/storage/keyValueStore';
-
-type Listener = () => void;
-
-/** An external store (for useSyncExternalStore) holding one persisted list of library entries. */
-export interface PersistedEntryList {
-  /** Stable between changes, as useSyncExternalStore requires. */
-  getSnapshot: () => readonly LibraryEntry[];
-  subscribe: (listener: Listener) => () => void;
-  update: (updater: (entries: readonly LibraryEntry[]) => readonly LibraryEntry[]) => void;
-}
+import type { Listener, PersistedEntryList } from './persistedEntryList.types';
+import type { LibraryEntry } from '@/features/library/model/libraryEntry.types';
+import type { KeyValueStore } from '@/services/storage/keyValueStore.types';
 
 export function createPersistedEntryList(store: KeyValueStore, key: string): PersistedEntryList {
   let entries: readonly LibraryEntry[] | null = null;

@@ -1,36 +1,26 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { View } from 'react-native';
 
-import { AppText } from '@/components/atoms/AppText';
-import { FocusableButton } from '@/components/atoms/FocusableButton';
-import { SearchField } from '@/components/atoms/SearchField';
-import { SectionTitle } from '@/components/molecules/SectionTitle';
-import { TagChipRow } from '@/components/molecules/TagChipRow';
 import { RoomGrid } from '@/components/organisms/RoomGrid';
 import { SearchPlaceholder } from '@/components/organisms/SearchPlaceholder';
-import { toggleFavouriteRoom, useFavouriteUsernames } from '@/features/library/hooks/useLibrary';
+import { toggleFavouriteRoom } from '@/features/library/hooks/useLibrary';
 import { useOpenRoom } from '@/features/player/hooks/useOpenRoom';
-import { useCardGridLayout } from '@/features/rooms/hooks/useCardGridLayout';
 import { useListFocusRestore } from '@/features/rooms/hooks/useListFocusRestore';
-import { useRoomsSnapshot } from '@/features/rooms/hooks/useRoomsSnapshot';
-import { selectPopularTags } from '@/features/rooms/model/selectors';
 import { useRoomSearch } from '@/features/search/hooks/useRoomSearch';
 
-import { SUGGESTED_TAG_LIMIT } from './SearchScreen.constants';
 import { styles } from './SearchScreen.styles';
+import { useSearchHeader } from './useSearchHeader';
 
 import type { RoomGridHandle } from '@/components/organisms/RoomGrid';
-import type { Room } from '@/features/rooms/model/room';
+import type { Room } from '@/features/rooms/model/room.types';
 
+/**
+ * Search owns the query for this visit and wires it into the header, results and placeholder;
+ * the room list comes from the snapshot Home keeps loaded.
+ */
 export const SearchScreen = () => {
   const [query, setQuery] = useState('');
-  // Search reads the snapshot Home already loaded; it never triggers a download on its own.
-  const snapshotQuery = useRoomsSnapshot({ autoRefresh: false, fetchOnMount: false });
-  const rooms = snapshotQuery.data?.rooms;
-  const { settledQuery, results, resultUsernames, usernameToOpen } = useRoomSearch(query, rooms);
-  const suggestedTags = useMemo(() => selectPopularTags(rooms ?? [], SUGGESTED_TAG_LIMIT), [rooms]);
-  const favouriteUsernames = useFavouriteUsernames();
-  const layout = useCardGridLayout();
+  const { settledQuery, results, resultUsernames, usernameToOpen } = useRoomSearch(query);
   const gridRef = useRef<RoomGridHandle>(null);
   const openRoom = useOpenRoom();
 
@@ -58,61 +48,31 @@ export const SearchScreen = () => {
     }
   }, [openRoom, usernameToOpen]);
 
-  const handleSelectTag = useCallback((tag: string) => {
-    setQuery(`#${tag}`);
-  }, []);
-
-  const { refetch } = snapshotQuery;
-
-  const handleRetry = useCallback(() => {
-    void refetch({ cancelRefetch: false });
-  }, [refetch]);
-
-  const hasResults = results.length > 0;
-
-  const header = (
-    <View style={styles.header}>
-      <AppText variant="title">Search</AppText>
-
-      <View style={styles.fieldRow}>
-        <SearchField value={query} onChangeText={setQuery} />
-        {hasResults && usernameToOpen ? (
-          <FocusableButton label={`Open “${usernameToOpen}”`} onPress={handleOpenUsername} />
-        ) : null}
-      </View>
-
-      {query.trim().length === 0 && suggestedTags.length > 0 ? (
-        <TagChipRow tags={suggestedTags} onSelectTag={handleSelectTag} />
-      ) : null}
-
-      {hasResults ? <SectionTitle title="Results" count={results.length} /> : null}
-    </View>
-  );
-
-  const placeholder = (
-    <SearchPlaceholder
-      layout={layout}
-      hasSnapshot={rooms !== undefined}
-      isLoading={snapshotQuery.isPending}
-      error={snapshotQuery.error}
-      settledQuery={settledQuery}
-      resultCount={results.length}
-      usernameToOpen={usernameToOpen}
-      onRetry={handleRetry}
-      onOpenUsername={handleOpenUsername}
-    />
-  );
+  useSearchHeader({
+    query,
+    onQueryChange: setQuery,
+    resultCount: results.length,
+    usernameToOpen,
+    onOpenUsername: handleOpenUsername,
+  });
 
   return (
     <View style={styles.screen}>
       <RoomGrid
         ref={gridRef}
         rooms={results}
-        layout={layout}
-        header={header}
-        placeholder={hasResults ? null : placeholder}
+        title="Results"
+        placeholder={
+          results.length > 0 ? null : (
+            <SearchPlaceholder
+              settledQuery={settledQuery}
+              resultCount={results.length}
+              usernameToOpen={usernameToOpen}
+              onOpenUsername={handleOpenUsername}
+            />
+          )
+        }
         preferredFocusIndex={preferredFocusIndex}
-        favouriteUsernames={favouriteUsernames}
         onRoomPress={handleRoomPress}
         onRoomLongPress={toggleFavouriteRoom}
         onRoomFocus={handleRoomFocus}

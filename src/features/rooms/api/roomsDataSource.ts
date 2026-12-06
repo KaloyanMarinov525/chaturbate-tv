@@ -1,14 +1,7 @@
 import { FeedError } from './feedError';
 import { fetchOnlineRoomsSnapshot } from './onlineRoomsClient';
 
-import type { DataSourceMode } from '@/config/env';
-import type { RoomsSnapshot } from '@/features/rooms/model/room';
-
-/** Where room snapshots come from: the live affiliate feed or built-in fixtures. */
-export interface RoomsDataSource {
-  readonly mode: DataSourceMode;
-  fetchSnapshot(signal?: AbortSignal): Promise<RoomsSnapshot>;
-}
+import type { RoomsDataSource } from './roomsDataSource.types';
 
 export function createLiveRoomsDataSource(campaignCode: string | null): RoomsDataSource {
   return {

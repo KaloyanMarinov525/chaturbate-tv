@@ -1,16 +1,10 @@
-const NAMED_HTML_ENTITIES: Readonly<Record<string, string>> = {
-  amp: '&',
-  lt: '<',
-  gt: '>',
-  quot: '"',
-  apos: "'",
-  nbsp: ' ',
-};
-
-const HTML_ENTITY_PATTERN = /&(#x[0-9a-f]+|#\d+|[a-z]+);/gi;
-const HTML_TAG_PATTERN = /<[^>]*>/g;
-const WHITESPACE_RUN_PATTERN = /\s+/g;
-const MAX_UNICODE_CODE_POINT = 0x10ffff;
+import {
+  HTML_ENTITY_PATTERN,
+  HTML_TAG_PATTERN,
+  MAX_UNICODE_CODE_POINT,
+  NAMED_HTML_ENTITIES,
+  WHITESPACE_RUN_PATTERN,
+} from './text.constants';
 
 function codePointToString(codePoint: number, fallback: string): string {
   if (!Number.isInteger(codePoint) || codePoint <= 0 || codePoint > MAX_UNICODE_CODE_POINT) {

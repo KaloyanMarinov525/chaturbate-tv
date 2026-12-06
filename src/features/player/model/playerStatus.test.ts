@@ -1,6 +1,6 @@
 import { derivePlayerStatus } from './playerStatus';
 
-import type { PlayerStatusInput } from './playerStatus';
+import type { PlayerStatusInput } from './playerStatus.types';
 
 const PLAYABLE = { kind: 'playable', hlsUrl: 'https://cdn.test/a.m3u8', resolvedAt: 1 } as const;
 

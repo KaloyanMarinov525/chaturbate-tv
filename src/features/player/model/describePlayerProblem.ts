@@ -1,19 +1,8 @@
-import type { PlaybackFailure } from './playbackErrors';
-import type { StreamResolution } from '@/services/streamResolver';
+import type { PlayerProblem, ProblemResolution } from './describePlayerProblem.types';
+import type { PlaybackFailure } from './playbackErrors.types';
+import type { BlockedStream, UnavailableStream } from '@/services/streamResolver.types';
 
-export interface PlayerProblem {
-  title: string;
-  message: string;
-  canRetry: boolean;
-  /** The room itself is the problem, so jumping to the next one is the useful action. */
-  suggestNextRoom: boolean;
-}
-
-type ProblemResolution = Exclude<StreamResolution, { kind: 'playable' }>;
-
-function describeUnavailable(
-  resolution: Extract<StreamResolution, { kind: 'unavailable' }>,
-): PlayerProblem {
+function describeUnavailable(resolution: UnavailableStream): PlayerProblem {
   const roomProblem = (title: string, message: string): PlayerProblem => ({
     title,
     message: resolution.message ?? message,
@@ -39,9 +28,7 @@ function describeUnavailable(
   }
 }
 
-function describeBlocked(
-  resolution: Extract<StreamResolution, { kind: 'blocked' }>,
-): PlayerProblem {
+function describeBlocked(resolution: BlockedStream): PlayerProblem {
   const statusNote = resolution.httpStatus === null ? '' : ` (HTTP ${resolution.httpStatus})`;
   const blocked = (title: string, message: string): PlayerProblem => ({
     title,

@@ -1,33 +1,37 @@
+import { useCallback } from 'react';
+
 import { EmptyState, ErrorState } from '@/components/molecules/StateView';
 import { RoomGridSkeleton } from '@/components/organisms/RoomGridSkeleton';
 import { describeFeedError } from '@/features/rooms/api/describeFeedError';
+import { useCachedRoomsSnapshot } from '@/features/rooms/hooks/useCachedRoomsSnapshot';
 
 import type { SearchPlaceholderProps } from './SearchPlaceholder.types';
 
 /** What replaces the results grid: loading, feed error, idle hint or no results. Null = grid. */
 export const SearchPlaceholder = ({
-  layout,
-  hasSnapshot,
-  isLoading,
-  error,
   settledQuery,
   resultCount,
   usernameToOpen,
-  onRetry,
   onOpenUsername,
 }: SearchPlaceholderProps) => {
-  if (!hasSnapshot && isLoading) {
-    return <RoomGridSkeleton layout={layout} rowCount={1} />;
+  const { data: snapshot, isPending, error, refetch } = useCachedRoomsSnapshot();
+
+  const handleRetry = useCallback(() => {
+    void refetch({ cancelRefetch: false });
+  }, [refetch]);
+
+  if (snapshot === undefined && isPending) {
+    return <RoomGridSkeleton rowCount={1} />;
   }
 
-  if (!hasSnapshot && error) {
+  if (snapshot === undefined && error) {
     const description = describeFeedError(error);
 
     return (
       <ErrorState
         title={description.title}
         message={`Search needs the room list. ${description.message}`}
-        primaryAction={description.canRetry ? { label: 'Retry', onPress: onRetry } : undefined}
+        primaryAction={description.canRetry ? { label: 'Retry', onPress: handleRetry } : undefined}
       />
     );
   }

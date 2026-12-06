@@ -1,12 +1,14 @@
 import { View } from 'react-native';
 
 import { RoomCardSkeleton } from '@/components/molecules/RoomCardSkeleton';
+import { useCardGridLayout } from '@/features/rooms/hooks/useCardGridLayout';
 
 import { styles } from './RoomGridSkeleton.styles';
 
 import type { RoomGridSkeletonProps } from './RoomGridSkeleton.types';
 
-export const RoomGridSkeleton = ({ layout, rowCount = 2 }: RoomGridSkeletonProps) => {
+export const RoomGridSkeleton = ({ rowCount = 2 }: RoomGridSkeletonProps) => {
+  const layout = useCardGridLayout();
   const rowIndexes = Array.from({ length: rowCount }, (_, rowIndex) => rowIndex);
   const columnIndexes = Array.from({ length: layout.columnCount }, (_, columnIndex) => columnIndex);
 

@@ -1,5 +1,6 @@
-// ALL stream URL resolution lives in this file. When the site changes how its player gets the HLS
-// URL, this is the only file to update (endpoints, request shape, response parsing).
+// ALL stream URL resolution lives in this module: this file plus streamResolver.constants.ts
+// (endpoints, patterns, timeouts) and streamResolver.types.ts. When the site changes how its
+// player gets the HLS URL, these are the only files to update.
 //
 // Observed behaviour this module is built around (checked against live rooms):
 // - `POST /get_edge_hls_url_ajax/` (form: room_slug, bandwidth) answers JSON
@@ -18,73 +19,35 @@ import { z } from 'zod';
 import { normalizeUsername } from '@/features/rooms/model/room';
 
 import { fetchWithTimeout, isAbortError, RequestTimeoutError } from './http/fetchWithTimeout';
+import {
+  BODY_SNIPPET_LENGTH,
+  CHALLENGE_MARKERS,
+  CHAT_VIDEO_CONTEXT_PATH,
+  EDGE_HLS_PATH,
+  ERROR_PAGE_CHALLENGE_MARKER,
+  GEO_BLOCK_PATTERN,
+  HTTPS_URL_PATTERN,
+  ROOM_SLUG_PATTERN,
+  SITE_ORIGIN,
+  STREAM_RESOLVE_TIMEOUT_MS,
+} from './streamResolver.constants';
 
-export const STREAM_RESOLVE_TIMEOUT_MS = 10_000;
-
-const SITE_ORIGIN = 'https://chaturbate.com';
-const EDGE_HLS_PATH = '/get_edge_hls_url_ajax/';
-const CHAT_VIDEO_CONTEXT_PATH = '/api/chatvideocontext/';
-const ROOM_SLUG_PATTERN = /^[a-z0-9_-]{1,64}$/;
-const HTTPS_URL_PATTERN = /^https:\/\/[^\s/?#]+\/\S*$/;
-const CHALLENGE_MARKERS = [
-  'cf-chl',
-  'challenge-platform',
-  'cf_chl_opt',
-  'just a moment...',
-  'attention required! | cloudflare',
-];
-/** Too generic for 200 pages (scripts mention it), but telling on an error page. */
-const ERROR_PAGE_CHALLENGE_MARKER = 'captcha';
-const GEO_BLOCK_PATTERN =
-  /(not available|unavailable|restricted|blocked)[^.]{0,40}\b(country|region|location|state|jurisdiction)\b/i;
-const BODY_SNIPPET_LENGTH = 4_000;
-
-// ---------------------------------------------------------------------------------------------
-// Public contract
-// ---------------------------------------------------------------------------------------------
-
-export type UnavailableReason =
-  'offline' | 'away' | 'private' | 'group' | 'hidden' | 'password' | 'unknown';
-
-export type BlockedReason = 'geo' | 'rate-limited' | 'challenge' | 'forbidden';
-
-export type StreamErrorReason = 'network' | 'timeout' | 'unexpected-response';
-
-export type StreamResolution =
-  | { kind: 'playable'; hlsUrl: string; resolvedAt: number }
-  | { kind: 'unavailable'; reason: UnavailableReason; message: string | null }
-  | { kind: 'blocked'; reason: BlockedReason; httpStatus: number | null }
-  | { kind: 'error'; reason: StreamErrorReason; detail: string };
-
-export interface ResolveOptions {
-  /** Aborting rejects the promise with an AbortError; every other failure resolves to a state. */
-  signal?: AbortSignal;
-}
-
-export interface StreamResolver {
-  resolve: (username: string, options?: ResolveOptions) => Promise<StreamResolution>;
-}
+import type {
+  BlockedReason,
+  CreateStreamResolverOptions,
+  HttpClassification,
+  HttpResponse,
+  HttpTransport,
+  RoomStatus,
+  StepContext,
+  StepOutcome,
+  StreamResolution,
+  StreamResolver,
+} from './streamResolver.types';
 
 // ---------------------------------------------------------------------------------------------
 // HTTP transport (injectable for tests)
 // ---------------------------------------------------------------------------------------------
-
-export interface HttpRequest {
-  url: string;
-  method: 'GET' | 'POST';
-  headers: Record<string, string>;
-  body?: string;
-  signal?: AbortSignal;
-  timeoutMs: number;
-}
-
-export interface HttpResponse {
-  status: number;
-  contentType: string;
-  bodyText: string;
-}
-
-export type HttpTransport = (request: HttpRequest) => Promise<HttpResponse>;
 
 export const fetchHttpTransport: HttpTransport = async ({
   url,
@@ -103,13 +66,11 @@ export const fetchHttpTransport: HttpTransport = async ({
   };
 };
 
+/** Maps the site's free-form `room_status` strings ("password protected", "Away", ...) to ours. */
 // ---------------------------------------------------------------------------------------------
 // Pure parsing (unit tested)
 // ---------------------------------------------------------------------------------------------
 
-export type RoomStatus = 'public' | UnavailableReason;
-
-/** Maps the site's free-form `room_status` strings ("password protected", "Away", ...) to ours. */
 export function mapRoomStatus(rawStatus: unknown): RoomStatus {
   if (typeof rawStatus !== 'string') {
     return 'unknown';
@@ -238,9 +199,6 @@ export function parseChatVideoContext(body: unknown, now: number): StreamResolut
   return { kind: 'unavailable', reason: 'unknown', message: toMessage(hiddenMessage) };
 }
 
-export type HttpClassification =
-  { kind: 'ok' } | { kind: 'not-found' } | { kind: 'failed'; resolution: StreamResolution };
-
 function isSuccessStatus(status: number): boolean {
   return status >= 200 && status < 300;
 }
@@ -318,17 +276,6 @@ export function parseJsonBody(bodyText: string): unknown {
 // ---------------------------------------------------------------------------------------------
 // Strategy chain
 // ---------------------------------------------------------------------------------------------
-
-type StepOutcome =
-  { kind: 'resolved'; resolution: StreamResolution } | { kind: 'unrecognised'; detail: string };
-
-interface StepContext {
-  slug: string;
-  transport: HttpTransport;
-  origin: string;
-  signal: AbortSignal | undefined;
-  now: () => number;
-}
 
 function resolved(resolution: StreamResolution): StepOutcome {
   return { kind: 'resolved', resolution };
@@ -413,12 +360,6 @@ function resolutionForThrown(error: unknown): StreamResolution {
   const detail = error instanceof Error ? error.message : String(error);
 
   return { kind: 'error', reason: 'network', detail };
-}
-
-export interface CreateStreamResolverOptions {
-  transport?: HttpTransport;
-  origin?: string;
-  now?: () => number;
 }
 
 export function createStreamResolver({

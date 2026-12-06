@@ -3,27 +3,29 @@ import { FlatList, View } from 'react-native';
 
 import { AppText } from '@/components/atoms/AppText';
 import { RoomCard } from '@/components/molecules/RoomCard';
+import { useFavouriteUsernames } from '@/features/library/hooks/useLibrary';
+import { useCardGridLayout } from '@/features/rooms/hooks/useCardGridLayout';
 import { formatInteger } from '@/shared/format';
 import { tvSafeArea } from '@/theme/theme';
 
 import { styles } from './LibraryRow.styles';
 
 import type { LibraryRowProps } from './LibraryRow.types';
-import type { LibraryRoom } from '@/features/library/model/libraryLists';
+import type { LibraryRoom } from '@/features/library/model/libraryLists.types';
 import type { ListRenderItemInfo } from 'react-native';
 
 export const LibraryRow = ({
   ref,
   title,
   libraryRooms,
-  layout,
   preferredFocusIndex,
-  favouriteUsernames,
   onRoomPress,
   onRoomLongPress,
   onRoomFocus,
   onRoomBlur,
 }: LibraryRowProps) => {
+  const layout = useCardGridLayout();
+  const favouriteUsernames = useFavouriteUsernames();
   const listRef = useRef<FlatList<LibraryRoom>>(null);
   const itemStride = layout.cardWidth + layout.gap;
   const liveCount = libraryRooms.filter(({ liveStatus }) => liveStatus === 'live').length;

@@ -1,3 +1,5 @@
+import type { FetchWithTimeoutOptions } from './fetchWithTimeout.types';
+
 export class RequestTimeoutError extends Error {
   constructor(
     readonly url: string,
@@ -6,12 +8,6 @@ export class RequestTimeoutError extends Error {
     super(`Request to ${url} timed out after ${timeoutMs} ms`);
     this.name = 'RequestTimeoutError';
   }
-}
-
-export interface FetchWithTimeoutOptions extends Omit<RequestInit, 'signal'> {
-  timeoutMs: number;
-  /** Caller cancellation (e.g. React Query unmount). Aborting it rejects with the native AbortError. */
-  signal?: AbortSignal;
 }
 
 /**

@@ -1,15 +1,6 @@
-import type { ZapDirection } from './playbackQueue';
+import { KEY_DOWN_ACTION, KEY_UP_ACTION } from './remoteCommands.constants';
 
-export type PlayerCommand = { kind: 'zap'; direction: ZapDirection } | { kind: 'reveal-overlay' };
-
-export interface RemoteEventLike {
-  eventType: string;
-  /** 0 = key down, 1 = key up (Android and tvOS); -1 or missing when not a key transition. */
-  eventKeyAction?: string | number;
-}
-
-const KEY_DOWN_ACTION = 0;
-const KEY_UP_ACTION = 1;
+import type { PlayerCommand, RemoteEventLike } from './remoteCommands.types';
 
 /**
  * Player key map. OK is not here: it reaches the focused surface as a press (reveal) or a long

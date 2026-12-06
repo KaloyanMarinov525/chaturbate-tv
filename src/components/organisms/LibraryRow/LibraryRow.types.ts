@@ -1,6 +1,5 @@
 import type { RoomCardCallback } from '@/components/molecules/RoomCard';
-import type { LibraryRoom } from '@/features/library/model/libraryLists';
-import type { CardGridLayout } from '@/features/rooms/hooks/useCardGridLayout';
+import type { LibraryRoom } from '@/features/library/model/libraryLists.types';
 import type { Ref } from 'react';
 
 export interface LibraryRowHandle {
@@ -11,9 +10,7 @@ export interface LibraryRowProps {
   ref?: Ref<LibraryRowHandle>;
   title: string;
   libraryRooms: readonly LibraryRoom[];
-  layout: CardGridLayout;
   preferredFocusIndex: number | null;
-  favouriteUsernames: ReadonlySet<string>;
   onRoomPress: RoomCardCallback;
   onRoomLongPress: RoomCardCallback;
   onRoomFocus: RoomCardCallback;

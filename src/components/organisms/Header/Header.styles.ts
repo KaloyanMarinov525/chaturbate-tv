@@ -1,24 +1,29 @@
 import { StyleSheet } from 'react-native';
 
-import { colors, radii, spacing } from '@/theme/theme';
+import { colors, radii, spacing, tvSafeArea } from '@/theme/theme';
 
 export const styles = StyleSheet.create({
   container: {
+    gap: spacing.lg,
+    paddingHorizontal: tvSafeArea.horizontal,
+    paddingTop: tvSafeArea.vertical,
+    backgroundColor: colors.background,
+  },
+  titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: spacing.lg,
   },
   titleBlock: {
     gap: spacing.xs,
     flexShrink: 1,
   },
-  titleRow: {
+  titleLine: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
   },
-  demoBadge: {
+  badge: {
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xxs,
     borderRadius: radii.sm,

@@ -14,8 +14,10 @@ Native Android TV app (tvOS kept buildable) built with Expo SDK 58 + `react-nati
   `.expo/types` by Metro (`typedRoutes`).
 - TV focus uses the built-in react-native-tvos APIs (`TVFocusGuideView`, `hasTVPreferredFocus`,
   `useTVEventHandler`), not a JS spatial-navigation library.
-- All stream URL resolution lives in `src/services/streamResolver.ts`. When the site changes, that
-  is the only file to fix. Blocked/challenge responses are surfaced as a UI state, never bypassed.
+- All stream URL resolution lives in `src/services/streamResolver.ts` with its siblings
+  `streamResolver.constants.ts` (endpoints, patterns) and `streamResolver.types.ts`. When the site
+  changes, those are the only files to fix. Blocked/challenge responses are surfaced as a UI state,
+  never bypassed.
 - Add SDK-managed packages with `npx expo install <package>` so versions match the SDK. After a
   native package, rebuild the dev app (`npm run android`) and restart Metro with `--clear`.
 - Animation uses `react-native-reanimated` (shared values with `.get()`/`.set()`, layout animations
@@ -33,12 +35,20 @@ Native Android TV app (tvOS kept buildable) built with Expo SDK 58 + `react-nati
 - Blank lines between logical blocks and before `return`.
 - Components are arrow functions (`export const RoomCard = ({ room }: RoomCardProps) => { … }`),
   never `function RoomCard()`. No `forwardRef` (React 19): take `ref?: Ref<…>` as a prop.
-- A component file holds only components (plus their local hooks/helpers). Styles, interfaces and
-  types, and constants go in sibling files: `RoomCard.tsx`, `RoomCard.styles.ts`,
-  `RoomCard.types.ts`, `RoomCard.constants.ts`. Inline prop types get a name in `.types.ts`.
+- Code files hold behaviour only, in every folder (components, hooks, models, services, stores).
+  Interfaces and types, UPPER_CASE constants and styles go in sibling files next to the code that
+  owns them: `RoomCard.tsx` + `RoomCard.types.ts`, `RoomCard.constants.ts`, `RoomCard.styles.ts`;
+  `useRoomSearch.ts` + `useRoomSearch.types.ts`, `useRoomSearch.constants.ts`. A `.types.ts` file
+  holds no values and a `.constants.ts` file no types. (Not in `src/app/`: every file there is a
+  route, so a route's types live with its page.)
+- Object shapes are `interface`s, never inline: props, options, state, generic arguments
+  (`useRef<RecoveryAttempt | null>`) all get a name. A union of shapes names each variant
+  (`type PlayerCommand = ZapCommand | RevealOverlayCommand`). `type` is for what an interface
+  cannot express: unions of literals, function signatures (`type OpenRoom = (…) => void`) and
+  derived types (`zod.infer<…>`, `(typeof ROOM_GENDERS)[number]`).
 - Tests sit next to the file they test (`format.ts` + `format.test.ts`), never in `__tests__/`.
   Test data goes next to the code it describes as `*.fixtures.ts`.
-- `import type` for type-only imports; import groups alphabetised.
+- `import type` for type-only imports; import groups and the names inside braces alphabetised.
 - Imports from outside the file's own folder use the `@/` alias for `src/`
   (`@/features/rooms/model/room`); `./` only for siblings. `../` is a lint error, and so is a
   circular import (`import/no-cycle`). There is no catch-all barrel such as `@/components`:
@@ -58,6 +68,30 @@ through its folder (`@/components/atoms/AppText`), never a file inside another c
 | Pages     | `src/pages/`                | One per route: fetch data, wire hooks and navigation, lay out organisms                    |
 
 There is no template level: a page lays out its organisms itself (styles in `<Page>.styles.ts`).
+A hook that returns JSX cannot live in `src/features/` (logic never imports UI), so it sits with
+the UI it builds: shared ones in a component folder, screen-specific ones next to their page. A
+screen sets its header bar with `useHeader(headerProps)` from `@/components/organisms/Header`: the
+stack header, fixed above the screen. What should scroll with the rooms (Home's shelves and
+filters) goes in `RoomGrid`'s `header` instead, and `RoomGrid`'s `title` labels the rooms with
+their count. Pages fill these in their own hooks, e.g. `src/pages/HomeScreen/useHomeHeader.tsx`
+and `useHomeGridHeader.tsx`.
+
+Components and hooks read shared data themselves instead of having it passed down:
+
+- The room snapshot: Home alone calls `useRoomsSnapshot({ autoRefresh })` to keep it loaded and
+  fresh; everything else reads it with `useCachedRoomsSnapshot()` (same cache, never downloads on
+  its own, `refetch` for Retry). Lookups by username use `useRoomIndex()`, built once per snapshot.
+- Home's filters live in a store (`@/features/home/store/roomFiltersStore`); `useVisibleRooms()`
+  and `useFilterTags()` derive from it and are memoised across callers, so reading them twice
+  costs nothing.
+- Favourites and recents: `useLibraryRooms(listId)`, `useLibraryEntries(listId)`,
+  `useFavouriteUsernames()`. `useLibraryFeedSync()` (mounted once, on Home) keeps stored entries
+  current with each snapshot.
+- Layout and navigation: `useCardGridLayout()`, `useOpenRoom()`, `useRouter()`.
+
+A page passes only what it owns: focus coordination between its lists (`useInitialListFocus`),
+refs, and per-visit state such as Search's query. Destructure query results
+(`const { data: snapshot, error, refetch } = …`); never pass a query object around.
 Route files in `src/app/` sit above pages and only render them; nothing imports a route file.
 `CrashScreen` is the one page without a route: the root stack shows it in place of any screen that
 throws while rendering (`unstable_screenErrorBoundary` in `src/app/_layout.tsx`), so a new route

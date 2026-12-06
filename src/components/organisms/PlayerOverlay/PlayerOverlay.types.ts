@@ -1,5 +1,5 @@
-import type { QueuePosition } from '@/features/player/model/playbackQueue';
-import type { Room } from '@/features/rooms/model/room';
+import type { QueuePosition } from '@/features/player/model/playbackQueue.types';
+import type { Room } from '@/features/rooms/model/room.types';
 
 export interface PlayerOverlayProps {
   isVisible: boolean;

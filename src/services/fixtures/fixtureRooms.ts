@@ -1,28 +1,17 @@
 // Synthetic demo data for `EXPO_PUBLIC_DATA_SOURCE=fixtures`: lets the whole UI (focus, filters,
 // player states) be exercised without touching the real feed. Content is deliberately neutral.
-import type { RoomsDataSource } from '@/features/rooms/api/roomsDataSource';
-import type { Room, RoomGender, RoomsSnapshot } from '@/features/rooms/model/room';
+import {
+  FIXTURE_GENDERS,
+  FIXTURE_SPECIAL_USERNAMES,
+  FIXTURE_SUBJECTS,
+  FIXTURE_TAGS,
+  NAME_PARTS_FIRST,
+  NAME_PARTS_SECOND,
+  SIMULATED_LATENCY_MS,
+} from './fixtureRooms.constants';
 
-/** Usernames the fixture stream resolver maps to non-playable states. */
-export const FIXTURE_SPECIAL_USERNAMES = {
-  offline: 'demo_offline',
-  private: 'demo_private',
-  blocked: 'demo_blocked',
-} as const;
-
-const NAME_PARTS_FIRST = ['amber', 'cobalt', 'misty', 'sunny', 'velvet', 'nova', 'echo', 'lunar'];
-const NAME_PARTS_SECOND = ['fox', 'river', 'harbor', 'meadow', 'comet', 'willow'];
-const FIXTURE_TAGS = ['music', 'chill', 'talk', 'gaming', 'art', 'cooking', 'travel', 'fitness'];
-const FIXTURE_SUBJECTS = [
-  'Chill evening playlist and chat',
-  'Sketching landscapes live, say hi!',
-  'Cooking pasta from scratch tonight',
-  'Late night lo-fi session',
-  'Travel stories and photo slideshow',
-  'Morning stretch and coffee',
-];
-const FIXTURE_GENDERS: readonly RoomGender[] = ['female', 'male', 'couple', 'trans'];
-const SIMULATED_LATENCY_MS = 600;
+import type { RoomsDataSource } from '@/features/rooms/api/roomsDataSource.types';
+import type { Room, RoomsSnapshot } from '@/features/rooms/model/room.types';
 
 function pickCyclic<Item>(items: readonly Item[], index: number): Item {
   const item = items[index % items.length];

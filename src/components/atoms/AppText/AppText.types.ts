@@ -1,4 +1,4 @@
-import type { TypographyVariant } from '@/theme/theme';
+import type { TypographyVariant } from '@/theme/theme.types';
 import type { TextProps } from 'react-native';
 
 export type TextTone = 'primary' | 'secondary' | 'muted' | 'accent' | 'danger';

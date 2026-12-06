@@ -1,29 +1,27 @@
 import { useMemo } from 'react';
 import { useDebounce } from 'use-debounce';
 
+import { useCachedRoomsSnapshot } from '@/features/rooms/hooks/useCachedRoomsSnapshot';
+import { EMPTY_ROOMS } from '@/features/rooms/model/room.constants';
 import {
   isUsernameLikeQuery,
   parseSearchQuery,
   searchRooms,
 } from '@/features/rooms/model/selectors';
 
-import type { Room } from '@/features/rooms/model/room';
+import { SEARCH_DEBOUNCE_MS } from './useRoomSearch.constants';
 
-export const SEARCH_DEBOUNCE_MS = 250;
+import type { RoomSearch } from './useRoomSearch.types';
 
-export interface RoomSearch {
-  /** The query the results belong to (lags typing by the debounce). */
-  settledQuery: string;
-  results: Room[];
-  resultUsernames: string[];
-  /** A username-like query with no exact live match: offer to open that room by name. */
-  usernameToOpen: string | null;
-}
-
-export function useRoomSearch(rawQuery: string, rooms: readonly Room[] | undefined): RoomSearch {
+/** Searches the cached snapshot (Search never downloads it itself) as the query settles. */
+export function useRoomSearch(rawQuery: string): RoomSearch {
+  const { data: snapshot } = useCachedRoomsSnapshot();
   const [settledQuery] = useDebounce(rawQuery, SEARCH_DEBOUNCE_MS);
 
-  const results = useMemo(() => searchRooms(rooms ?? [], settledQuery), [rooms, settledQuery]);
+  const results = useMemo(
+    () => searchRooms(snapshot?.rooms ?? EMPTY_ROOMS, settledQuery),
+    [settledQuery, snapshot],
+  );
   const resultUsernames = useMemo(() => results.map((room) => room.username), [results]);
 
   const usernameToOpen = useMemo(() => {

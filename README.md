@@ -172,8 +172,9 @@ signed with a different key than the installed app.
 
 ## How streams are resolved
 
-All stream URL logic lives in **`src/services/streamResolver.ts`**. When the site changes, that is
-the only file to fix; its parsers have unit tests next to it in `src/services/streamResolver.test.ts`.
+All stream URL logic lives in **`src/services/streamResolver.ts`**, with its endpoints and patterns
+in `streamResolver.constants.ts` and its types in `streamResolver.types.ts`. When the site changes,
+those are the only files to fix; the parsers have unit tests in `src/services/streamResolver.test.ts`.
 
 - The room list comes from the affiliate online-rooms feed (all pages, up to 20 × 500 rooms),
   validated per room with zod. Invalid rooms are dropped, not fatal.
@@ -204,13 +205,13 @@ src/app/player/[username].tsx /player/<username>  Player (zapping changes the pa
 UI (Atomic Design, one folder per component):
 src/components/atoms/         AppText, FocusableButton, Badge, Skeleton, SearchField, VideoSurface
 src/components/molecules/     RoomCard, KeyHint, SectionTitle, TagChipRow, StateView
-src/components/organisms/     RoomGrid, LibraryRow, FilterBar, HomeHeader, PlayerOverlay, ToastHost
+src/components/organisms/     Header, RoomGrid, LibraryRow, FilterBar, PlayerOverlay, ToastHost
 src/pages/                    HomeScreen, SearchScreen, PlayerScreen (layout, data, navigation),
                               CrashScreen (shown in place of a screen that throws)
 
 Logic (no UI):
 src/features/rooms/           Feed client + schema, room model, selectors, grid focus
-src/features/home/            Filters, Back-to-top, initial focus
+src/features/home/            Filters store, visible rooms and filter tags, Back-to-top, initial focus
 src/features/player/          Stream lookup, playback state, remote handling, playback queue
 src/features/library/         Favourites + recently watched (MMKV, versioned JSON)
 src/features/search/          Username/tag search

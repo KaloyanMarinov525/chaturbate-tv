@@ -1,5 +1,4 @@
-const THOUSAND = 1_000;
-const MILLION = 1_000_000;
+import { MILLION, THOUSAND } from './format.constants';
 
 function formatScaled(value: number, divisor: number, suffix: string): string {
   const scaledValue = value / divisor;

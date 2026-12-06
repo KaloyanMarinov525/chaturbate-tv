@@ -1,14 +1,9 @@
 import { createEnv } from '@t3-oss/env-core';
 import * as zod from 'zod';
 
-export const DATA_SOURCES = ['live', 'fixtures'] as const;
+import { DATA_SOURCES } from './env.constants';
 
-export type DataSourceMode = (typeof DATA_SOURCES)[number];
-
-export interface RuntimeEnvironment {
-  EXPO_PUBLIC_CHATURBATE_CAMPAIGN: string | undefined;
-  EXPO_PUBLIC_DATA_SOURCE: string | undefined;
-}
+import type { RuntimeEnvironment } from './env.types';
 
 /**
  * Validates the environment with t3-env. A bad value (e.g. a typo in EXPO_PUBLIC_DATA_SOURCE)

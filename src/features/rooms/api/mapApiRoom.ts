@@ -1,29 +1,11 @@
 import { normalizeUsername } from '@/features/rooms/model/room';
 import { toDisplayText } from '@/shared/text';
 
-import type { ApiRoom } from './onlineRoomsSchema';
-import type { Room, RoomGender, RoomShow } from '@/features/rooms/model/room';
+import { GENDER_BY_API_CODE, SHOW_BY_API_VALUE } from './mapApiRoom.constants';
 
-const GENDER_BY_API_CODE: Readonly<Record<string, RoomGender>> = {
-  f: 'female',
-  m: 'male',
-  c: 'couple',
-  t: 'trans',
-  // Older feed versions used "s" for trans performers.
-  s: 'trans',
-};
-
-const SHOW_BY_API_VALUE: Readonly<Record<string, RoomShow>> = {
-  public: 'public',
-  private: 'private',
-  group: 'group',
-  away: 'away',
-};
-
-export interface MapApiRoomOptions {
-  /** Snapshot timestamp, used to cache-bust thumbnails so they refresh with the feed. */
-  fetchedAt: number;
-}
+import type { MapApiRoomOptions } from './mapApiRoom.types';
+import type { ApiRoom } from './onlineRoomsSchema.types';
+import type { Room, RoomGender, RoomShow } from '@/features/rooms/model/room.types';
 
 export function mapGender(apiGender: string | undefined): RoomGender | null {
   if (apiGender === undefined) {

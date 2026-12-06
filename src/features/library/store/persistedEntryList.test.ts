@@ -3,7 +3,7 @@ import { createMemoryKeyValueStore } from '@/services/storage/keyValueStore';
 
 import { createPersistedEntryList } from './persistedEntryList';
 
-import type { LibraryEntry } from '@/features/library/model/libraryEntry';
+import type { LibraryEntry } from '@/features/library/model/libraryEntry.types';
 
 const ALPHA: LibraryEntry = {
   username: 'alpha',

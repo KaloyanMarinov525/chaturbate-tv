@@ -1,21 +1,11 @@
 import { useCallback, useState } from 'react';
-import { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { focusAnimation } from '@/theme/theme';
 
-interface FocusScaleStyle {
-  transform: { scale: number }[];
-}
+import { FOCUS_EASING } from './useFocusScale.constants';
 
-export interface FocusScale {
-  isFocused: boolean;
-  /** Pass to a Reanimated `Animated.View` style. */
-  animatedStyle: ReturnType<typeof useAnimatedStyle<FocusScaleStyle>>;
-  handleFocus: () => void;
-  handleBlur: () => void;
-}
-
-const FOCUS_EASING = Easing.out(Easing.quad);
+import type { FocusScale, FocusScaleStyle } from './useFocusScale.types';
 
 /** Smooth scale-up on TV focus, animated on the UI thread by Reanimated. */
 export function useFocusScale(focusedScale: number = focusAnimation.cardScale): FocusScale {

@@ -9,7 +9,7 @@ import {
   toLibraryRooms,
 } from './libraryLists';
 
-import type { LibraryEntry } from './libraryEntry';
+import type { LibraryEntry } from './libraryEntry.types';
 
 function createEntry(username: string, savedAt = 1): LibraryEntry {
   return { username, thumbnailUrl: '', savedAt };

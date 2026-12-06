@@ -1,4 +1,4 @@
-export type FeedErrorKind = 'config-missing' | 'network' | 'timeout' | 'http' | 'invalid-response';
+import type { FeedErrorKind } from './feedError.types';
 
 /** Every failure of the online-rooms feed is normalised into this so the UI can switch on `kind`. */
 export class FeedError extends Error {

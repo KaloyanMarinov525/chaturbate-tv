@@ -1,6 +1,5 @@
 import type { RoomCardCallback } from '@/components/molecules/RoomCard';
-import type { CardGridLayout } from '@/features/rooms/hooks/useCardGridLayout';
-import type { Room } from '@/features/rooms/model/room';
+import type { Room } from '@/features/rooms/model/room.types';
 import type { ReactElement, Ref } from 'react';
 
 export interface RoomGridHandle {
@@ -21,13 +20,18 @@ export interface RoomGridHandle {
 export interface RoomGridProps {
   ref?: Ref<RoomGridHandle>;
   rooms: readonly Room[];
-  layout: CardGridLayout;
-  /** Rendered above the grid inside the same scroll view, so D-pad Up/Down flows between them. */
-  header: ReactElement;
+  /**
+   * Scrolls above the rooms inside the grid's own list (Home's shelves and filters), so D-pad
+   * Up/Down flows between them; a separate list would trap vertical focus.
+   */
+  header?: ReactElement;
+  /** Shown above the rooms with their count ("Live now · 6,941"); left out while there are none. */
+  title: string;
+  /** Right-aligned caption on the title row, e.g. a remote control tip. */
+  titleHint?: string;
   /** Rendered below the header instead of cards (loading, error, empty). */
   placeholder?: ReactElement | null;
   preferredFocusIndex: number | null;
-  favouriteUsernames: ReadonlySet<string>;
   onRoomPress: RoomCardCallback;
   onRoomLongPress?: RoomCardCallback;
   onRoomFocus?: RoomCardCallback;

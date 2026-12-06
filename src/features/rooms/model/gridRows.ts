@@ -1,9 +1,4 @@
-export interface GridRow<Item> {
-  rowIndex: number;
-  /** Index of the row's first item in the flat list. */
-  firstItemIndex: number;
-  items: readonly Item[];
-}
+import type { GridRow } from './gridRows.types';
 
 /** Splits a flat list into fixed-width rows for a D-pad grid. */
 export function chunkIntoRows<Item>(items: readonly Item[], columnCount: number): GridRow<Item>[] {

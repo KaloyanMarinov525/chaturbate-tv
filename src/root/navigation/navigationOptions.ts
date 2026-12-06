@@ -17,7 +17,7 @@ export const navigationTheme: Theme = {
   },
 };
 
-/** Full-screen TV screens: no header, a short fade between them. */
+/** Full-screen TV screens: no header unless a screen sets one (`useHeader`), a short fade. */
 export const stackScreenOptions: NativeStackNavigationOptions = {
   headerShown: false,
   animation: 'fade',

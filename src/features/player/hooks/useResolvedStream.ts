@@ -3,21 +3,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { streamResolver } from '@/services/appServices';
 import { isAbortError } from '@/services/http/fetchWithTimeout';
 
-import type { StreamResolution } from '@/services/streamResolver';
-
-export interface ResolvedStream {
-  /** Changes on every new lookup (room change or retry); use it to key the video player. */
-  requestKey: string;
-  /** Null while the lookup for `requestKey` is still running. */
-  resolution: StreamResolution | null;
-  /** Looks the stream up again. Stream URLs are single-use, so this is also how playback restarts. */
-  retry: () => void;
-}
-
-interface SettledLookup {
-  requestKey: string;
-  resolution: StreamResolution;
-}
+import type { ResolvedStream, SettledLookup } from './useResolvedStream.types';
+import type { StreamResolution } from '@/services/streamResolver.types';
 
 function toUnexpectedFailure(error: unknown): StreamResolution {
   return {

@@ -8,23 +8,11 @@ import {
 import { createEntryForUsername, toLibraryEntry } from '@/features/library/model/libraryEntry';
 import { normalizeUsername } from '@/features/rooms/model/room';
 
-import type { LibraryEntry } from '@/features/library/model/libraryEntry';
-import type { Room } from '@/features/rooms/model/room';
+import { useRoomDetails } from './useRoomDetails';
 
-export interface UsePlayerLibraryOptions {
-  username: string;
-  /** Feed details when the room is in the snapshot (search can open rooms that are not). */
-  room: Room | null;
-  /** True once the current stream shows its first frame. */
-  hasStartedPlaying: boolean;
-  /** Changes per stream lookup, so a re-opened or re-resolved room is recorded again. */
-  playbackKey: string;
-}
-
-export interface PlayerLibrary {
-  isFavourite: boolean;
-  toggleFavourite: () => void;
-}
+import type { PlayerLibrary, UsePlayerLibraryOptions } from './usePlayerLibrary.types';
+import type { LibraryEntry } from '@/features/library/model/libraryEntry.types';
+import type { Room } from '@/features/rooms/model/room.types';
 
 function createEntry(username: string, room: Room | null): LibraryEntry {
   return room ? toLibraryEntry(room, Date.now()) : createEntryForUsername(username, Date.now());
@@ -33,10 +21,11 @@ function createEntry(username: string, room: Room | null): LibraryEntry {
 /** Favourite toggle for the room on screen, and "recently watched" once playback starts. */
 export function usePlayerLibrary({
   username,
-  room,
   hasStartedPlaying,
   playbackKey,
 }: UsePlayerLibraryOptions): PlayerLibrary {
+  // Feed details when the room is in the snapshot (search can open rooms that are not).
+  const room = useRoomDetails(username);
   const favouriteUsernames = useFavouriteUsernames();
   const isFavourite = favouriteUsernames.has(normalizeUsername(username));
 

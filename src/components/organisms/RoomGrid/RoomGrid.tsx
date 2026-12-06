@@ -2,6 +2,9 @@ import { useCallback, useImperativeHandle, useMemo, useRef, useState } from 'rea
 import { FlatList, View } from 'react-native';
 
 import { RoomCard } from '@/components/molecules/RoomCard';
+import { SectionTitle } from '@/components/molecules/SectionTitle';
+import { useFavouriteUsernames } from '@/features/library/hooks/useLibrary';
+import { useCardGridLayout } from '@/features/rooms/hooks/useCardGridLayout';
 import { chunkIntoRows, getRowIndexForItem } from '@/features/rooms/model/gridRows';
 
 import {
@@ -14,8 +17,8 @@ import {
 import { styles } from './RoomGrid.styles';
 
 import type { RoomGridProps } from './RoomGrid.types';
-import type { GridRow } from '@/features/rooms/model/gridRows';
-import type { Room } from '@/features/rooms/model/room';
+import type { GridRow } from '@/features/rooms/model/gridRows.types';
+import type { Room } from '@/features/rooms/model/room.types';
 import type {
   LayoutChangeEvent,
   ListRenderItemInfo,
@@ -26,16 +29,18 @@ import type {
 export const RoomGrid = ({
   ref,
   rooms,
-  layout,
   header,
+  title,
+  titleHint,
   placeholder,
   preferredFocusIndex,
-  favouriteUsernames,
   onRoomPress,
   onRoomLongPress,
   onRoomFocus,
   onRoomBlur,
 }: RoomGridProps) => {
+  const layout = useCardGridLayout();
+  const favouriteUsernames = useFavouriteUsernames();
   const listRef = useRef<FlatList<GridRow<Room>>>(null);
   const scrollOffsetRef = useRef(0);
   const [headerHeight, setHeaderHeight] = useState(0);
@@ -133,6 +138,11 @@ export const RoomGrid = ({
   const listHeader = (
     <View onLayout={handleHeaderLayout}>
       {header}
+      {rooms.length > 0 ? (
+        <View style={styles.title}>
+          <SectionTitle title={title} count={rooms.length} hint={titleHint} />
+        </View>
+      ) : null}
       {placeholder}
     </View>
   );

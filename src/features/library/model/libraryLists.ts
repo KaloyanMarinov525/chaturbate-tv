@@ -1,15 +1,15 @@
 import { z } from 'zod';
 
 import { entryToOfflineRoom, libraryEntrySchema } from './libraryEntry';
+import {
+  FAVOURITES_LIMIT,
+  LIBRARY_DOCUMENT_VERSION,
+  RECENTS_LIMIT,
+} from './libraryLists.constants';
 
-import type { LibraryEntry } from './libraryEntry';
-import type { LiveStatus } from '@/features/rooms/model/liveStatus';
-import type { Room } from '@/features/rooms/model/room';
-
-export const LIBRARY_DOCUMENT_VERSION = 1;
-export const RECENTS_LIMIT = 20;
-/** Generous cap so a corrupted or runaway list cannot grow without bound. */
-export const FAVOURITES_LIMIT = 500;
+import type { LibraryEntry } from './libraryEntry.types';
+import type { LibraryRoom } from './libraryLists.types';
+import type { Room } from '@/features/rooms/model/room.types';
 
 const libraryDocumentSchema = z.object({
   version: z.literal(LIBRARY_DOCUMENT_VERSION),
@@ -109,11 +109,6 @@ export function refreshEntriesFromFeed(
   });
 
   return hasChanges ? refreshedEntries : entries;
-}
-
-export interface LibraryRoom {
-  room: Room;
-  liveStatus: LiveStatus;
 }
 
 /**

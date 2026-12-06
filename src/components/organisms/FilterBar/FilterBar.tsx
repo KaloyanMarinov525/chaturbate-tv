@@ -1,20 +1,17 @@
 import { ScrollView, View } from 'react-native';
 
 import { FocusableButton } from '@/components/atoms/FocusableButton';
+import { useFilterTags } from '@/features/home/hooks/useFilterTags';
+import { useRoomFiltersStore } from '@/features/home/store/roomFiltersStore';
 
 import { GENDER_OPTIONS, SORT_OPTIONS } from './FilterBar.constants';
 import { styles } from './FilterBar.styles';
 
-import type { FilterBarProps } from './FilterBar.types';
+/** Home's gender, sort and tag filters, read from and written to the filters store. */
+export const FilterBar = () => {
+  const { filters, setGender, setSort, toggleTag, clearTag } = useRoomFiltersStore();
+  const filterTags = useFilterTags();
 
-export const FilterBar = ({
-  filters,
-  popularTags,
-  onGenderChange,
-  onSortChange,
-  onTagToggle,
-  onTagClear,
-}: FilterBarProps) => {
   return (
     <View style={styles.container}>
       <View style={styles.chipRow}>
@@ -24,7 +21,7 @@ export const FilterBar = ({
             label={option.label}
             variant="chip"
             isSelected={filters.gender === option.value}
-            onPress={() => onGenderChange(option.value)}
+            onPress={() => setGender(option.value)}
           />
         ))}
 
@@ -36,12 +33,12 @@ export const FilterBar = ({
             label={option.label}
             variant="chip"
             isSelected={filters.sort === option.value}
-            onPress={() => onSortChange(option.value)}
+            onPress={() => setSort(option.value)}
           />
         ))}
       </View>
 
-      {popularTags.length > 0 ? (
+      {filterTags.length > 0 ? (
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -53,15 +50,15 @@ export const FilterBar = ({
             label="All tags"
             variant="chip"
             isSelected={filters.tag === null}
-            onPress={onTagClear}
+            onPress={clearTag}
           />
-          {popularTags.map((tag) => (
+          {filterTags.map((tag) => (
             <FocusableButton
               key={tag}
               label={`#${tag}`}
               variant="chip"
               isSelected={filters.tag === tag}
-              onPress={() => onTagToggle(tag)}
+              onPress={() => toggleTag(tag)}
             />
           ))}
         </ScrollView>

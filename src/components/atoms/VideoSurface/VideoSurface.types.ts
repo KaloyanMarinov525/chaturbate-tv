@@ -1,4 +1,4 @@
-import type { VideoErrorLike } from '@/features/player/model/playbackErrors';
+import type { VideoErrorLike } from '@/features/player/model/playbackErrors.types';
 
 export interface VideoSurfaceProps {
   hlsUrl: string;

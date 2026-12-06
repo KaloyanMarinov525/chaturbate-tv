@@ -1,3 +1,4 @@
+import type { TypographyVariant } from './theme.types';
 import type { TextStyle } from 'react-native';
 
 /** RGB of the dark scrims, for building translucent variants (e.g. gradients). */
@@ -54,8 +55,6 @@ export const focusAnimation = {
   chipScale: 1.06,
   durationMs: 160,
 } as const;
-
-export type TypographyVariant = 'title' | 'heading' | 'subheading' | 'body' | 'caption' | 'label';
 
 export const typography: Readonly<Record<TypographyVariant, TextStyle>> = {
   title: { fontSize: 30, fontWeight: '700', letterSpacing: 0.2 },

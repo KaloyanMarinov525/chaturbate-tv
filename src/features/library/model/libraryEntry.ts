@@ -2,19 +2,8 @@ import { z } from 'zod';
 
 import { normalizeUsername } from '@/features/rooms/model/room';
 
-import type { Room } from '@/features/rooms/model/room';
-
-/**
- * A remembered room (favourite or recently watched). The thumbnail is kept so the room can still
- * be shown while it is offline and therefore missing from the feed.
- */
-export interface LibraryEntry {
-  username: string;
-  /** Last known thumbnail ('' when none). */
-  thumbnailUrl: string;
-  /** When it was favourited, or last watched for recents. */
-  savedAt: number;
-}
+import type { LibraryEntry } from './libraryEntry.types';
+import type { Room } from '@/features/rooms/model/room.types';
 
 export const libraryEntrySchema = z.object({
   username: z.string().trim().min(1).transform(normalizeUsername),
