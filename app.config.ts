@@ -12,6 +12,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   name: 'Chaturbate TV',
   slug: 'chaturbate-tv',
   version: '1.0.0',
+  // Deep-link scheme for Expo Router, e.g. chaturbatetv://player/<username>.
+  scheme: 'chaturbatetv',
   orientation: 'landscape',
   icon: `${GENERATED_ASSETS}/icon.png`,
   userInterfaceStyle: 'dark',
@@ -28,7 +30,12 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ios: {
     bundleIdentifier: APP_IDENTIFIER,
   },
+  experiments: {
+    // Generates types for every route in src/app, so `router.push('/nope')` fails typecheck.
+    typedRoutes: true,
+  },
   plugins: [
+    'expo-router',
     [
       '@react-native-tvos/config-tv',
       {

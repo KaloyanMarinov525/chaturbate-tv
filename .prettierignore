@@ -7,3 +7,4 @@ coverage/
 assets/generated/
 package-lock.json
 .vscode/
+expo-env.d.ts

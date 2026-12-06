@@ -1,4 +1,4 @@
-import { useNavigation } from '@react-navigation/native';
+import { useRouter } from 'expo-router';
 import { useCallback } from 'react';
 
 import { usePlaybackSessionStore } from '@/features/player/store/playbackSessionStore';
@@ -9,7 +9,7 @@ export type OpenRoom = (listId: RoomListId, usernames: readonly string[], index:
 
 /** Opens the player on one room of a list; the list becomes the queue for Left/Right zapping. */
 export function useOpenRoom(): OpenRoom {
-  const navigation = useNavigation();
+  const router = useRouter();
   const startSession = usePlaybackSessionStore((state) => state.startSession);
 
   return useCallback(
@@ -21,8 +21,8 @@ export function useOpenRoom(): OpenRoom {
       }
 
       startSession(listId, usernames, index);
-      navigation.navigate('Player', { username });
+      router.push({ pathname: '/player/[username]', params: { username } });
     },
-    [navigation, startSession],
+    [router, startSession],
   );
 }

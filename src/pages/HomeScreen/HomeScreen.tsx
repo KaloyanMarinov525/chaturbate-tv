@@ -1,4 +1,4 @@
-import { useIsFocused } from '@react-navigation/native';
+import { useIsFocused, useRouter } from 'expo-router';
 import { useCallback, useRef } from 'react';
 import { View } from 'react-native';
 
@@ -26,9 +26,9 @@ import { styles } from './HomeScreen.styles';
 
 import type { RoomGridHandle } from '@/components/organisms/RoomGrid';
 import type { Room } from '@/features/rooms/model/room';
-import type { RootScreenProps } from '@/root/navigation/routes';
 
-export const HomeScreen = ({ navigation }: RootScreenProps<'Home'>) => {
+export const HomeScreen = () => {
+  const router = useRouter();
   const isScreenFocused = useIsFocused();
   const snapshotQuery = useRoomsSnapshot({ autoRefresh: isScreenFocused });
   const snapshot = snapshotQuery.data;
@@ -82,8 +82,8 @@ export const HomeScreen = ({ navigation }: RootScreenProps<'Home'>) => {
   }, []);
 
   const handleOpenSearch = useCallback(() => {
-    navigation.navigate('Search');
-  }, [navigation]);
+    router.push('/search');
+  }, [router]);
 
   const handleGridRoomPress = useCallback(
     (_: Room, index: number) => {

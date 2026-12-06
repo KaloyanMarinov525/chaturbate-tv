@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useCallback } from 'react';
 import { View } from 'react-native';
 import { useDebounce } from 'use-debounce';
@@ -18,11 +19,11 @@ import { usePlaybackSessionStore } from '@/features/player/store/playbackSession
 import { ZAP_SETTLE_MS } from './PlayerScreen.constants';
 import { styles } from './PlayerScreen.styles';
 
+import type { PlayerScreenProps } from './PlayerScreen.types';
 import type { ZapDirection } from '@/features/player/model/playbackQueue';
-import type { RootScreenProps } from '@/root/navigation/routes';
 
-export const PlayerScreen = ({ navigation, route }: RootScreenProps<'Player'>) => {
-  const { username } = route.params;
+export const PlayerScreen = ({ username }: PlayerScreenProps) => {
+  const router = useRouter();
   const room = useRoomDetails(username);
   const queuePosition = useQueuePosition();
   const zapInSession = usePlaybackSessionStore((state) => state.zap);
@@ -65,10 +66,10 @@ export const PlayerScreen = ({ navigation, route }: RootScreenProps<'Player'>) =
         return;
       }
 
-      navigation.setParams({ username: nextUsername });
+      router.setParams({ username: nextUsername });
       revealOverlay();
     },
-    [navigation, revealOverlay, zapInSession],
+    [revealOverlay, router, zapInSession],
   );
 
   const handleNextRoom = useCallback(() => {
@@ -76,8 +77,8 @@ export const PlayerScreen = ({ navigation, route }: RootScreenProps<'Player'>) =
   }, [handleZap]);
 
   const handleBack = useCallback(() => {
-    navigation.goBack();
-  }, [navigation]);
+    router.back();
+  }, [router]);
 
   usePlayerRemote({ onZap: handleZap, onRevealOverlay: revealOverlay });
 

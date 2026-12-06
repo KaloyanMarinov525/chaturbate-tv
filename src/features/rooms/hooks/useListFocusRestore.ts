@@ -1,4 +1,4 @@
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation } from 'expo-router';
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 
 import { resolveRestoreIndex } from '@/features/player/model/playbackQueue';
@@ -7,6 +7,8 @@ import { resolveFocusAfterResize } from '@/features/rooms/model/listFocus';
 
 import type { RoomListId } from '@/features/player/model/playbackQueue';
 import type { Room } from '@/features/rooms/model/room';
+import type { NativeStackNavigationProp } from 'expo-router';
+import type { ParamListBase } from 'expo-router/react-navigation';
 
 export interface UseListFocusRestoreOptions {
   listId: RoomListId;
@@ -37,8 +39,9 @@ export interface ListFocusRestore {
 /**
  * Owns TV focus for one room list:
  * - its first card takes focus when `wantsInitialFocus` (initial screen focus),
- * - when the screen regains focus after the player, the card for the last room watched (which
- *   may differ from the one opened, after zapping) is scrolled into view and focused,
+ * - when the screen comes back after the player, the card for the last room watched (which may
+ *   differ from the one opened, after zapping) is scrolled into view and, once the screen has
+ *   finished appearing, focused,
  * - when the list shrinks under the focused card, focus moves to the new last card (or to another
  *   list when this one empties) instead of Android jumping to the top of the screen.
  * A request is cleared as soon as the card reports focus, so a later remount cannot steal it.
@@ -54,11 +57,13 @@ export function useListFocusRestore({
   const [focusRequest, setFocusRequest] = useState<number | null>(null);
   // Which card of this list has focus right now; a ref, as it changes on every D-pad move.
   const focusedIndexRef = useRef<number | null>(null);
+  // Card to focus once the screen has finished appearing after the player (see below).
+  const pendingRestoreIndexRef = useRef<number | null>(null);
   const consumeFocusRestoreTarget = usePlaybackSessionStore(
     (state) => state.consumeFocusRestoreTarget,
   );
 
-  const restoreFocusAfterPlayer = useEffectEvent(() => {
+  const prepareFocusRestore = useEffectEvent(() => {
     const target = consumeFocusRestoreTarget(listId);
 
     if (target === null) {
@@ -73,20 +78,42 @@ export function useListFocusRestore({
       return;
     }
 
+    // Scroll now, so the list is already in place while the screen fades back in.
     scrollToIndex(restoreIndex);
-    setFocusRequest(restoreIndex);
+    pendingRestoreIndexRef.current = restoreIndex;
   });
 
-  const navigation = useNavigation();
+  const applyFocusRestore = useEffectEvent(() => {
+    const restoreIndex = pendingRestoreIndexRef.current;
+
+    pendingRestoreIndexRef.current = null;
+
+    if (restoreIndex !== null) {
+      setFocusRequest(restoreIndex);
+    }
+  });
+
+  const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>();
 
   useEffect(() => {
-    // 'focus' fires each time this screen becomes the top of the stack again (e.g. Back from the
-    // player); the Effect Event always sees the current list without re-subscribing.
-    const unsubscribe = navigation.addListener('focus', () => {
-      restoreFocusAfterPlayer();
+    // 'focus' fires when this screen becomes the top of the stack again (e.g. Back from the
+    // player), before it is visible. Android then puts focus back on the card that last had it
+    // (the room that was opened), which would override a focus request made now. So the request
+    // waits for 'transitionEnd', when the screen has finished appearing: after zapping, focus
+    // then lands on the room last watched. The Effect Events always see the current list.
+    const unsubscribeFocus = navigation.addListener('focus', () => {
+      prepareFocusRestore();
+    });
+    const unsubscribeTransitionEnd = navigation.addListener('transitionEnd', (event) => {
+      if (!event.data.closing) {
+        applyFocusRestore();
+      }
     });
 
-    return unsubscribe;
+    return () => {
+      unsubscribeFocus();
+      unsubscribeTransitionEnd();
+    };
   }, [navigation]);
 
   const moveFocusAfterResize = useEffectEvent((itemCount: number) => {

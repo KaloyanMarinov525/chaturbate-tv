@@ -13,8 +13,9 @@ built for personal use and sideloading, not for a store. tvOS is kept buildable 
 Out of scope: chat, login, tipping, private shows, and anything that handles account credentials.
 
 Stack: Expo SDK 58 + [`react-native-tvos`](https://github.com/react-native-tvos/react-native-tvos)
-0.88 (Continuous Native Generation via `@react-native-tvos/config-tv`), React Navigation native
-stack, TanStack Query, zod, zustand, react-native-video 6 (Media3), react-native-mmkv 4, expo-image.
+0.88 (Continuous Native Generation via `@react-native-tvos/config-tv`), Expo Router (file-based,
+native stack), TanStack Query, zod, zustand, react-native-video 6 (Media3), react-native-mmkv 4,
+expo-image, Reanimated.
 
 ## Remote controls
 
@@ -192,6 +193,13 @@ scripts/                      TV emulator start, dev run, TV asset generation, r
 src/config/env.ts             Environment, validated with t3-env
 src/services/                 streamResolver.ts, HTTP, storage (MMKV), demo fixtures
 src/theme/                    Colours, spacing, overscan-safe margins, glyphs
+src/root/                     Query client, navigation theme, tvOS Menu-key handling
+
+Routes (Expo Router; each file maps a URL to a page):
+src/app/_layout.tsx           Root: providers, the stack, toasts
+src/app/index.tsx             /                   Home
+src/app/search.tsx            /search             Search
+src/app/player/[username].tsx /player/<username>  Player (zapping changes the param)
 
 UI (Atomic Design, one folder per component):
 src/components/atoms/         AppText, FocusableButton, Badge, Skeleton, SearchField, VideoSurface
