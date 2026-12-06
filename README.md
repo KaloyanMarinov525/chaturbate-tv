@@ -31,9 +31,6 @@ stack, TanStack Query, zod, zustand, react-native-video 6 (Media3), react-native
 | Search | OK on the field       | Open the keyboard; type a name part or `#tag`      |
 |        | ▼                     | Into the results                                   |
 
-A keyboard connected to the TV works too: arrow keys, Enter for OK, and Backspace or Esc for Back
-(in the search field Backspace deletes; press ▼ first).
-
 ## Prerequisites
 
 - Node.js 20.12 or newer (developed on 26)
@@ -97,7 +94,7 @@ never the native folders. Regenerate with `npm run prebuild:tv`.
 | D-pad    | Arrow keys                            | `adb shell input keyevent KEYCODE_DPAD_DOWN`                   |
 | OK       | Enter                                 | `adb shell input keyevent KEYCODE_DPAD_CENTER`                 |
 | Hold OK  | Hold Enter for about a second         | `adb shell input keyevent --duration 1000 KEYCODE_DPAD_CENTER` |
-| Back     | Esc, or Backspace outside text fields | `adb shell input keyevent KEYCODE_BACK`                        |
+| Back     | Ctrl+Backspace, or ◁ in the toolbar   | `adb shell input keyevent KEYCODE_BACK`                        |
 | Home     | Ctrl+H                                | `adb shell input keyevent KEYCODE_HOME`                        |
 | Dev menu | Ctrl+M (or `m` in the Metro terminal) | `adb shell input keyevent KEYCODE_MENU`                        |
 
@@ -189,8 +186,7 @@ the only file to fix; its parsers have unit tests next to it in `src/services/st
 
 ```
 app.config.ts                 Expo config: TV plugin, video, local plugins
-plugins/                      Config plugins: release signing + ABIs, dev app variant, CMake pin,
-                              keyboard Backspace/Esc as Back
+plugins/                      Config plugins: release signing + ABIs, dev app variant, CMake pin
 fastlane/                     Local release build + install lanes (Gemfile pins fastlane)
 scripts/                      TV emulator start, dev run, TV asset generation, release keystore
 src/config/env.ts             Environment, validated with t3-env

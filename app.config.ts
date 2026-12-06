@@ -67,6 +67,5 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     './plugins/withAndroidReleaseConfig.ts',
     './plugins/withDevVariant.ts',
     './plugins/withCmakeVersion.ts',
-    './plugins/withKeyboardBack.ts',
   ],
 });
