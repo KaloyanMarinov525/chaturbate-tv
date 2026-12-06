@@ -1,0 +1,28 @@
+import { usePathname } from 'expo-router';
+import { useEffect } from 'react';
+import { Platform, TVEventControl } from 'react-native';
+
+const HOME_PATH = '/';
+
+/**
+ * On tvOS the Menu key leaves the app unless the app opts in, in which case it reaches the
+ * navigator as Back. Opts in while a screen is shown over Home (Search, Player) and out on Home,
+ * so Menu there still goes to the tvOS home screen. Android's Back key needs nothing.
+ * Used once, in the root layout, and driven by the current path rather than per screen, so Player
+ * closing over Search cannot switch it off while Search is still shown.
+ */
+export function useTvMenuKey(): void {
+  const isAboveHome = usePathname() !== HOME_PATH;
+
+  useEffect(() => {
+    if (Platform.OS !== 'ios' || !Platform.isTV || !isAboveHome) {
+      return;
+    }
+
+    TVEventControl.enableTVMenuKey();
+
+    return () => {
+      TVEventControl.disableTVMenuKey();
+    };
+  }, [isAboveHome]);
+}
