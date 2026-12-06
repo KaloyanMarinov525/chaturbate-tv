@@ -35,7 +35,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     typedRoutes: true,
   },
   plugins: [
-    'expo-router',
+    // Routes load up front: `unstable_settings` (the Home anchor in src/app/_layout.tsx) does not
+    // work with async routes. Already the native default in SDK 58; explicit so it stays that way.
+    ['expo-router', { asyncRoutes: false }],
     [
       '@react-native-tvos/config-tv',
       {
