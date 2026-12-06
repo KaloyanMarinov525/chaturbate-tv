@@ -6,6 +6,7 @@ import { chunkIntoRows, getRowIndexForItem } from '@/features/rooms/model/gridRo
 
 import {
   CONTENT_PADDING_TOP,
+  FOCUS_EDGE_SPACE,
   ROW_TOP_MARGIN_WHEN_SCROLLING,
   SCROLL_SAMPLE_INTERVAL_MS,
   SNAP_TO_TOP_DISTANCE,
@@ -150,6 +151,7 @@ export const RoomGrid = ({
       windowSize={7}
       removeClippedSubviews={false}
       showsVerticalScrollIndicator={false}
+      fadingEdgeLength={FOCUS_EDGE_SPACE}
       onScroll={handleScroll}
       scrollEventThrottle={SCROLL_SAMPLE_INTERVAL_MS}
       extraData={preferredFocusIndex}
