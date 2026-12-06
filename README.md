@@ -226,6 +226,8 @@ npm run android           # once per session: native build if needed, install, M
 npm start -- --clear      # Metro only, when the dev app is already installed: then open
                           # "Chaturbate TV Dev" on the device
 npm test -- --watch       # Jest in watch mode
+npm run coverage          # Jest with coverage: summary in the terminal, report in coverage/
+npm run coverage:open     # opens that report (coverage/index.html) in the browser
 npm run verify            # typecheck + ESLint + Prettier check + Jest, before committing
 ```
 

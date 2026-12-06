@@ -17,4 +17,16 @@ module.exports = {
   testMatch: ['<rootDir>/src/**/*.test.ts', '<rootDir>/src/**/*.test.tsx'],
   testPathIgnorePatterns: ['/node_modules/', '/android/', '/ios/'],
   clearMocks: true,
+  // `npm run coverage`: every source file counts, untested ones at 0%, not only those a test
+  // imports. Tests, fixtures, type-only files and folder barrels are not code to cover.
+  collectCoverageFrom: [
+    'src/**/*.{ts,tsx}',
+    '!src/**/*.test.{ts,tsx}',
+    '!src/**/*.fixtures.ts',
+    '!src/**/*.types.ts',
+    '!src/**/index.ts',
+    '!src/**/*.d.ts',
+  ],
+  // A summary in the terminal; the per-file report is coverage/index.html (`npm run coverage:open`).
+  coverageReporters: ['text-summary', 'html'],
 };
