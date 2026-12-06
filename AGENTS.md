@@ -59,6 +59,9 @@ through its folder (`@/components/atoms/AppText`), never a file inside another c
 
 There is no template level: a page lays out its organisms itself (styles in `<Page>.styles.ts`).
 Route files in `src/app/` sit above pages and only render them; nothing imports a route file.
+`CrashScreen` is the one page without a route: the root stack shows it in place of any screen that
+throws while rendering (`unstable_screenErrorBoundary` in `src/app/_layout.tsx`), so a new route
+needs no `ErrorBoundary` of its own.
 
 Logic lives outside the UI tree and never imports it: `src/features/<feature>/{api,model,hooks,store}`,
 `src/services/`, `src/shared/`, `src/theme/`. ESLint (`import/no-restricted-paths`) enforces the

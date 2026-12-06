@@ -196,7 +196,7 @@ src/theme/                    Colours, spacing, overscan-safe margins, glyphs
 src/root/                     Query client, navigation theme, tvOS Menu-key handling
 
 Routes (Expo Router; each file maps a URL to a page):
-src/app/_layout.tsx           Root: providers, the stack, toasts
+src/app/_layout.tsx           Root: providers, the stack (crash screen for any screen), toasts
 src/app/index.tsx             /                   Home
 src/app/search.tsx            /search             Search
 src/app/player/[username].tsx /player/<username>  Player (zapping changes the param)
@@ -205,7 +205,8 @@ UI (Atomic Design, one folder per component):
 src/components/atoms/         AppText, FocusableButton, Badge, Skeleton, SearchField, VideoSurface
 src/components/molecules/     RoomCard, KeyHint, SectionTitle, TagChipRow, StateView
 src/components/organisms/     RoomGrid, LibraryRow, FilterBar, HomeHeader, PlayerOverlay, ToastHost
-src/pages/                    HomeScreen, SearchScreen, PlayerScreen (layout, data, navigation)
+src/pages/                    HomeScreen, SearchScreen, PlayerScreen (layout, data, navigation),
+                              CrashScreen (shown in place of a screen that throws)
 
 Logic (no UI):
 src/features/rooms/           Feed client + schema, room model, selectors, grid focus
