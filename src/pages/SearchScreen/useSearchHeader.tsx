@@ -9,8 +9,8 @@ import { useCachedRoomsSnapshot } from '@/features/rooms/hooks/useCachedRoomsSna
 import { EMPTY_ROOMS } from '@/features/rooms/model/room.constants';
 import { selectPopularTags } from '@/features/rooms/model/selectors';
 
-import { SUGGESTED_TAG_LIMIT } from './SearchScreen.constants';
-import { styles } from './SearchScreen.styles';
+import { SUGGESTED_TAG_LIMIT } from './useSearchHeader.constants';
+import { styles } from './useSearchHeader.styles';
 
 import type { UseSearchHeaderOptions } from './useSearchHeader.types';
 

@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
-import { View } from 'react-native';
 
+import { Screen } from '@/components/atoms/Screen';
 import { RoomGrid } from '@/components/organisms/RoomGrid';
 import { SearchPlaceholder } from '@/components/organisms/SearchPlaceholder';
 import { useToggleFavouriteRoom } from '@/features/library/hooks/useLibrary';
@@ -8,7 +8,6 @@ import { useOpenRoom } from '@/features/player/hooks/useOpenRoom';
 import { useListFocusRestore } from '@/features/rooms/hooks/useListFocusRestore';
 import { useRoomSearch } from '@/features/search/hooks/useRoomSearch';
 
-import { styles } from './SearchScreen.styles';
 import { useSearchHeader } from './useSearchHeader';
 
 import type { RoomGridHandle } from '@/components/organisms/RoomGrid';
@@ -58,7 +57,7 @@ export const SearchScreen = () => {
   });
 
   return (
-    <View style={styles.screen}>
+    <Screen>
       <RoomGrid
         ref={gridRef}
         rooms={results}
@@ -79,6 +78,6 @@ export const SearchScreen = () => {
         onRoomFocus={handleRoomFocus}
         onRoomBlur={handleRoomBlur}
       />
-    </View>
+    </Screen>
   );
 };

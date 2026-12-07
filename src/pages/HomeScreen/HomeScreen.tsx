@@ -1,7 +1,7 @@
 import { useIsFocused } from 'expo-router';
 import { useCallback, useRef } from 'react';
-import { View } from 'react-native';
 
+import { Screen } from '@/components/atoms/Screen';
 import { HomeGridPlaceholder } from '@/components/organisms/HomeGridPlaceholder';
 import { RoomGrid } from '@/components/organisms/RoomGrid';
 import { useBackToTop } from '@/features/home/hooks/useBackToTop';
@@ -12,7 +12,6 @@ import { useOpenRoom } from '@/features/player/hooks/useOpenRoom';
 import { useListFocusRestore } from '@/features/rooms/hooks/useListFocusRestore';
 import { useRoomsSnapshotRefresh } from '@/features/rooms/hooks/useRoomsSnapshotRefresh';
 
-import { styles } from './HomeScreen.styles';
 import { useHomeGridHeader } from './useHomeGridHeader';
 import { useHomeHeader } from './useHomeHeader';
 
@@ -75,7 +74,7 @@ export const HomeScreen = () => {
   const gridHeader = useHomeGridHeader({ gridRef, initialFocus });
 
   return (
-    <View style={styles.screen}>
+    <Screen>
       <RoomGrid
         ref={gridRef}
         rooms={visibleRooms}
@@ -91,6 +90,6 @@ export const HomeScreen = () => {
         onRoomFocus={gridFocus.handleRoomFocus}
         onRoomBlur={gridFocus.handleRoomBlur}
       />
-    </View>
+    </Screen>
   );
 };

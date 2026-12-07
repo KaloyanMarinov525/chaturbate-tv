@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useCallback } from 'react';
-import { View } from 'react-native';
 
+import { Screen } from '@/components/atoms/Screen';
 import { ErrorState } from '@/components/molecules/StateView';
 
 import { styles } from './CrashScreen.styles';
@@ -30,7 +30,7 @@ export const CrashScreen = ({ error, retry }: ErrorBoundaryProps) => {
     : 'This screen ran into an unexpected error.';
 
   return (
-    <View style={styles.screen}>
+    <Screen style={styles.screen}>
       <ErrorState
         title="Something went wrong"
         message={message}
@@ -38,6 +38,6 @@ export const CrashScreen = ({ error, retry }: ErrorBoundaryProps) => {
         secondaryAction={canGoBack ? { label: 'Go back', onPress: handleBack } : undefined}
         focusPrimaryAction
       />
-    </View>
+    </Screen>
   );
 };

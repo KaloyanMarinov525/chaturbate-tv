@@ -73,7 +73,9 @@ through its folder (`@/components/atoms/AppText`), never a file inside another c
 | Organisms | `src/components/organisms/` | Distinct sections; may read feature hooks and Redux state: `RoomGrid`, `FilterBar`, `PlayerOverlay` |
 | Pages     | `src/pages/`                | One per route: fetch data, wire hooks and navigation, lay out organisms                             |
 
-There is no template level: a page lays out its organisms itself (styles in `<Page>.styles.ts`).
+There is no template level: a page lays out its organisms itself, inside a `Screen` (atom), which
+fills the screen with the app's background. A page that differs passes `style`, kept in its
+`<Page>.styles.ts` (`CrashScreen` centres its content).
 A hook that returns JSX cannot live in `src/features/` (logic never imports UI), so it sits with
 the UI it builds: shared ones in a component folder, screen-specific ones next to their page. A
 screen sets its header bar with `useHeader(headerProps)` from `@/components/organisms/Header`: the

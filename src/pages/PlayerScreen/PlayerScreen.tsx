@@ -1,8 +1,8 @@
 import { useRouter } from 'expo-router';
 import { useCallback } from 'react';
-import { View } from 'react-native';
 import { useDebounce } from 'use-debounce';
 
+import { Screen } from '@/components/atoms/Screen';
 import { PlayerOverlay } from '@/components/organisms/PlayerOverlay';
 import { PlayerStage } from '@/components/organisms/PlayerStage';
 import { PlayerStatusView } from '@/components/organisms/PlayerStatusView';
@@ -18,7 +18,6 @@ import { zapInSession } from '@/features/player/store/playbackSessionThunks';
 import { useAppDispatch } from '@/store/hooks';
 
 import { ZAP_SETTLE_MS } from './PlayerScreen.constants';
-import { styles } from './PlayerScreen.styles';
 
 import type { PlayerScreenProps } from './PlayerScreen.types';
 import type { ZapDirection } from '@/features/player/model/playbackQueue.types';
@@ -86,7 +85,7 @@ export const PlayerScreen = ({ username }: PlayerScreenProps) => {
 
   // Stacked bottom to top: the video, the room info over it, and the status panel above both.
   return (
-    <View style={styles.screen}>
+    <Screen>
       <PlayerStage
         video={
           hlsUrl
@@ -125,6 +124,6 @@ export const PlayerScreen = ({ username }: PlayerScreenProps) => {
           onBack={handleBack}
         />
       ) : null}
-    </View>
+    </Screen>
   );
 };
