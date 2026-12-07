@@ -1,17 +1,31 @@
 {
     "editor.rulers": [100],
     "cSpell.words": [
+        "apksigner",
+        "appletvsimulator",
         "armeabi",
+        "bootstatus",
+        "buildlog",
         "Chaturbate",
         "chaturbatetv",
         "codegen",
+        "dotenv",
+        "Fastfile",
         "favourite",
         "favourites",
+        "gradlew",
+        "jdks",
+        "LOCALAPPDATA",
+        "prebuild",
         "recents",
+        "refetched",
         "resvg",
         "sideloaded",
         "sideloading",
+        "simctl",
         "Subviews",
-        "tvos"
+        "tvos",
+        "UDID",
+        "xcrun"
     ]
 }
