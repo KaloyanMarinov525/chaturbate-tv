@@ -239,9 +239,10 @@ module.exports = defineConfig([
 
   // Atomic Design (https://atomicdesign.bradfrost.com/chapter-2/): each level only builds on the
   // levels below it. Atoms and molecules are driven by props alone; organisms may read feature
-  // hooks and Redux state; pages lay out organisms and wire in data and navigation; route files in
-  // src/app (Expo Router) only map URLs to pages. There is no template level. Logic (features,
-  // services, utils, hooks) never imports UI.
+  // hooks and Redux state; pages lay out organisms and wire in data and navigation; layouts are the
+  // frame around pages (the stack, toasts); route files in src/app (Expo Router) only map URLs to
+  // pages and layouts. There is no template level. Logic (features, services, utils, hooks) never
+  // imports UI.
   {
     files: ['src/**/*.ts', 'src/**/*.tsx'],
     rules: {
@@ -267,14 +268,19 @@ module.exports = defineConfig([
             },
             {
               target: './src/components',
-              from: ['./src/pages', './src/app'],
-              message: 'Components never import pages or routes.',
+              from: ['./src/pages', './src/layouts', './src/app'],
+              message: 'Components never import pages, layouts or routes.',
             },
             {
               target: './src/pages',
+              from: './src/layouts',
+              message: 'Pages never import layouts: a layout wraps pages, not the reverse.',
+            },
+            {
+              target: ['./src/pages', './src/layouts'],
               from: './src/app',
               message:
-                'Pages never import route files: src/app maps URLs to pages, not the reverse.',
+                'Pages and layouts never import route files: src/app renders them, not the reverse.',
             },
             {
               target: [
@@ -286,14 +292,20 @@ module.exports = defineConfig([
                 './src/theme',
                 './src/store',
               ],
-              from: ['./src/components', './src/pages', './src/app'],
+              from: ['./src/components', './src/pages', './src/layouts', './src/app'],
               message: 'Logic modules never import UI.',
             },
             // src/store assembles the store from the feature slices, so it sits above them; the
             // one way back down is the typed hooks and types. Only src/providers (AppProviders)
             // uses the store itself.
             {
-              target: ['./src/features', './src/components', './src/pages', './src/app'],
+              target: [
+                './src/features',
+                './src/components',
+                './src/pages',
+                './src/layouts',
+                './src/app',
+              ],
               from: './src/store',
               except: ['./hooks.ts', './store.types.ts'],
               message:
@@ -301,7 +313,7 @@ module.exports = defineConfig([
             },
             {
               target: './src/providers',
-              from: ['./src/components', './src/pages', './src/app'],
+              from: ['./src/components', './src/pages', './src/layouts', './src/app'],
               message: 'Providers wrap the app; they never import its UI.',
             },
             {

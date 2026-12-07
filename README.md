@@ -208,7 +208,7 @@ src/store/                    Redux store: combines feature slices + RTK Query, 
 src/providers/                AppProviders: every app-wide provider (Redux store, navigation theme)
 
 Routes (Expo Router; each file maps a URL to a page):
-src/app/_layout.tsx           Root: AppProviders around the RootLayout page
+src/app/_layout.tsx           Root: AppProviders around RootLayout
 src/app/index.tsx             /                   Home
 src/app/search.tsx            /search             Search
 src/app/player/[username].tsx /player/<username>  Player (zapping changes the param)
@@ -219,8 +219,8 @@ src/components/atoms/         Screen, AppText, FocusableButton, FocusRow, Badge,
 src/components/molecules/     RoomCard, KeyHint, SectionTitle, TagChipRow, StateView
 src/components/organisms/     Header, RoomGrid, LibraryRow, FilterBar, PlayerOverlay, ToastHost
 src/pages/                    HomeScreen, SearchScreen, PlayerScreen (layout, data, navigation),
-                              RootLayout (stack, toasts, tvOS Menu key),
                               CrashScreen (shown in place of a screen that throws)
+src/layouts/                  RootLayout: the frame around every page (stack, toasts, tvOS Menu key)
 
 Logic (no UI):
 src/features/rooms/           Feed client + schema, RTK Query snapshot API, room model, grid focus

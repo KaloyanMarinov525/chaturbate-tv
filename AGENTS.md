@@ -72,6 +72,7 @@ through its folder (`@/components/atoms/AppText`), never a file inside another c
 | Molecules | `src/components/molecules/` | Small groups of atoms, props only: `RoomCard`, `KeyHint`, `SectionTitle`                            |
 | Organisms | `src/components/organisms/` | Distinct sections; may read feature hooks and Redux state: `RoomGrid`, `FilterBar`, `PlayerOverlay` |
 | Pages     | `src/pages/`                | One per route: fetch data, wire hooks and navigation, lay out organisms                             |
+| Layouts   | `src/layouts/`              | The frame around pages, one per `_layout.tsx` route: `RootLayout`                                   |
 
 There is no template level: a page lays out its organisms itself, inside a `Screen` (atom), which
 fills the screen with the app's background. A page that differs passes `style`, kept in its
@@ -98,11 +99,11 @@ Components and hooks read shared data themselves instead of having it passed dow
 A page passes only what it owns: focus coordination between its lists (`useInitialListFocus`),
 refs, and per-visit state such as Search's query. Destructure query results
 (`const { data: snapshot, error, refetch } = …`); never pass a query object around.
-Route files in `src/app/` sit above pages and only render them; nothing imports a route file.
-The root layout route (`src/app/_layout.tsx`) wraps the `RootLayout` page in `AppProviders`
+Route files in `src/app/` sit above pages and layouts and only render them; nothing imports a
+route file. The root layout route (`src/app/_layout.tsx`) wraps `RootLayout` in `AppProviders`
 (`src/providers/AppProviders.tsx`), which holds every app-wide provider: the Redux store (with
 its foreground tracking) and the navigation theme. A new app-wide provider goes there, not in a
-route or page. `RootLayout` holds the stack and its options (`RootLayout.constants.ts`), the
+route, layout or page. `RootLayout` holds the stack and its options (`RootLayout.constants.ts`), the
 toasts and the tvOS Menu-key hook (`useTvMenuKey`). `CrashScreen` is the one page without a
 route: the stack shows it in place of any screen that throws while rendering
 (`unstable_screenErrorBoundary` in `RootLayout.tsx`), so a new route needs no `ErrorBoundary`
