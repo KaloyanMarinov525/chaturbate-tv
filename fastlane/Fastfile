@@ -1,13 +1,19 @@
-# Local Android TV release builds. Everything runs on this machine: no EAS, no cloud services.
-# Expo generates the native project (CNG), then Gradle builds the APK and signs it with the key in
-# credentials/ (wired in by plugins/withAndroidReleaseConfig.ts).
+# Local release builds. Everything runs on this machine: no EAS, no cloud services. Expo generates
+# the native project (CNG), then:
+# - Android TV: Gradle builds the APK and signs it with the key in credentials/ (wired in by
+#   plugins/withAndroidReleaseConfig.ts).
+# - tvOS: Xcode builds the app for the Apple TV simulator, which needs no Apple developer account.
 #
 #   bundle exec fastlane android release                       # all ABIs → dist/
 #   bundle exec fastlane android release abi:x86_64            # one ABI (fast emulator build)
 #   bundle exec fastlane android release clean:false           # reuse android/ (faster rebuild)
 #   bundle exec fastlane android install device:<tv-ip>:<port> # adb connect + install -r
 #
-# fastlane's Android actions run on Windows, macOS and Linux.
+#   bundle exec fastlane ios release                           # tvOS simulator app → dist/
+#   bundle exec fastlane ios install                           # boot an Apple TV, install, open
+#
+# fastlane's Android actions run on Windows, macOS and Linux; the tvOS lanes need a Mac. They are
+# under `ios` because fastlane, like Expo, has no separate tvOS platform.
 
 require "dotenv"
 require "fileutils"
@@ -17,8 +23,11 @@ require "json"
 # project root, so relative paths would mean different things in different places.
 PROJECT_ROOT = File.expand_path("..", File.dirname(File.expand_path(__FILE__)))
 ANDROID_DIR = File.join(PROJECT_ROOT, "android")
+IOS_DIR = File.join(PROJECT_ROOT, "ios")
 DIST_DIR = File.join(PROJECT_ROOT, "dist")
 KEYSTORE_PROPERTIES = File.join(PROJECT_ROOT, "credentials", "keystore.properties")
+TVOS_SCHEME = "ChaturbateTV"
+TVOS_BUNDLE_IDENTIFIER = "com.chaturbatetv.app"
 IS_WINDOWS = Gem.win_platform?
 # Expo's env files from lowest to highest precedence; a real environment variable beats them all.
 EXPO_ENV_FILES = %w[.env .env.production .env.local .env.production.local].freeze
@@ -38,6 +47,31 @@ def project_environment
   end
 
   merged.merge(ENV.to_h)
+end
+
+# Whether the build uses demo data. The JS bundle reads .env itself; this only stops a live build
+# without a campaign code (it would just show "Campaign code missing").
+def demo_build?
+  environment = project_environment
+  is_demo_build = environment["EXPO_PUBLIC_DATA_SOURCE"].to_s.strip == "fixtures"
+  has_campaign = !environment["EXPO_PUBLIC_CHATURBATE_CAMPAIGN"].to_s.strip.empty?
+
+  if !is_demo_build && !has_campaign
+    UI.user_error!(
+      "EXPO_PUBLIC_CHATURBATE_CAMPAIGN is not set. Copy .env.example to .env and add your " \
+      "campaign code, or set EXPO_PUBLIC_DATA_SOURCE=fixtures to build with demo data.",
+    )
+  end
+
+  is_demo_build
+end
+
+# dist/chaturbate-tv-<version>[-demo][-<suffix>].<extension>
+def dist_path(is_demo_build, suffix, extension)
+  version = JSON.parse(File.read(File.join(PROJECT_ROOT, "package.json")))["version"]
+  name_parts = ["chaturbate-tv", version, is_demo_build ? "demo" : nil, suffix].compact
+
+  File.join(DIST_DIR, "#{name_parts.join('-')}.#{extension}")
 end
 
 # Environment paths on Windows use backslashes, which Dir.glob treats as escapes: expand_path
@@ -154,24 +188,119 @@ def check_apk_signature(apk_path, android_home, require_release_key: false)
   signer
 end
 
+def require_mac
+  UI.user_error!("The tvOS lanes need a Mac with Xcode.") unless FastlaneCore::Helper.mac?
+end
+
+# The Apple TV simulator to use: the `device:` option (name or UDID), else one that is already
+# booted, else the first one.
+def selected_apple_tv(requested)
+  listing = JSON.parse(sh("xcrun simctl list devices available --json", log: false))
+  apple_tvs = listing["devices"].select { |runtime, _| runtime.include?("tvOS") }.values.flatten
+
+  if apple_tvs.empty?
+    UI.user_error!("No Apple TV simulator: run `xcodebuild -downloadPlatform tvOS` first.")
+  end
+
+  if requested.empty?
+    return apple_tvs.find { |apple_tv| apple_tv["state"] == "Booted" } || apple_tvs.first
+  end
+
+  apple_tv = apple_tvs.find { |candidate| candidate.values_at("name", "udid").include?(requested) }
+
+  if apple_tv.nil?
+    names = apple_tvs.map { |candidate| candidate["name"] }.join(", ")
+    UI.user_error!("No Apple TV simulator named \"#{requested}\". Available: #{names}")
+  end
+
+  apple_tv
+end
+
+# Xcode 27 shows simulators in DeviceHub; earlier versions in Simulator.
+def open_simulator_window
+  developer_dir = sh("xcode-select -p", log: false).strip
+  window_app = [
+    File.expand_path("../Applications/DeviceHub.app", developer_dir),
+    File.join(developer_dir, "Applications", "Simulator.app"),
+  ].find { |path| File.directory?(path) }
+
+  sh("open #{quoted(window_app)}") unless window_app.nil?
+end
+
+platform :ios do
+  desc "Build the tvOS app for the Apple TV simulator into dist/ (option: clean:false)"
+  lane :release do |options|
+    require_mac
+
+    should_clean = options.fetch(:clean, true).to_s != "false"
+    is_demo_build = demo_build?
+    derived_data = File.join(IOS_DIR, "DerivedData")
+
+    UI.message("Building #{is_demo_build ? 'DEMO-DATA' : 'live'} release for the Apple TV simulator")
+
+    # Outside Bundler: `bundle exec` makes every Ruby program use this Gemfile, and then CocoaPods
+    # (which prebuild runs) does not start. The Xcode build stays inside: its log formatter is a gem.
+    Bundler.with_unbundled_env do
+      ENV["NODE_ENV"] = "production"
+
+      Dir.chdir(PROJECT_ROOT) do
+        sh("npx expo prebuild --platform ios#{should_clean ? ' --clean' : ''}")
+      end
+    end
+
+    ENV["NODE_ENV"] = "production"
+
+    build_app(
+      workspace: File.join(IOS_DIR, "#{TVOS_SCHEME}.xcworkspace"),
+      scheme: TVOS_SCHEME,
+      configuration: "Release",
+      destination: "generic/platform=tvOS Simulator",
+      derived_data_path: derived_data,
+      buildlog_path: File.join(derived_data, "Logs"),
+      skip_archive: true,
+    )
+
+    built_app = File.join(derived_data, "Build", "Products", "Release-appletvsimulator", "#{TVOS_SCHEME}.app")
+    UI.user_error!("Xcode finished but there is no app at #{built_app}") unless File.directory?(built_app)
+
+    output_app = dist_path(is_demo_build, "tvos-simulator", "app")
+
+    FileUtils.mkdir_p(DIST_DIR)
+    # An app is a folder: copying over an old one would mix the two.
+    FileUtils.rm_rf(output_app)
+    FileUtils.cp_r(built_app, output_app)
+
+    UI.success("App: #{output_app}")
+    UI.message("Install: bundle exec fastlane ios install")
+
+    output_app
+  end
+
+  desc "Install the newest tvOS app from dist/ on an Apple TV simulator and open it (option: device:<name or UDID>)"
+  lane :install do |options|
+    require_mac
+
+    app = Dir.glob(File.join(DIST_DIR, "*-tvos-simulator.app")).max_by { |path| File.mtime(path) }
+    UI.user_error!("No tvOS app in dist/: run `bundle exec fastlane ios release` first.") if app.nil?
+
+    apple_tv = selected_apple_tv(options[:device].to_s.strip)
+    udid = apple_tv["udid"]
+
+    # Boots it if needed and waits until it is ready.
+    sh("xcrun simctl bootstatus #{udid} -b")
+    open_simulator_window
+    sh("xcrun simctl install #{udid} #{quoted(app)}")
+    sh("xcrun simctl launch --terminate-running-process #{udid} #{TVOS_BUNDLE_IDENTIFIER}")
+    UI.success("Installed #{File.basename(app)} on #{apple_tv['name']}")
+  end
+end
+
 platform :android do
   desc "Build the signed release APK into dist/ (options: abi:<abi[,abi]>, clean:false)"
   lane :release do |options|
     abi = options[:abi]
     should_clean = options.fetch(:clean, true).to_s != "false"
-    environment = project_environment
-    is_demo_build = environment["EXPO_PUBLIC_DATA_SOURCE"].to_s.strip == "fixtures"
-    has_campaign = !environment["EXPO_PUBLIC_CHATURBATE_CAMPAIGN"].to_s.strip.empty?
-
-    # The JS bundle reads .env itself; this only stops a live APK without a campaign code from
-    # being built (it would just show "Campaign code missing").
-    if !is_demo_build && !has_campaign
-      UI.user_error!(
-        "EXPO_PUBLIC_CHATURBATE_CAMPAIGN is not set. Copy .env.example to .env and add your " \
-        "campaign code, or set EXPO_PUBLIC_DATA_SOURCE=fixtures to build the demo-data APK.",
-      )
-    end
-
+    is_demo_build = demo_build?
     has_release_key = File.exist?(KEYSTORE_PROPERTIES)
 
     unless has_release_key
@@ -199,9 +328,7 @@ platform :android do
     built_apk = lane_context[SharedValues::GRADLE_APK_OUTPUT_PATH]
     UI.user_error!("Gradle finished but no release APK was reported.") if built_apk.nil? || !File.exist?(built_apk)
 
-    version = JSON.parse(File.read(File.join(PROJECT_ROOT, "package.json")))["version"]
-    name_parts = ["chaturbate-tv", version, is_demo_build ? "demo" : nil, abi&.tr(",", "+")].compact
-    output_apk = File.join(DIST_DIR, "#{name_parts.join('-')}.apk")
+    output_apk = dist_path(is_demo_build, abi&.tr(",", "+"), "apk")
 
     FileUtils.mkdir_p(DIST_DIR)
     FileUtils.cp(built_apk, output_apk)

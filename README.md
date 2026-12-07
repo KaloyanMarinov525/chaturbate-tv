@@ -278,8 +278,21 @@ npm run verify            # typecheck + ESLint + Prettier check + Jest, before c
 ```bash
 npx expo prebuild --platform ios --clean     # generates a tvOS project (isTV: true)
 npm run ios -- --device "Apple TV 4K (4th generation) (at 1080p)"
-npm run ios -- --device "<name>" --configuration Release --no-bundler    # runs without Metro
 ```
+
+`npm run ios` is the development build, with Metro. A standalone Release build, which runs without
+Metro, comes from fastlane:
+
+```bash
+npm run build:tvos        # = bundle exec fastlane ios release → dist/chaturbate-tv-<version>-tvos-simulator.app
+npm run install:tvos      # boots an Apple TV simulator, installs that app and opens it
+bundle exec fastlane ios release clean:false            # reuse the existing ios/ folder
+bundle exec fastlane ios install device:"<name>"        # a specific simulator (name or UDID)
+```
+
+The lanes follow the same `.env` rules as the APK (`-demo` in the name with fixtures). They build
+for the simulator only: an app for a real Apple TV has to be signed with an Apple developer team,
+which is not set up. A clean build takes about 9 minutes on a 10-core Mac.
 
 `xcrun simctl list devices available` lists the simulators. To work in Xcode, open
 `ios/ChaturbateTV.xcworkspace`. The minimum is tvOS 16.4, which Expo SDK 58 requires. Debug and
