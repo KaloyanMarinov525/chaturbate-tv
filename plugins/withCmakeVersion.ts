@@ -3,7 +3,7 @@
  * ninja (>= 1.12) supports Windows long paths. AGP's default CMake 3.22.1 ships ninja 1.10, which
  * fails on React Native codegen object paths with "Filename longer than 260 characters" when the
  * project lives in a deep directory. Requires Windows long paths enabled (LongPathsEnabled=1) and
- * the SDK package `cmake;3.31.6`. Harmless on macOS/Linux.
+ * the SDK package `cmake;3.31.6`, which the pin makes necessary on macOS and Linux too.
  */
 import { withProjectBuildGradle } from 'expo/config-plugins';
 

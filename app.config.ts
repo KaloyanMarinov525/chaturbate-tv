@@ -43,7 +43,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       {
         isTV: true,
         androidTVRequired: true,
-        tvosDeploymentTarget: '15.1',
+        // The minimum Expo SDK 58 supports: with a lower one the Xcode build fails.
+        tvosDeploymentTarget: '16.4',
         androidTVBanner: `${GENERATED_ASSETS}/tv-banner.png`,
         androidTVIcon: `${GENERATED_ASSETS}/tv-icon.png`,
         appleTVImages: {

@@ -1,7 +1,8 @@
 # Chaturbate TV
 
 A native Android TV app for browsing and watching public Chaturbate live rooms with a remote. It is
-built for personal use and sideloading, not for a store. tvOS is kept buildable but is untested.
+built for personal use and sideloading, not for a store. It also builds and runs on the Apple TV
+simulator, with known problems (see [tvOS](#tvos-on-a-mac)).
 
 - **Home**: room grid with gender / tag / sort filters, Favourites and Recently watched rows, and a
   refresh every 2 minutes while Home is on screen.
@@ -40,8 +41,13 @@ native stack), Redux Toolkit (slices, RTK Query, listener middleware), zod, reac
   macOS: a Homebrew or rbenv Ruby (not the system Ruby).
 - JDK 17 (React Native's supported version). The scripts look in `JDK17_HOME`, then
   `~/.jdks/jdk-17`, then `JAVA_HOME`, so a newer system Java can stay the default.
-- Android SDK with `platform-tools`, `platforms;android-36`, `build-tools;36.0.0` and, on Windows,
-  `cmake;3.31.6`. Set `ANDROID_HOME` (Windows default: `%LOCALAPPDATA%\Android\Sdk`).
+- Android SDK with `platform-tools`, `platforms;android-36`, `build-tools;36.0.0` and
+  `cmake;3.31.6`. Set `ANDROID_HOME` (defaults: `%LOCALAPPDATA%\Android\Sdk` on Windows,
+  `~/Library/Android/sdk` on macOS). `sdkmanager` and `avdmanager` come with the SDK's
+  command-line tools (Android Studio: **SDK Manager → SDK Tools**), in
+  `$ANDROID_HOME/cmdline-tools/latest/bin`.
+- tvOS only: a Mac with Xcode, its tvOS simulator (`xcodebuild -downloadPlatform tvOS`) and
+  CocoaPods.
 - Windows only: long paths enabled (`HKLM\SYSTEM\CurrentControlSet\Control\FileSystem\LongPathsEnabled = 1`).
   The local plugin `plugins/withCmakeVersion.ts` pins CMake 3.31.6 because the default CMake's
   ninja fails on React Native's long codegen paths.
@@ -70,7 +76,8 @@ it to `client` **and** `runtimeEnvStrict` there (Expo only inlines literal `proc
 ## Run on the Android TV emulator
 
 ```bash
-# once: a 1080p Android TV device (any recent "google-tv" or "android-tv" x86_64 image)
+# once: a 1080p Android TV device (any recent "google-tv" or "android-tv" image).
+# On an Apple silicon Mac, use arm64-v8a instead of x86_64 in both commands.
 sdkmanager "system-images;android-36;google-tv;x86_64"
 avdmanager create avd -n AndroidTV_1080p -k "system-images;android-36;google-tv;x86_64" -d tv_1080p
 
@@ -123,7 +130,8 @@ bundle exec fastlane android release clean:false        # reuse the existing and
 ```
 
 - **Back up `credentials/`.** Android only installs an update over the app if it is signed with
-  the same key. Without the key you have to uninstall first, which deletes favourites.
+  the same key. Without the key you have to uninstall first, which deletes favourites. To build
+  on a second computer, copy `credentials/` there instead of running `npm run keystore` again.
 - The default APK is universal: `armeabi-v7a` (many TVs run a 32-bit userland), `arm64-v8a` and
   `x86_64` (emulator).
 - A live build without a campaign code is refused. With `EXPO_PUBLIC_DATA_SOURCE=fixtures` in the
@@ -265,17 +273,27 @@ npm run verify            # typecheck + ESLint + Prettier check + Jest, before c
 | Keyboard does nothing in the emulator           | Close the emulator and start it with `npm run emulator` (turns keys on)     |
 | Red screen "NativeWorklets … bytecode" at start | Metro predates the Reanimated install: stop it, then `npm start -- --clear` |
 
-## tvOS (later, on a Mac)
-
-Everything used here supports tvOS (react-native-tvos, react-native-video, MMKV/Nitro, expo-image),
-and `app.config.ts` already includes the Apple TV icons and top shelf images. It has not been
-built or tested yet.
+## tvOS (on a Mac)
 
 ```bash
 npx expo prebuild --platform ios --clean     # generates a tvOS project (isTV: true)
-npx expo run:ios                              # pick an Apple TV simulator or device
+npm run ios -- --device "Apple TV 4K (4th generation) (at 1080p)"
+npm run ios -- --device "<name>" --configuration Release --no-bundler    # runs without Metro
 ```
 
-Needs Xcode with the tvOS SDK. tvOS may purge app storage under pressure, so favourites are
-best-effort there. The Menu button acts as Back in the player and Search. On Home it leaves the
-app, so there is no Back-to-top on tvOS.
+`xcrun simctl list devices available` lists the simulators. To work in Xcode, open
+`ios/ChaturbateTV.xcworkspace`. The minimum is tvOS 16.4, which Expo SDK 58 requires. Debug and
+Release builds were tested on the tvOS 27.2 simulator with demo data, not on a real Apple TV.
+
+Browsing, playback, switching rooms, favourites and Menu as Back from the player work. Known
+problems, none of which happen on Android TV:
+
+- Everything is half the intended size (ten cards per row instead of five): the layout is designed
+  for Android TV's 960x540 canvas, and tvOS uses 1920x1080.
+- The remote cannot reach **Refresh** and **Search** in Home's header.
+- Pressing Menu while Search's keyboard is open crashes the app.
+- After switching rooms in the player, Menu returns focus to the room that was opened, not the
+  last one watched.
+
+tvOS may purge app storage under pressure, so favourites are best-effort there. On Home, the Menu
+button leaves the app, so there is no Back-to-top on tvOS.
