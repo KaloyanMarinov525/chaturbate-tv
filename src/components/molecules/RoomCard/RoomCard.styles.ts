@@ -1,13 +1,13 @@
 import { StyleSheet } from 'react-native';
 
-import { colors, radii, roomCardLayout, spacing } from '@/theme/theme';
+import { colors, radii, roomCardLayout, scaleSize, spacing } from '@/theme/theme';
 
 export const styles = StyleSheet.create({
   thumbnailFrame: {
     borderRadius: radii.md,
     overflow: 'hidden',
     backgroundColor: colors.surface,
-    borderWidth: 3,
+    borderWidth: scaleSize(3),
     borderColor: 'transparent',
   },
   thumbnailFrameFocused: {
@@ -44,9 +44,9 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.scrim,
   },
   statusDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+    width: scaleSize(8),
+    height: scaleSize(8),
+    borderRadius: scaleSize(4),
     backgroundColor: colors.live,
   },
   statusDotOffline: {

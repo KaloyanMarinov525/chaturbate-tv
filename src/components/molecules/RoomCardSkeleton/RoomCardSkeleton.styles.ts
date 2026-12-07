@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { roomCardLayout, spacing } from '@/theme/theme';
+import { roomCardLayout, scaleSize, spacing } from '@/theme/theme';
 
 export const styles = StyleSheet.create({
   meta: {
@@ -8,6 +8,6 @@ export const styles = StyleSheet.create({
     paddingTop: spacing.sm,
   },
   line: {
-    height: 14,
+    height: scaleSize(14),
   },
 });

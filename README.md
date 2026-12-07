@@ -1,8 +1,8 @@
 # Chaturbate TV
 
 A native Android TV app for browsing and watching public Chaturbate live rooms with a remote. It is
-built for personal use and sideloading, not for a store. It also builds and runs on the Apple TV
-simulator, with known problems (see [tvOS](#tvos-on-a-mac)).
+built for personal use and sideloading, not for a store. It also runs on the Apple TV
+simulator (see [tvOS](#tvos-on-a-mac)).
 
 - **Home**: room grid with gender / tag / sort filters, Favourites and Recently watched rows, and a
   refresh every 2 minutes while Home is on screen.
@@ -214,7 +214,8 @@ src/app/search.tsx            /search             Search
 src/app/player/[username].tsx /player/<username>  Player (zapping changes the param)
 
 UI (Atomic Design, one folder per component):
-src/components/atoms/         AppText, FocusableButton, Badge, Skeleton, SearchField, VideoSurface
+src/components/atoms/         AppText, FocusableButton, FocusRow, Badge, Skeleton, SearchField,
+                              VideoSurface
 src/components/molecules/     RoomCard, KeyHint, SectionTitle, TagChipRow, StateView
 src/components/organisms/     Header, RoomGrid, LibraryRow, FilterBar, PlayerOverlay, ToastHost
 src/pages/                    HomeScreen, SearchScreen, PlayerScreen (layout, data, navigation),
@@ -286,27 +287,21 @@ Metro, comes from fastlane:
 ```bash
 npm run build:tvos        # = bundle exec fastlane ios release → dist/chaturbate-tv-<version>-tvos-simulator.app
 npm run install:tvos      # boots an Apple TV simulator, installs that app and opens it
-bundle exec fastlane ios release clean:false            # reuse the existing ios/ folder
 bundle exec fastlane ios install device:"<name>"        # a specific simulator (name or UDID)
 ```
 
 The lanes follow the same `.env` rules as the APK (`-demo` in the name with fixtures). They build
 for the simulator only: an app for a real Apple TV has to be signed with an Apple developer team,
-which is not set up. A clean build takes about 9 minutes on a 10-core Mac.
+which is not set up. A build takes about 9 minutes on a 10-core Mac.
 
 `xcrun simctl list devices available` lists the simulators. To work in Xcode, open
 `ios/ChaturbateTV.xcworkspace`. The minimum is tvOS 16.4, which Expo SDK 58 requires. Debug and
 Release builds were tested on the tvOS 27.2 simulator with demo data, not on a real Apple TV.
 
-Browsing, playback, switching rooms, favourites and Menu as Back from the player work. Known
-problems, none of which happen on Android TV:
+The remote works as in the table above, with Menu as Back, except:
 
-- Everything is half the intended size (ten cards per row instead of five): the layout is designed
-  for Android TV's 960x540 canvas, and tvOS uses 1920x1080.
-- The remote cannot reach **Refresh** and **Search** in Home's header.
-- Pressing Menu while Search's keyboard is open crashes the app.
-- After switching rooms in the player, Menu returns focus to the room that was opened, not the
-  last one watched.
+- **Search:** press OK on the field to open the keyboard. Its **search** button keeps what you typed;
+  Menu cancels it and brings the old text back.
+- **Home:** Menu leaves the app, so there is no Back-to-top.
 
-tvOS may purge app storage under pressure, so favourites are best-effort there. On Home, the Menu
-button leaves the app, so there is no Back-to-top on tvOS.
+tvOS may purge app storage under pressure, so favourites are best-effort there.

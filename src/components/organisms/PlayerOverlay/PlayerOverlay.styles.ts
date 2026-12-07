@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { colors, radii, spacing, tvSafeArea } from '@/theme/theme';
+import { colors, radii, scaleSize, spacing, tvSafeArea } from '@/theme/theme';
 
 export const styles = StyleSheet.create({
   container: {
@@ -34,7 +34,7 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.live,
   },
   subject: {
-    maxWidth: 760,
+    maxWidth: scaleSize(760),
   },
   hints: {
     flexDirection: 'row',

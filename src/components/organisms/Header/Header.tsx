@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 
 import { AppText } from '@/components/atoms/AppText';
+import { FocusRow } from '@/components/atoms/FocusRow';
 
 import { styles } from './Header.styles';
 
@@ -13,7 +14,7 @@ import type { HeaderProps } from './Header.types';
 export const Header = ({ title, badge, subtitle, warning, actions, children }: HeaderProps) => {
   return (
     <View style={styles.container}>
-      <View style={styles.titleRow}>
+      <FocusRow style={styles.titleRow}>
         <View style={styles.titleBlock}>
           <View style={styles.titleLine}>
             <AppText variant="title">{title}</AppText>
@@ -38,7 +39,7 @@ export const Header = ({ title, badge, subtitle, warning, actions, children }: H
         </View>
 
         {actions ? <View style={styles.actions}>{actions}</View> : null}
-      </View>
+      </FocusRow>
 
       {children}
     </View>

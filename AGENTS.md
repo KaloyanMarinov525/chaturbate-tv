@@ -1,6 +1,6 @@
 # Chaturbate TV: agent notes
 
-Native Android TV app (tvOS kept buildable) built with Expo SDK 58 + `react-native-tvos` (aliased as
+Native Android TV app (also runs on tvOS) built with Expo SDK 58 + `react-native-tvos` (aliased as
 `react-native`) and `@react-native-tvos/config-tv`. See README.md for setup and builds.
 
 ## Ground rules
@@ -13,7 +13,13 @@ Native Android TV app (tvOS kept buildable) built with Expo SDK 58 + `react-nati
   `expo-router`, never `@react-navigation/*` (not installed). Route types are generated into
   `.expo/types` by Metro (`typedRoutes`).
 - TV focus uses the built-in react-native-tvos APIs (`TVFocusGuideView`, `hasTVPreferredFocus`,
-  `useTVEventHandler`), not a JS spatial-navigation library.
+  `useTVEventHandler`), not a JS spatial-navigation library. tvOS only looks straight up or down for
+  the next item, so a row that does not fill the screen's width goes in a `FocusRow` (atom).
+- Sizes are designed for Android TV's 960x540dp canvas; tvOS uses 1920x1080 points. Use the theme
+  tokens, or `scaleSize(24)` from `@/theme/theme` for any other number in styles and constants.
+  Check for tvOS with `IS_TVOS` from `@/theme/platform.constants`.
+- On tvOS a screen's `transitionEnd` event comes before its `focus` event when the player closes; on
+  Android it comes after. Never rely on one order (see `useListFocusRestore`).
 - All stream URL resolution lives in `src/services/streamResolver.ts` with its siblings
   `streamResolver.constants.ts` (endpoints, patterns) and `streamResolver.types.ts`. When the site
   changes, those are the only files to fix. Blocked/challenge responses are surfaced as a UI state,

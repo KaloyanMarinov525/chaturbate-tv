@@ -1,13 +1,13 @@
 import { StyleSheet } from 'react-native';
 
-import { colors, radii, spacing } from '@/theme/theme';
+import { colors, radii, scaleSize, spacing } from '@/theme/theme';
 
 export const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radii.pill,
-    borderWidth: 2,
+    borderWidth: scaleSize(2),
     borderColor: 'transparent',
   },
   selected: {

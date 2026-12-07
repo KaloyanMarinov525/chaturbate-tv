@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { colors, spacing } from '@/theme/theme';
+import { colors, scaleSize, spacing } from '@/theme/theme';
 
 export const styles = StyleSheet.create({
   container: {
@@ -14,8 +14,8 @@ export const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   divider: {
-    width: 2,
-    height: 24,
+    width: scaleSize(2),
+    height: scaleSize(24),
     marginHorizontal: spacing.sm,
     backgroundColor: colors.border,
   },

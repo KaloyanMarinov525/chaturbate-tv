@@ -1,6 +1,7 @@
 import { ScrollView, View } from 'react-native';
 
 import { FocusableButton } from '@/components/atoms/FocusableButton';
+import { FocusRow } from '@/components/atoms/FocusRow';
 import { useFilterTags } from '@/features/home/hooks/useFilterTags';
 import {
   genderChanged,
@@ -22,7 +23,7 @@ export const FilterBar = () => {
 
   return (
     <View style={styles.container}>
-      <View style={styles.chipRow}>
+      <FocusRow style={styles.chipRow}>
         {GENDER_OPTIONS.map((option) => (
           <FocusableButton
             key={option.value}
@@ -44,32 +45,34 @@ export const FilterBar = () => {
             onPress={() => dispatch(sortChanged(option.value))}
           />
         ))}
-      </View>
+      </FocusRow>
 
       {filterTags.length > 0 ? (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.tagRowContent}
-          // Room for the focus scale so the first/last chip is not clipped.
-          style={styles.tagRow}
-        >
-          <FocusableButton
-            label="All tags"
-            variant="chip"
-            isSelected={filters.tag === null}
-            onPress={() => dispatch(tagCleared())}
-          />
-          {filterTags.map((tag) => (
+        <FocusRow>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.tagRowContent}
+            // Room for the focus scale so the first/last chip is not clipped.
+            style={styles.tagRow}
+          >
             <FocusableButton
-              key={tag}
-              label={`#${tag}`}
+              label="All tags"
               variant="chip"
-              isSelected={filters.tag === tag}
-              onPress={() => dispatch(tagToggled(tag))}
+              isSelected={filters.tag === null}
+              onPress={() => dispatch(tagCleared())}
             />
-          ))}
-        </ScrollView>
+            {filterTags.map((tag) => (
+              <FocusableButton
+                key={tag}
+                label={`#${tag}`}
+                variant="chip"
+                isSelected={filters.tag === tag}
+                onPress={() => dispatch(tagToggled(tag))}
+              />
+            ))}
+          </ScrollView>
+        </FocusRow>
       ) : null}
     </View>
   );

@@ -34,6 +34,7 @@ export function useListFocusRestore({
   const focusedIndexRef = useRef<number | null>(null);
   // Card to focus once the screen has finished appearing after the player (see below).
   const pendingRestoreIndexRef = useRef<number | null>(null);
+  const hasScreenAppearedRef = useRef(false);
   const dispatch = useAppDispatch();
 
   const prepareFocusRestore = useEffectEvent(() => {
@@ -70,20 +71,31 @@ export function useListFocusRestore({
 
   useEffect(() => {
     // 'focus' fires when this screen becomes the top of the stack again (e.g. Back from the
-    // player), before it is visible. Android then puts focus back on the card that last had it
-    // (the room that was opened), which would override a focus request made now. So the request
-    // waits for 'transitionEnd', when the screen has finished appearing: after zapping, focus
-    // then lands on the room last watched. The Effect Events always see the current list.
+    // player). As the screen appears, the system puts focus back on the card that last had it (the
+    // room that was opened), which would override a focus request made before that. So the request
+    // waits for 'transitionEnd', when the screen has finished appearing: after zapping, focus then
+    // lands on the room last watched. Android sends 'focus' first; tvOS closes the player natively
+    // and sends 'transitionEnd' first, so whichever comes last applies the request. The Effect
+    // Events always see the current list.
+    const unsubscribeBlur = navigation.addListener('blur', () => {
+      hasScreenAppearedRef.current = false;
+    });
     const unsubscribeFocus = navigation.addListener('focus', () => {
       prepareFocusRestore();
+
+      if (hasScreenAppearedRef.current) {
+        applyFocusRestore();
+      }
     });
     const unsubscribeTransitionEnd = navigation.addListener('transitionEnd', (event) => {
       if (!event.data.closing) {
+        hasScreenAppearedRef.current = true;
         applyFocusRestore();
       }
     });
 
     return () => {
+      unsubscribeBlur();
       unsubscribeFocus();
       unsubscribeTransitionEnd();
     };

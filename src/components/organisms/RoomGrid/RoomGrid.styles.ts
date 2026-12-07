@@ -13,6 +13,11 @@ export const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
   },
+  // The last card of a short row and the empty space after it.
+  rowEnd: {
+    flex: 1,
+    alignItems: 'flex-start',
+  },
   title: {
     marginBottom: spacing.md,
   },

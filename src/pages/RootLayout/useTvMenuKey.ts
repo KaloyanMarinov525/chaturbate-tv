@@ -1,6 +1,8 @@
 import { usePathname } from 'expo-router';
 import { useEffect } from 'react';
-import { Platform, TVEventControl } from 'react-native';
+import { TVEventControl } from 'react-native';
+
+import { IS_TVOS } from '@/theme/platform.constants';
 
 import { HOME_PATH } from './useTvMenuKey.constants';
 
@@ -15,7 +17,7 @@ export function useTvMenuKey(): void {
   const isAboveHome = usePathname() !== HOME_PATH;
 
   useEffect(() => {
-    if (Platform.OS !== 'ios' || !Platform.isTV || !isAboveHome) {
+    if (!IS_TVOS || !isAboveHome) {
       return;
     }
 

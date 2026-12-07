@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { colors, radii, spacing, tvSafeArea } from '@/theme/theme';
+import { colors, radii, scaleSize, spacing, tvSafeArea } from '@/theme/theme';
 
 export const styles = StyleSheet.create({
   toast: {
@@ -11,7 +11,7 @@ export const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     borderRadius: radii.pill,
     backgroundColor: colors.surfaceRaised,
-    borderWidth: 1,
+    borderWidth: scaleSize(1),
     borderColor: colors.border,
   },
 });

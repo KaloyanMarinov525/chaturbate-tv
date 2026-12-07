@@ -1,7 +1,8 @@
 import { useCallback, useImperativeHandle, useRef } from 'react';
-import { FlatList, View } from 'react-native';
+import { FlatList } from 'react-native';
 
 import { AppText } from '@/components/atoms/AppText';
+import { FocusRow } from '@/components/atoms/FocusRow';
 import { RoomCard } from '@/components/molecules/RoomCard';
 import { useFavouriteUsernames } from '@/features/library/hooks/useLibrary';
 import { useCardGridLayout } from '@/features/rooms/hooks/useCardGridLayout';
@@ -84,7 +85,7 @@ export const LibraryRow = ({
   );
 
   return (
-    <View style={styles.section}>
+    <FocusRow style={styles.section}>
       <AppText variant="heading" style={styles.title}>
         {title} <AppText tone="muted">· {countText}</AppText>
       </AppText>
@@ -106,6 +107,6 @@ export const LibraryRow = ({
         removeClippedSubviews={false}
         extraData={preferredFocusIndex}
       />
-    </View>
+    </FocusRow>
   );
 };

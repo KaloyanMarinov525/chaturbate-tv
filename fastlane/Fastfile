@@ -228,11 +228,10 @@ def open_simulator_window
 end
 
 platform :ios do
-  desc "Build the tvOS app for the Apple TV simulator into dist/ (option: clean:false)"
-  lane :release do |options|
+  desc "Build the tvOS app for the Apple TV simulator into dist/"
+  lane :release do
     require_mac
 
-    should_clean = options.fetch(:clean, true).to_s != "false"
     is_demo_build = demo_build?
     derived_data = File.join(IOS_DIR, "DerivedData")
 
@@ -244,7 +243,7 @@ platform :ios do
       ENV["NODE_ENV"] = "production"
 
       Dir.chdir(PROJECT_ROOT) do
-        sh("npx expo prebuild --platform ios#{should_clean ? ' --clean' : ''}")
+        sh("npx expo prebuild --platform ios --clean")
       end
     end
 

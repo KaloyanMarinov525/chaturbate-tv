@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { spacing } from '@/theme/theme';
+import { scaleSize, spacing } from '@/theme/theme';
 
 export const styles = StyleSheet.create({
   container: {
@@ -21,7 +21,7 @@ export const styles = StyleSheet.create({
   },
   message: {
     textAlign: 'center',
-    maxWidth: 560,
+    maxWidth: scaleSize(560),
   },
   actions: {
     flexDirection: 'row',
@@ -31,6 +31,6 @@ export const styles = StyleSheet.create({
   actionsColumn: {
     flexDirection: 'column',
     alignItems: 'stretch',
-    minWidth: 220,
+    minWidth: scaleSize(220),
   },
 });

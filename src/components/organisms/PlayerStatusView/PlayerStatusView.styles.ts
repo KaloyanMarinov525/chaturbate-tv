@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 import { PLAYER_OVERLAY_PANEL_HEIGHT } from '@/components/organisms/PlayerOverlay';
-import { colors, radii, spacing } from '@/theme/theme';
+import { colors, radii, scaleSize, spacing } from '@/theme/theme';
 
 export const styles = StyleSheet.create({
   centered: {
@@ -25,6 +25,6 @@ export const styles = StyleSheet.create({
   problemCard: {
     borderRadius: radii.lg,
     backgroundColor: colors.scrim,
-    maxWidth: 620,
+    maxWidth: scaleSize(620),
   },
 });
