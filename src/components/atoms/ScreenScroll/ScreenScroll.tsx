@@ -6,6 +6,7 @@ import {
   FOCUS_EDGE_SPACE,
   NO_ITEMS,
   SCROLL_SAMPLE_INTERVAL_MS,
+  SNAP_TO_ALIGNMENT,
   SNAP_TO_TOP_DISTANCE,
   TOP_MARGIN_WHEN_SCROLLING,
 } from './ScreenScroll.constants';
@@ -68,6 +69,7 @@ export const ScreenScroll = ({ ref, children }: ScreenScrollProps) => {
       removeClippedSubviews={false}
       showsVerticalScrollIndicator={false}
       fadingEdgeLength={FOCUS_EDGE_SPACE}
+      snapToAlignment={SNAP_TO_ALIGNMENT}
       onScroll={handleScroll}
       scrollEventThrottle={SCROLL_SAMPLE_INTERVAL_MS}
     />

@@ -1,3 +1,4 @@
+import { IS_TVOS } from '@/theme/platform.constants';
 import { scaleSize, tvSafeArea } from '@/theme/theme';
 
 /** ScreenScroll has no items of its own: its sections are the list's footer. */
@@ -13,6 +14,14 @@ export const TOP_MARGIN_WHEN_SCROLLING = scaleSize(24);
  * card is cut off. `start: 0` draws no fade at the top; the bottom edge gets a soft fade.
  */
 export const FOCUS_EDGE_SPACE = { start: 0, end: scaleSize(32) };
+
+/**
+ * Keeps focus on a card while Up or Down is held. By default Android scrolls on even when the next
+ * row is not rendered yet, and takes focus away from the card once it is off screen: the remote then
+ * has nothing selected. With 'item' it only scrolls to a card that takes focus, so focus waits on
+ * the last row until more are rendered. (Nothing snaps: no card sets `scrollSnapAlign`.)
+ */
+export const SNAP_TO_ALIGNMENT = IS_TVOS ? undefined : 'item';
 
 export const SCROLL_SAMPLE_INTERVAL_MS = 100;
 

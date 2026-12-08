@@ -15,6 +15,8 @@ export interface RoomCardProps {
    */
   liveStatus?: LiveStatus;
   hasTVPreferredFocus?: boolean;
+  /** Up leaves focus on this card, e.g. while the row above it is not rendered yet. */
+  blocksFocusUp?: boolean;
   onPress: RoomCardCallback;
   onLongPress?: RoomCardCallback;
   onFocus?: RoomCardCallback;

@@ -90,6 +90,12 @@ scrolling of its own and must be inside a `ScreenScroll`, never a `ScrollView` (
 every one of the thousands of rooms). The page scrolls to a card with
 `scrollToPosition(grid.getItemTop(index))`.
 
+While Up or Down is held, focus moves faster than rows are rendered. On Android it then waits on the
+last rendered row: `ScreenScroll` never scrolls without moving focus (`snapToAlignment="item"`), and
+the first row below a gap keeps Up to itself (`useStartsAfterGap`, `RoomCard`'s `blocksFocusUp`), or
+focus would jump over the gap to the top of the screen. Keep both when changing the grid, and test
+by holding the key with thousands of rooms; the demo data has too few to show it.
+
 Components and hooks read shared data themselves instead of having it passed down:
 
 - The room snapshot: Home alone calls `useRoomsSnapshotRefresh(autoRefresh)` to keep it loaded

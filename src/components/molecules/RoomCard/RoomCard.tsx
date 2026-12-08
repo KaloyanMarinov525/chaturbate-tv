@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
-import { memo, useCallback } from 'react';
-import { Pressable, View } from 'react-native';
+import { memo, useCallback, useState } from 'react';
+import { findNodeHandle, Pressable, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { AppText } from '@/components/atoms/AppText';
@@ -16,6 +16,7 @@ import { styles } from './RoomCard.styles';
 import type { RoomCardProps } from './RoomCard.types';
 import type { LiveStatus } from '@/features/rooms/model/liveStatus.types';
 import type { Room } from '@/features/rooms/model/room.types';
+import type { ComponentRef } from 'react';
 
 const RoomCardComponent = ({
   room,
@@ -24,14 +25,24 @@ const RoomCardComponent = ({
   isFavourite = false,
   liveStatus = 'live',
   hasTVPreferredFocus = false,
+  blocksFocusUp = false,
   onPress,
   onLongPress,
   onFocus,
   onBlur,
 }: RoomCardProps) => {
   const { isFocused, animatedStyle, handleFocus, handleBlur } = useFocusScale();
+  const [focusUpTarget, setFocusUpTarget] = useState<number>();
   const thumbnailHeight = Math.round(width / roomCardLayout.thumbnailAspectRatio);
   const isOffline = liveStatus === 'offline';
+
+  // A card that is its own next card upwards keeps focus when Up is pressed.
+  const cardRef = useCallback(
+    (card: ComponentRef<typeof Pressable> | null) => {
+      setFocusUpTarget(blocksFocusUp ? (findNodeHandle(card) ?? undefined) : undefined);
+    },
+    [blocksFocusUp],
+  );
 
   const handlePress = useCallback(() => {
     onPress(room, index);
@@ -53,12 +64,14 @@ const RoomCardComponent = ({
 
   return (
     <Pressable
+      ref={cardRef}
       onPress={handlePress}
       onLongPress={onLongPress ? handleLongPress : undefined}
       delayLongPress={LONG_PRESS_DELAY_MS}
       onFocus={handleCardFocus}
       onBlur={handleCardBlur}
       hasTVPreferredFocus={hasTVPreferredFocus}
+      nextFocusUp={focusUpTarget}
       accessibilityRole="button"
       accessibilityLabel={describeCard(room, liveStatus, isFavourite)}
     >
