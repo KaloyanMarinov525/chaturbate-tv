@@ -103,8 +103,8 @@ Components and hooks read shared data themselves instead of having it passed dow
   downloads on its own, `refetch` for Retry/Refresh). Lookups by username use `useRoomIndex()`.
 - Home's filters: the `roomFilters` slice; `useVisibleRooms()` and `useFilterTags()` read
   memoised selectors, so reading them in several places costs nothing.
-- Favourites and recents: `useLibraryRooms(listId)`, `useLibraryEntries(listId)`,
-  `useFavouriteUsernames()`, `useToggleFavouriteRoom()`.
+- Favourites: `useFavouriteRooms()`, `useFavouriteUsernames()`, `useToggleFavouriteRoom()`. Recents:
+  `useRecentRooms()`.
 - Layout and navigation: `useCardGridLayout()`, `useOpenRoom()`, `useRouter()`.
 
 A page passes only what it owns: focus coordination between its lists (`useInitialListFocus`),
@@ -129,11 +129,17 @@ the levels below it. The lowest level is generic code that knows nothing about t
 rooms, the feed or the store belongs in a feature. The Redux store (`src/store/`, see below) sits
 above the features and is wired in by `AppProviders`.
 
+`favourites` and `recents` are separate features that never import each other. Each owns its slice,
+limit and rules; what both need (the `SavedRoom` type, reading and writing a list, live status) is
+in `src/features/rooms/model/savedRoom*.ts`. On Home, `FavouritesSection` and `RecentsSection` read
+their own rooms and share `SavedRoomsSection`.
+
 ## State: Redux Toolkit
 
 - One store, built in `src/store`: `rootReducer.ts` combines the feature slices and
-  `roomsApi` with `combineSlices`; `createAppStore({ libraryStorage, roomsDataSource })` builds it
-  (tests build their own with memory storage and a fake feed); `appStore.ts` is the app's instance.
+  `roomsApi` with `combineSlices`; `createAppStore({ savedRoomsStorage, roomsDataSource })` builds
+  it (tests build their own with memory storage and a fake feed); `appStore.ts` is the app's
+  instance.
 - Slices live in their features (`src/features/<feature>/store/`); `src/store` only combines and
   configures them. Features, components and pages import just `@/store/hooks` and
   `@/store/store.types` from it; only `AppProviders` uses the store itself (ESLint enforces both).
@@ -149,8 +155,9 @@ above the features and is wired in by `AppProviders`.
   stale time, cache lifetime, retries) in `roomsApi.constants.ts`. The data source comes in
   through the store's thunk `extra`. Errors are stored as plain `FeedErrorData`, never class
   instances, so the state stays serializable.
-- Side effects that follow state live in listener middleware (`src/store/listeners.ts`): the
-  library is saved to MMKV when it changes and refreshed from every new snapshot. `appFocus.ts`
+- Side effects that follow state live in listener middleware (`src/store/listeners.ts`): favourites
+  and recents are each saved to MMKV when they change and refreshed from every new snapshot. Their
+  MMKV instance is still called `library`, and must be, or everyone's lists are lost. `appFocus.ts`
   maps the app's foreground state onto RTK Query focus (polling pauses in the background).
 - The dev-only immutability and serializability checks skip the snapshot (`store.ts`): the RTK
   Query cache and the action that delivers it (`payload.rooms`). It holds thousands of rooms,

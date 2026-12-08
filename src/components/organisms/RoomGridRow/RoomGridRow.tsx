@@ -2,7 +2,7 @@ import { View } from 'react-native';
 
 import { FocusRow } from '@/components/atoms/FocusRow';
 import { RoomCard } from '@/components/molecules/RoomCard';
-import { useFavouriteUsernames } from '@/features/library/hooks/useLibrary';
+import { useFavouriteUsernames } from '@/features/favourites/hooks/useFavouriteUsernames';
 import { useCardGridLayout } from '@/features/rooms/hooks/useCardGridLayout';
 import { useStartsAfterGap } from '@/features/rooms/hooks/useStartsAfterGap';
 import { IS_TVOS } from '@/theme/platform.constants';

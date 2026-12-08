@@ -5,7 +5,7 @@ import { ScreenScroll } from '@/components/atoms/ScreenScroll';
 import { SectionTitle } from '@/components/molecules/SectionTitle';
 import { RoomGrid } from '@/components/organisms/RoomGrid';
 import { SearchPlaceholder } from '@/components/organisms/SearchPlaceholder';
-import { useToggleFavouriteRoom } from '@/features/library/hooks/useLibrary';
+import { useToggleFavouriteRoom } from '@/features/favourites/hooks/useToggleFavouriteRoom';
 import { useOpenRoom } from '@/features/player/hooks/useOpenRoom';
 import { useGridScroll } from '@/features/rooms/hooks/useGridScroll';
 import { useListFocusRestore } from '@/features/rooms/hooks/useListFocusRestore';

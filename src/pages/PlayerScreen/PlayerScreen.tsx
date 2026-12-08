@@ -8,9 +8,10 @@ import { PlayerStage } from '@/components/organisms/PlayerStage';
 import { PlayerStatusView } from '@/components/organisms/PlayerStatusView';
 import { useOverlayVisibility } from '@/features/player/hooks/useOverlayVisibility';
 import { usePlaybackState } from '@/features/player/hooks/usePlaybackState';
-import { usePlayerLibrary } from '@/features/player/hooks/usePlayerLibrary';
+import { usePlayerFavourite } from '@/features/player/hooks/usePlayerFavourite';
 import { usePlayerRemote } from '@/features/player/hooks/usePlayerRemote';
 import { useQueuePosition } from '@/features/player/hooks/useQueuePosition';
+import { useRecordRecent } from '@/features/player/hooks/useRecordRecent';
 import { useResolvedStream } from '@/features/player/hooks/useResolvedStream';
 import { useRoomDetails } from '@/features/player/hooks/useRoomDetails';
 import { derivePlayerStatus } from '@/features/player/model/playerStatus';
@@ -48,14 +49,16 @@ export const PlayerScreen = ({ username }: PlayerScreenProps) => {
   });
   const isShowingProblem = status?.kind === 'problem';
   const isPlaying = hlsUrl !== null && playback.hasFirstFrame && playback.failure === null;
-  const library = usePlayerLibrary({
+  const { isFavourite, toggleFavourite } = usePlayerFavourite(username);
+  const { isVisible: isOverlayVisible, reveal: revealOverlay } = useOverlayVisibility(
+    status?.kind === 'connecting' || isShowingProblem,
+  );
+
+  useRecordRecent({
     username,
     hasStartedPlaying: isPlaying,
     playbackKey: stream.requestKey,
   });
-  const { isVisible: isOverlayVisible, reveal: revealOverlay } = useOverlayVisibility(
-    status?.kind === 'connecting' || isShowingProblem,
-  );
 
   const handleZap = useCallback(
     (direction: ZapDirection) => {
@@ -104,7 +107,7 @@ export const PlayerScreen = ({ username }: PlayerScreenProps) => {
         accessibilityLabel={`Playing ${username}`}
         hasTVPreferredFocus={!isShowingProblem}
         onPress={revealOverlay}
-        onLongPress={library.toggleFavourite}
+        onLongPress={toggleFavourite}
       />
 
       <PlayerOverlay
@@ -113,7 +116,7 @@ export const PlayerScreen = ({ username }: PlayerScreenProps) => {
         room={room}
         queuePosition={queuePosition}
         isPlaying={isPlaying}
-        isFavourite={library.isFavourite}
+        isFavourite={isFavourite}
       />
 
       {status ? (

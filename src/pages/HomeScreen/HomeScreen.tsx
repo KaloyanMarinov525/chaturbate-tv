@@ -4,15 +4,18 @@ import { useCallback, useRef } from 'react';
 import { Screen } from '@/components/atoms/Screen';
 import { ScreenScroll } from '@/components/atoms/ScreenScroll';
 import { SectionTitle } from '@/components/molecules/SectionTitle';
+import { FavouritesSection } from '@/components/organisms/FavouritesSection';
 import { FilterBar } from '@/components/organisms/FilterBar';
 import { HomeGridPlaceholder } from '@/components/organisms/HomeGridPlaceholder';
-import { LibraryRowSection } from '@/components/organisms/LibraryRowSection';
+import { RecentsSection } from '@/components/organisms/RecentsSection';
 import { RoomGrid } from '@/components/organisms/RoomGrid';
+import { useFavouriteRooms } from '@/features/favourites/hooks/useFavouriteRooms';
+import { useToggleFavouriteRoom } from '@/features/favourites/hooks/useToggleFavouriteRoom';
 import { useBackToTop } from '@/features/home/hooks/useBackToTop';
 import { useInitialListFocus } from '@/features/home/hooks/useInitialListFocus';
 import { useVisibleRooms } from '@/features/home/hooks/useVisibleRooms';
-import { useLibraryEntries, useToggleFavouriteRoom } from '@/features/library/hooks/useLibrary';
 import { useOpenRoom } from '@/features/player/hooks/useOpenRoom';
+import { useRecentRooms } from '@/features/recents/hooks/useRecentRooms';
 import { useGridScroll } from '@/features/rooms/hooks/useGridScroll';
 import { useListFocusRestore } from '@/features/rooms/hooks/useListFocusRestore';
 import { useRoomsSnapshotRefresh } from '@/features/rooms/hooks/useRoomsSnapshotRefresh';
@@ -32,8 +35,8 @@ export const HomeScreen = () => {
   useRoomsSnapshotRefresh(isScreenFocused);
 
   const { visibleRooms, visibleUsernames } = useVisibleRooms();
-  const favouriteCount = useLibraryEntries('favourites').length;
-  const recentCount = useLibraryEntries('recents').length;
+  const favouriteCount = useFavouriteRooms().length;
+  const recentCount = useRecentRooms().length;
   const scrollRef = useRef<ScreenScrollHandle>(null);
   const { handleGridLayout, scrollToGridItem } = useGridScroll(scrollRef);
   const openRoom = useOpenRoom();
@@ -79,18 +82,14 @@ export const HomeScreen = () => {
   return (
     <Screen>
       <ScreenScroll ref={scrollRef}>
-        <LibraryRowSection
-          listId="favourites"
-          title="Favourites"
+        <FavouritesSection
           wantsInitialFocus={initialListId === 'favourites'}
           onCardFocus={markCardFocused}
           onRequestFocusElsewhere={rearmInitialFocus}
           onRowFocus={revealSection}
         />
 
-        <LibraryRowSection
-          listId="recents"
-          title="Recently watched"
+        <RecentsSection
           wantsInitialFocus={initialListId === 'recents'}
           onCardFocus={markCardFocused}
           onRequestFocusElsewhere={rearmInitialFocus}

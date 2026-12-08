@@ -1,19 +1,19 @@
+import { selectFavouriteRooms } from '@/features/favourites/store/favouritesSelectors';
+import { selectFavourites } from '@/features/favourites/store/favouritesSlice';
+import { toggleFavouriteWithToast } from '@/features/favourites/store/favouritesThunks';
 import { selectVisibleUsernames } from '@/features/home/store/homeSelectors';
 import { genderChanged } from '@/features/home/store/roomFiltersSlice';
-import { encodeLibraryDocument } from '@/features/library/model/libraryLists';
-import { loadLibraryState } from '@/features/library/store/libraryPersistence';
-import { selectLibraryRooms } from '@/features/library/store/librarySelectors';
-import { selectLibraryEntries } from '@/features/library/store/librarySlice';
-import { toggleFavourite } from '@/features/library/store/libraryThunks';
 import { selectQueuePosition } from '@/features/player/store/playbackSessionSelectors';
 import { sessionStarted } from '@/features/player/store/playbackSessionSlice';
 import {
   consumeFocusRestoreTarget,
   zapInSession,
 } from '@/features/player/store/playbackSessionThunks';
+import { recentRecorded, selectRecents } from '@/features/recents/store/recentsSlice';
 import { FeedError } from '@/features/rooms/api/feedError';
 import { roomsApi } from '@/features/rooms/api/roomsApi';
 import { createTestRoom, createTestSnapshot } from '@/features/rooms/model/room.fixtures';
+import { decodeSavedRooms, encodeSavedRooms } from '@/features/rooms/model/savedRoomList';
 import { selectRoomIndex } from '@/features/rooms/store/roomsSelectors';
 import { selectCurrentToast } from '@/features/toast/store/toastSlice';
 import { createMemoryKeyValueStore } from '@/services/storage/keyValueStore';
@@ -21,25 +21,25 @@ import { createMemoryKeyValueStore } from '@/services/storage/keyValueStore';
 import { createAppStore } from './store';
 
 import type { AppStore } from './store.types';
-import type { LibraryEntry } from '@/features/library/model/libraryEntry.types';
 import type { RoomsDataSource } from '@/features/rooms/api/roomsDataSource.types';
 import type { RoomsSnapshot } from '@/features/rooms/model/room.types';
+import type { SavedRoom } from '@/features/rooms/model/savedRoom.types';
 import type { KeyValueStore } from '@/services/storage/keyValueStore.types';
 
 const ALICE = createTestRoom({ username: 'alice', gender: 'female', thumbnailUrl: 'fresh.jpg' });
 const CARL = createTestRoom({ username: 'carl', gender: 'male' });
 const SNAPSHOT: RoomsSnapshot = { ...createTestSnapshot(0), rooms: [ALICE, CARL], totalCount: 2 };
-const SAVED_ALICE: LibraryEntry = { username: 'alice', thumbnailUrl: 'old.jpg', savedAt: 1 };
-const BRAVO: LibraryEntry = { username: 'bravo', thumbnailUrl: '', savedAt: 2 };
+const SAVED_ALICE: SavedRoom = { username: 'alice', thumbnailUrl: 'old.jpg', savedAt: 1 };
+const BRAVO: SavedRoom = { username: 'bravo', thumbnailUrl: '', savedAt: 2 };
 
 const stores: AppStore[] = [];
 
 function createStore(
-  libraryStorage: KeyValueStore,
+  savedRoomsStorage: KeyValueStore,
   fetchSnapshot: RoomsDataSource['fetchSnapshot'] = () => Promise.resolve(SNAPSHOT),
 ): AppStore {
   const store = createAppStore({
-    libraryStorage,
+    savedRoomsStorage,
     roomsDataSource: { mode: 'fixtures', fetchSnapshot },
   });
 
@@ -61,21 +61,33 @@ afterEach(() => {
 });
 
 describe('createAppStore', () => {
-  it('starts with the saved library and saves changes back, with a toast', () => {
+  it('starts with the saved favourites and saves changes back, with a toast', () => {
     const storage = createMemoryKeyValueStore({
-      favourites: encodeLibraryDocument([SAVED_ALICE]),
+      favourites: encodeSavedRooms([SAVED_ALICE]),
     });
     const store = createStore(storage);
 
-    expect(selectLibraryEntries(store.getState(), 'favourites')).toEqual([SAVED_ALICE]);
-    expect(store.dispatch(toggleFavourite(BRAVO))).toBe(true);
-    expect(loadLibraryState(storage).favourites).toEqual([BRAVO, SAVED_ALICE]);
+    expect(selectFavourites(store.getState())).toEqual([SAVED_ALICE]);
+    expect(store.dispatch(toggleFavouriteWithToast(BRAVO))).toBe(true);
+    expect(decodeSavedRooms(storage.getString('favourites'))).toEqual([BRAVO, SAVED_ALICE]);
     expect(selectCurrentToast(store.getState())?.text).toContain('bravo added to favourites');
+  });
+
+  it('saves recents apart from favourites, writing only the list that changed', () => {
+    const storage = createMemoryKeyValueStore({ recents: encodeSavedRooms([SAVED_ALICE]) });
+    const setString = jest.spyOn(storage, 'setString');
+    const store = createStore(storage);
+
+    store.dispatch(recentRecorded(BRAVO));
+
+    expect(selectRecents(store.getState())).toEqual([BRAVO, SAVED_ALICE]);
+    expect(selectFavourites(store.getState())).toEqual([]);
+    expect(setString.mock.calls).toEqual([['recents', encodeSavedRooms([BRAVO, SAVED_ALICE])]]);
   });
 
   it('serves the snapshot to the selectors and refreshes saved thumbnails from it', async () => {
     const storage = createMemoryKeyValueStore({
-      favourites: encodeLibraryDocument([SAVED_ALICE]),
+      favourites: encodeSavedRooms([SAVED_ALICE]),
     });
     const store = createStore(storage);
 
@@ -86,8 +98,8 @@ describe('createAppStore', () => {
 
     expect(selectVisibleUsernames(store.getState())).toEqual(['carl']);
     expect(selectRoomIndex(store.getState())?.get('alice')).toBe(ALICE);
-    expect(selectLibraryRooms(store.getState(), 'favourites')[0]?.liveStatus).toBe('live');
-    expect(loadLibraryState(storage).favourites[0]?.thumbnailUrl).toBe('fresh.jpg');
+    expect(selectFavouriteRooms(store.getState())[0]?.liveStatus).toBe('live');
+    expect(decodeSavedRooms(storage.getString('favourites'))[0]?.thumbnailUrl).toBe('fresh.jpg');
   });
 
   it('keeps a missing campaign code as plain error data, without retrying', async () => {

@@ -1,7 +1,9 @@
 import { configureStore, createListenerMiddleware } from '@reduxjs/toolkit';
 
-import { loadLibraryState } from '@/features/library/store/libraryPersistence';
+import { FAVOURITES_STORAGE_KEY } from '@/features/favourites/store/favouritesSlice.constants';
+import { RECENTS_STORAGE_KEY } from '@/features/recents/store/recentsSlice.constants';
 import { roomsApi } from '@/features/rooms/api/roomsApi';
+import { decodeSavedRooms } from '@/features/rooms/model/savedRoomList';
 
 import { startAppListeners } from './listeners';
 import { rootReducer } from './rootReducer';
@@ -10,7 +12,7 @@ import type { AppDispatch, AppExtra, CreateAppStoreOptions, RootState } from './
 
 /** Builds the app's Redux store; the app makes one (appStore), tests make their own. */
 export function createAppStore({
-  libraryStorage,
+  savedRoomsStorage,
   roomsDataSource,
   devToolsEnhancer,
 }: CreateAppStoreOptions) {
@@ -19,7 +21,10 @@ export function createAppStore({
 
   const store = configureStore({
     reducer: rootReducer,
-    preloadedState: { library: loadLibraryState(libraryStorage) },
+    preloadedState: {
+      favourites: decodeSavedRooms(savedRoomsStorage.getString(FAVOURITES_STORAGE_KEY)),
+      recents: decodeSavedRooms(savedRoomsStorage.getString(RECENTS_STORAGE_KEY)),
+    },
     middleware: (getDefaultMiddleware) =>
       getDefaultMiddleware({
         thunk: { extraArgument: extra },
@@ -44,7 +49,7 @@ export function createAppStore({
 
   startAppListeners(
     listenerMiddleware.startListening.withTypes<RootState, AppDispatch, AppExtra>(),
-    libraryStorage,
+    savedRoomsStorage,
   );
 
   return store;

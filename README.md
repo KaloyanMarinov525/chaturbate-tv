@@ -217,16 +217,19 @@ UI (Atomic Design, one folder per component):
 src/components/atoms/         Screen, ScreenScroll, AppText, FocusableButton, FocusRow, Badge,
                               Skeleton, SearchField, VideoSurface
 src/components/molecules/     RoomCard, KeyHint, SectionTitle, TagChipRow, StateView
-src/components/organisms/     Header, RoomGrid, LibraryRow, FilterBar, PlayerOverlay, ToastHost
+src/components/organisms/     Header, RoomGrid, FavouritesSection, RecentsSection, FilterBar,
+                              PlayerOverlay, ToastHost
 src/pages/                    HomeScreen, SearchScreen, PlayerScreen (layout, data, navigation),
                               CrashScreen (shown in place of a screen that throws)
 src/layouts/                  RootLayout: the frame around every page (stack, toasts, tvOS Menu key)
 
 Logic (no UI):
-src/features/rooms/           Feed client + schema, RTK Query snapshot API, room model, grid focus
+src/features/rooms/           Feed client + schema, RTK Query snapshot API, room and saved-room
+                              models, grid focus
 src/features/home/            Filters slice, visible rooms and filter tags, Back-to-top, initial focus
 src/features/player/          Stream lookup, playback state, remote handling, playback session slice
-src/features/library/         Favourites + recently watched (slice, saved to MMKV as versioned JSON)
+src/features/favourites/      Favourites slice and toggle (saved to MMKV as versioned JSON)
+src/features/recents/         Recently watched slice (saved the same way)
 src/features/search/          Username/tag search
 src/features/toast/           Toast slice
 ```

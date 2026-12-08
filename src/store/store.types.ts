@@ -26,7 +26,8 @@ export type AppStartListening = TypedStartListening<RootState, AppDispatch, AppE
 
 /** The store's outside world, injected so tests can use memory storage and a fake feed. */
 export interface CreateAppStoreOptions {
-  libraryStorage: KeyValueStore;
+  /** Holds the favourites and recents. */
+  savedRoomsStorage: KeyValueStore;
   roomsDataSource: RoomsDataSource;
   /** Connects Redux DevTools; left out in tests. */
   devToolsEnhancer?: StoreEnhancer;
