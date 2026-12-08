@@ -87,8 +87,8 @@ Everything that scrolls is laid out by the page as siblings inside one `ScreenSc
 shelves, filters, `SectionTitle` and `RoomGrid`. `RoomGrid` only shows rooms as a grid of cards; what
 sits above it, and what replaces it when there are no rooms, is the page's. `RoomGrid` has no
 scrolling of its own and must be inside a `ScreenScroll`, never a `ScrollView` (which would render
-every one of the thousands of rooms). The page scrolls to a card with
-`scrollToPosition(grid.getItemTop(index))`.
+every one of the thousands of rooms). The page scrolls to a card with `useGridScroll(scrollRef)`: it
+passes `handleGridLayout` to the grid's `onLayout` and calls `scrollToGridItem(index)`.
 
 While Up or Down is held, focus moves faster than rows are rendered. On Android it then waits on the
 last rendered row: `ScreenScroll` never scrolls without moving focus (`snapToAlignment="item"`), and

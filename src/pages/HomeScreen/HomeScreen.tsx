@@ -13,13 +13,13 @@ import { useInitialListFocus } from '@/features/home/hooks/useInitialListFocus';
 import { useVisibleRooms } from '@/features/home/hooks/useVisibleRooms';
 import { useLibraryEntries, useToggleFavouriteRoom } from '@/features/library/hooks/useLibrary';
 import { useOpenRoom } from '@/features/player/hooks/useOpenRoom';
+import { useGridScroll } from '@/features/rooms/hooks/useGridScroll';
 import { useListFocusRestore } from '@/features/rooms/hooks/useListFocusRestore';
 import { useRoomsSnapshotRefresh } from '@/features/rooms/hooks/useRoomsSnapshotRefresh';
 
 import { useHomeHeader } from './useHomeHeader';
 
 import type { ScreenScrollHandle } from '@/components/atoms/ScreenScroll';
-import type { RoomGridHandle } from '@/components/organisms/RoomGrid';
 import type { Room } from '@/features/rooms/model/room.types';
 
 /**
@@ -35,7 +35,7 @@ export const HomeScreen = () => {
   const favouriteCount = useLibraryEntries('favourites').length;
   const recentCount = useLibraryEntries('recents').length;
   const scrollRef = useRef<ScreenScrollHandle>(null);
-  const gridRef = useRef<RoomGridHandle>(null);
+  const { handleGridLayout, scrollToGridItem } = useGridScroll(scrollRef);
   const openRoom = useOpenRoom();
   const toggleFavouriteRoom = useToggleFavouriteRoom();
   const { initialListId, wantsFallbackFocus, markCardFocused, rearmInitialFocus } =
@@ -44,12 +44,6 @@ export const HomeScreen = () => {
       { listId: 'recents', count: recentCount },
       { listId: 'grid', count: visibleRooms.length },
     ]);
-
-  const scrollToGridItem = useCallback((index: number) => {
-    if (gridRef.current) {
-      scrollRef.current?.scrollToPosition(gridRef.current.getItemTop(index));
-    }
-  }, []);
 
   const gridFocus = useListFocusRestore({
     listId: 'grid',
@@ -114,13 +108,13 @@ export const HomeScreen = () => {
             />
 
             <RoomGrid
-              ref={gridRef}
               rooms={visibleRooms}
               preferredFocusIndex={gridFocus.preferredFocusIndex}
               onRoomPress={handleGridRoomPress}
               onRoomLongPress={toggleFavouriteRoom}
               onRoomFocus={gridFocus.handleRoomFocus}
               onRoomBlur={gridFocus.handleRoomBlur}
+              onLayout={handleGridLayout}
             />
           </>
         ) : (

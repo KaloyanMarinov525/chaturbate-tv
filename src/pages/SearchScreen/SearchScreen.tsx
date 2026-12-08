@@ -7,13 +7,13 @@ import { RoomGrid } from '@/components/organisms/RoomGrid';
 import { SearchPlaceholder } from '@/components/organisms/SearchPlaceholder';
 import { useToggleFavouriteRoom } from '@/features/library/hooks/useLibrary';
 import { useOpenRoom } from '@/features/player/hooks/useOpenRoom';
+import { useGridScroll } from '@/features/rooms/hooks/useGridScroll';
 import { useListFocusRestore } from '@/features/rooms/hooks/useListFocusRestore';
 import { useRoomSearch } from '@/features/search/hooks/useRoomSearch';
 
 import { useSearchHeader } from './useSearchHeader';
 
 import type { ScreenScrollHandle } from '@/components/atoms/ScreenScroll';
-import type { RoomGridHandle } from '@/components/organisms/RoomGrid';
 import type { Room } from '@/features/rooms/model/room.types';
 
 /**
@@ -24,15 +24,9 @@ export const SearchScreen = () => {
   const [query, setQuery] = useState('');
   const { settledQuery, results, resultUsernames, usernameToOpen } = useRoomSearch(query);
   const scrollRef = useRef<ScreenScrollHandle>(null);
-  const gridRef = useRef<RoomGridHandle>(null);
+  const { handleGridLayout, scrollToGridItem } = useGridScroll(scrollRef);
   const openRoom = useOpenRoom();
   const toggleFavouriteRoom = useToggleFavouriteRoom();
-
-  const scrollToGridItem = useCallback((index: number) => {
-    if (gridRef.current) {
-      scrollRef.current?.scrollToPosition(gridRef.current.getItemTop(index));
-    }
-  }, []);
 
   const { preferredFocusIndex, handleRoomFocus, handleRoomBlur } = useListFocusRestore({
     listId: 'search',
@@ -70,13 +64,13 @@ export const SearchScreen = () => {
             <SectionTitle title="Results" count={results.length} />
 
             <RoomGrid
-              ref={gridRef}
               rooms={results}
               preferredFocusIndex={preferredFocusIndex}
               onRoomPress={handleRoomPress}
               onRoomLongPress={toggleFavouriteRoom}
               onRoomFocus={handleRoomFocus}
               onRoomBlur={handleRoomBlur}
+              onLayout={handleGridLayout}
             />
           </>
         ) : (
