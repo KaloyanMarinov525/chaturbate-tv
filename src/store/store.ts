@@ -9,7 +9,11 @@ import { rootReducer } from './rootReducer';
 import type { AppDispatch, AppExtra, CreateAppStoreOptions, RootState } from './store.types';
 
 /** Builds the app's Redux store; the app makes one (appStore), tests make their own. */
-export function createAppStore({ libraryStorage, roomsDataSource }: CreateAppStoreOptions) {
+export function createAppStore({
+  libraryStorage,
+  roomsDataSource,
+  devToolsEnhancer,
+}: CreateAppStoreOptions) {
   const extra: AppExtra = { roomsDataSource };
   const listenerMiddleware = createListenerMiddleware({ extra });
 
@@ -31,6 +35,11 @@ export function createAppStore({ libraryStorage, roomsDataSource }: CreateAppSto
       })
         .prepend(listenerMiddleware.middleware)
         .concat(roomsApi.middleware),
+    // RTK's own setup looks for the browser extension, which cannot see a TV app.
+    devTools: false,
+    // DevTools goes last, so it records the actions that reach the reducers.
+    enhancers: (getDefaultEnhancers) =>
+      devToolsEnhancer ? getDefaultEnhancers().concat(devToolsEnhancer) : getDefaultEnhancers(),
   });
 
   startAppListeners(

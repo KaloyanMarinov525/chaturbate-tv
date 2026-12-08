@@ -2,7 +2,12 @@ import type { rootReducer } from './rootReducer';
 import type { createAppStore } from './store';
 import type { RoomsDataSource } from '@/features/rooms/api/roomsDataSource.types';
 import type { KeyValueStore } from '@/services/storage/keyValueStore.types';
-import type { ThunkAction, TypedStartListening, UnknownAction } from '@reduxjs/toolkit';
+import type {
+  StoreEnhancer,
+  ThunkAction,
+  TypedStartListening,
+  UnknownAction,
+} from '@reduxjs/toolkit';
 
 export type RootState = ReturnType<typeof rootReducer>;
 
@@ -23,4 +28,6 @@ export type AppStartListening = TypedStartListening<RootState, AppDispatch, AppE
 export interface CreateAppStoreOptions {
   libraryStorage: KeyValueStore;
   roomsDataSource: RoomsDataSource;
+  /** Connects Redux DevTools; left out in tests. */
+  devToolsEnhancer?: StoreEnhancer;
 }
