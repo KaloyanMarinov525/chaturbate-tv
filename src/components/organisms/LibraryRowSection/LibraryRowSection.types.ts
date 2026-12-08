@@ -7,6 +7,6 @@ export interface LibraryRowSectionProps {
   wantsInitialFocus: boolean;
   onCardFocus: () => void;
   onRequestFocusElsewhere: () => void;
-  /** Called with the row's top (dp within the grid header) whenever one of its cards is focused. */
+  /** Called with the row's top (dp within its parent) whenever one of its cards is focused. */
   onRowFocus: (rowTop: number) => void;
 }

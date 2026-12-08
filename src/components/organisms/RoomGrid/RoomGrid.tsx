@@ -1,40 +1,27 @@
-import { useCallback, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import { useCallback, useImperativeHandle, useMemo, useRef } from 'react';
 import { FlatList, View } from 'react-native';
 
 import { FocusRow } from '@/components/atoms/FocusRow';
 import { RoomCard } from '@/components/molecules/RoomCard';
-import { SectionTitle } from '@/components/molecules/SectionTitle';
 import { useFavouriteUsernames } from '@/features/library/hooks/useLibrary';
 import { useCardGridLayout } from '@/features/rooms/hooks/useCardGridLayout';
 import { chunkIntoRows, getRowIndexForItem } from '@/features/rooms/model/gridRows';
 import { IS_TVOS } from '@/theme/platform.constants';
 
-import {
-  CONTENT_PADDING_TOP,
-  FOCUS_EDGE_SPACE,
-  ROW_TOP_MARGIN_WHEN_SCROLLING,
-  SCROLL_SAMPLE_INTERVAL_MS,
-  SNAP_TO_TOP_DISTANCE,
-} from './RoomGrid.constants';
 import { styles } from './RoomGrid.styles';
 
-import type { RoomGridProps } from './RoomGrid.types';
+import type { RoomGridHandle, RoomGridProps } from './RoomGrid.types';
 import type { GridRow } from '@/features/rooms/model/gridRows.types';
 import type { Room } from '@/features/rooms/model/room.types';
-import type {
-  LayoutChangeEvent,
-  ListRenderItemInfo,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-} from 'react-native';
+import type { LayoutChangeEvent, ListRenderItemInfo } from 'react-native';
 
+/**
+ * Rooms as a grid of cards. It does not scroll by itself: place it directly in a ScreenScroll, next
+ * to whatever the screen shows above it, and only the rows near the screen are rendered.
+ */
 export const RoomGrid = ({
   ref,
   rooms,
-  header,
-  title,
-  titleHint,
-  placeholder,
   preferredFocusIndex,
   onRoomPress,
   onRoomLongPress,
@@ -43,60 +30,30 @@ export const RoomGrid = ({
 }: RoomGridProps) => {
   const layout = useCardGridLayout();
   const favouriteUsernames = useFavouriteUsernames();
-  const listRef = useRef<FlatList<GridRow<Room>>>(null);
-  const scrollOffsetRef = useRef(0);
-  const [headerHeight, setHeaderHeight] = useState(0);
+  const gridTopRef = useRef(0);
   const rows = useMemo(() => chunkIntoRows(rooms, layout.columnCount), [layout.columnCount, rooms]);
 
   useImperativeHandle(
     ref,
-    () => ({
-      scrollToItem: (itemIndex) => {
-        const rowIndex = getRowIndexForItem(itemIndex, layout.columnCount);
-        const offset =
-          CONTENT_PADDING_TOP +
-          headerHeight +
-          rowIndex * layout.rowHeight -
-          ROW_TOP_MARGIN_WHEN_SCROLLING;
-
-        listRef.current?.scrollToOffset({ offset: Math.max(0, offset), animated: false });
-      },
-      scrollToTop: () => {
-        listRef.current?.scrollToOffset({ offset: 0, animated: false });
-      },
-      getScrollOffset: () => scrollOffsetRef.current,
-      revealHeaderSection: (sectionTop) => {
-        const sectionOffset = CONTENT_PADDING_TOP + sectionTop - ROW_TOP_MARGIN_WHEN_SCROLLING;
-        const targetOffset = sectionOffset <= SNAP_TO_TOP_DISTANCE ? 0 : sectionOffset;
-
-        if (targetOffset < scrollOffsetRef.current) {
-          listRef.current?.scrollToOffset({ offset: targetOffset, animated: true });
-        }
-      },
+    (): RoomGridHandle => ({
+      getItemTop: (itemIndex) =>
+        gridTopRef.current + getRowIndexForItem(itemIndex, layout.columnCount) * layout.rowHeight,
     }),
-    [headerHeight, layout.columnCount, layout.rowHeight],
+    [layout.columnCount, layout.rowHeight],
   );
 
-  const handleScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    scrollOffsetRef.current = event.nativeEvent.contentOffset.y;
-  }, []);
-
-  const handleHeaderLayout = useCallback((event: LayoutChangeEvent) => {
-    const measuredHeight = Math.round(event.nativeEvent.layout.height);
-
-    setHeaderHeight((previousHeight) =>
-      previousHeight === measuredHeight ? previousHeight : measuredHeight,
-    );
+  const handleLayout = useCallback((event: LayoutChangeEvent) => {
+    gridTopRef.current = event.nativeEvent.layout.y;
   }, []);
 
   // Every row has the same height, so the list never has to measure cells (fast jumps for restore).
   const getItemLayout = useCallback(
     (_: ArrayLike<GridRow<Room>> | null | undefined, rowIndex: number) => ({
       length: layout.rowHeight,
-      offset: CONTENT_PADDING_TOP + headerHeight + layout.rowHeight * rowIndex,
+      offset: layout.rowHeight * rowIndex,
       index: rowIndex,
     }),
-    [headerHeight, layout.rowHeight],
+    [layout.rowHeight],
   );
 
   const renderRow = useCallback(
@@ -145,36 +102,19 @@ export const RoomGrid = ({
     ],
   );
 
-  const listHeader = (
-    <View onLayout={handleHeaderLayout}>
-      {header}
-      {rooms.length > 0 ? (
-        <View style={styles.title}>
-          <SectionTitle title={title} count={rooms.length} hint={titleHint} />
-        </View>
-      ) : null}
-      {placeholder}
-    </View>
-  );
-
   return (
-    <FlatList
-      ref={listRef}
-      data={placeholder ? [] : rows}
-      renderItem={renderRow}
-      keyExtractor={(row) => `row-${row.rowIndex}`}
-      getItemLayout={getItemLayout}
-      ListHeaderComponent={listHeader}
-      contentContainerStyle={styles.content}
-      initialNumToRender={4}
-      maxToRenderPerBatch={4}
-      windowSize={7}
-      removeClippedSubviews={false}
-      showsVerticalScrollIndicator={false}
-      fadingEdgeLength={FOCUS_EDGE_SPACE}
-      onScroll={handleScroll}
-      scrollEventThrottle={SCROLL_SAMPLE_INTERVAL_MS}
-      extraData={preferredFocusIndex}
-    />
+    <View onLayout={handleLayout}>
+      <FlatList
+        data={rows}
+        renderItem={renderRow}
+        keyExtractor={(row) => `row-${row.rowIndex}`}
+        getItemLayout={getItemLayout}
+        initialNumToRender={4}
+        maxToRenderPerBatch={4}
+        windowSize={7}
+        removeClippedSubviews={false}
+        extraData={preferredFocusIndex}
+      />
+    </View>
   );
 };

@@ -80,10 +80,15 @@ fills the screen with the app's background. A page that differs passes `style`, 
 A hook that returns JSX cannot live in `src/features/` (logic never imports UI), so it sits with
 the UI it builds: shared ones in a component folder, screen-specific ones next to their page. A
 screen sets its header bar with `useHeader(headerProps)` from `@/components/organisms/Header`: the
-stack header, fixed above the screen. What should scroll with the rooms (Home's shelves and
-filters) goes in `RoomGrid`'s `header` instead, and `RoomGrid`'s `title` labels the rooms with
-their count. Pages fill these in their own hooks, e.g. `src/pages/HomeScreen/useHomeHeader.tsx`
-and `useHomeGridHeader.tsx`.
+stack header, fixed above the screen. Pages fill it in their own hook, e.g.
+`src/pages/HomeScreen/useHomeHeader.tsx`.
+
+Everything that scrolls is laid out by the page as siblings inside one `ScreenScroll` (atom): Home's
+shelves, filters, `SectionTitle` and `RoomGrid`. `RoomGrid` only shows rooms as a grid of cards; what
+sits above it, and what replaces it when there are no rooms, is the page's. `RoomGrid` has no
+scrolling of its own and must be inside a `ScreenScroll`, never a `ScrollView` (which would render
+every one of the thousands of rooms). The page scrolls to a card with
+`scrollToPosition(grid.getItemTop(index))`.
 
 Components and hooks read shared data themselves instead of having it passed down:
 

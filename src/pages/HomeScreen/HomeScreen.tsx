@@ -2,7 +2,11 @@ import { useIsFocused } from 'expo-router';
 import { useCallback, useRef } from 'react';
 
 import { Screen } from '@/components/atoms/Screen';
+import { ScreenScroll } from '@/components/atoms/ScreenScroll';
+import { SectionTitle } from '@/components/molecules/SectionTitle';
+import { FilterBar } from '@/components/organisms/FilterBar';
 import { HomeGridPlaceholder } from '@/components/organisms/HomeGridPlaceholder';
+import { LibraryRowSection } from '@/components/organisms/LibraryRowSection';
 import { RoomGrid } from '@/components/organisms/RoomGrid';
 import { useBackToTop } from '@/features/home/hooks/useBackToTop';
 import { useInitialListFocus } from '@/features/home/hooks/useInitialListFocus';
@@ -12,9 +16,9 @@ import { useOpenRoom } from '@/features/player/hooks/useOpenRoom';
 import { useListFocusRestore } from '@/features/rooms/hooks/useListFocusRestore';
 import { useRoomsSnapshotRefresh } from '@/features/rooms/hooks/useRoomsSnapshotRefresh';
 
-import { useHomeGridHeader } from './useHomeGridHeader';
 import { useHomeHeader } from './useHomeHeader';
 
+import type { ScreenScrollHandle } from '@/components/atoms/ScreenScroll';
 import type { RoomGridHandle } from '@/components/organisms/RoomGrid';
 import type { Room } from '@/features/rooms/model/room.types';
 
@@ -30,37 +34,44 @@ export const HomeScreen = () => {
   const { visibleRooms, visibleUsernames } = useVisibleRooms();
   const favouriteCount = useLibraryEntries('favourites').length;
   const recentCount = useLibraryEntries('recents').length;
+  const scrollRef = useRef<ScreenScrollHandle>(null);
   const gridRef = useRef<RoomGridHandle>(null);
   const openRoom = useOpenRoom();
   const toggleFavouriteRoom = useToggleFavouriteRoom();
-  const initialFocus = useInitialListFocus([
-    { listId: 'favourites', count: favouriteCount },
-    { listId: 'recents', count: recentCount },
-    { listId: 'grid', count: visibleRooms.length },
-  ]);
-  const { initialListId, wantsFallbackFocus, markCardFocused, rearmInitialFocus } = initialFocus;
+  const { initialListId, wantsFallbackFocus, markCardFocused, rearmInitialFocus } =
+    useInitialListFocus([
+      { listId: 'favourites', count: favouriteCount },
+      { listId: 'recents', count: recentCount },
+      { listId: 'grid', count: visibleRooms.length },
+    ]);
 
-  const scrollGridToItem = useCallback((index: number) => {
-    gridRef.current?.scrollToItem(index);
+  const scrollToGridItem = useCallback((index: number) => {
+    if (gridRef.current) {
+      scrollRef.current?.scrollToPosition(gridRef.current.getItemTop(index));
+    }
   }, []);
 
   const gridFocus = useListFocusRestore({
     listId: 'grid',
     usernames: visibleUsernames,
-    scrollToIndex: scrollGridToItem,
+    scrollToIndex: scrollToGridItem,
     wantsInitialFocus: initialListId === 'grid',
     onCardFocus: markCardFocused,
     onRequestFocusElsewhere: rearmInitialFocus,
   });
 
-  const getGridScrollOffset = useCallback(() => gridRef.current?.getScrollOffset() ?? 0, []);
+  const revealSection = useCallback((sectionTop: number) => {
+    scrollRef.current?.revealSection(sectionTop);
+  }, []);
+
+  const getScrollOffset = useCallback(() => scrollRef.current?.getScrollOffset() ?? 0, []);
 
   const returnToTop = useCallback(() => {
-    gridRef.current?.scrollToTop();
+    scrollRef.current?.scrollToTop();
     rearmInitialFocus();
   }, [rearmInitialFocus]);
 
-  useBackToTop({ getScrollOffset: getGridScrollOffset, returnToTop });
+  useBackToTop({ getScrollOffset, returnToTop });
 
   const handleGridRoomPress = useCallback(
     (_: Room, index: number) => {
@@ -71,25 +82,51 @@ export const HomeScreen = () => {
 
   useHomeHeader(wantsFallbackFocus);
 
-  const gridHeader = useHomeGridHeader({ gridRef, initialFocus });
-
   return (
     <Screen>
-      <RoomGrid
-        ref={gridRef}
-        rooms={visibleRooms}
-        header={gridHeader}
-        title="Live now"
-        titleHint="Hold OK on a room to add or remove a favourite"
-        placeholder={
-          visibleRooms.length === 0 ? <HomeGridPlaceholder wantsFocus={wantsFallbackFocus} /> : null
-        }
-        preferredFocusIndex={gridFocus.preferredFocusIndex}
-        onRoomPress={handleGridRoomPress}
-        onRoomLongPress={toggleFavouriteRoom}
-        onRoomFocus={gridFocus.handleRoomFocus}
-        onRoomBlur={gridFocus.handleRoomBlur}
-      />
+      <ScreenScroll ref={scrollRef}>
+        <LibraryRowSection
+          listId="favourites"
+          title="Favourites"
+          wantsInitialFocus={initialListId === 'favourites'}
+          onCardFocus={markCardFocused}
+          onRequestFocusElsewhere={rearmInitialFocus}
+          onRowFocus={revealSection}
+        />
+
+        <LibraryRowSection
+          listId="recents"
+          title="Recently watched"
+          wantsInitialFocus={initialListId === 'recents'}
+          onCardFocus={markCardFocused}
+          onRequestFocusElsewhere={rearmInitialFocus}
+          onRowFocus={revealSection}
+        />
+
+        <FilterBar />
+
+        {visibleRooms.length > 0 ? (
+          <>
+            <SectionTitle
+              title="Live now"
+              count={visibleRooms.length}
+              hint="Hold OK on a room to add or remove a favourite"
+            />
+
+            <RoomGrid
+              ref={gridRef}
+              rooms={visibleRooms}
+              preferredFocusIndex={gridFocus.preferredFocusIndex}
+              onRoomPress={handleGridRoomPress}
+              onRoomLongPress={toggleFavouriteRoom}
+              onRoomFocus={gridFocus.handleRoomFocus}
+              onRoomBlur={gridFocus.handleRoomBlur}
+            />
+          </>
+        ) : (
+          <HomeGridPlaceholder wantsFocus={wantsFallbackFocus} />
+        )}
+      </ScreenScroll>
     </Screen>
   );
 };

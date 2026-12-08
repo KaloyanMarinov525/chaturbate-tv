@@ -214,8 +214,8 @@ src/app/search.tsx            /search             Search
 src/app/player/[username].tsx /player/<username>  Player (zapping changes the param)
 
 UI (Atomic Design, one folder per component):
-src/components/atoms/         Screen, AppText, FocusableButton, FocusRow, Badge, Skeleton,
-                              SearchField, VideoSurface
+src/components/atoms/         Screen, ScreenScroll, AppText, FocusableButton, FocusRow, Badge,
+                              Skeleton, SearchField, VideoSurface
 src/components/molecules/     RoomCard, KeyHint, SectionTitle, TagChipRow, StateView
 src/components/organisms/     Header, RoomGrid, LibraryRow, FilterBar, PlayerOverlay, ToastHost
 src/pages/                    HomeScreen, SearchScreen, PlayerScreen (layout, data, navigation),

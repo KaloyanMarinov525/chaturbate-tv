@@ -1,6 +1,8 @@
 import { useCallback, useRef, useState } from 'react';
 
 import { Screen } from '@/components/atoms/Screen';
+import { ScreenScroll } from '@/components/atoms/ScreenScroll';
+import { SectionTitle } from '@/components/molecules/SectionTitle';
 import { RoomGrid } from '@/components/organisms/RoomGrid';
 import { SearchPlaceholder } from '@/components/organisms/SearchPlaceholder';
 import { useToggleFavouriteRoom } from '@/features/library/hooks/useLibrary';
@@ -10,6 +12,7 @@ import { useRoomSearch } from '@/features/search/hooks/useRoomSearch';
 
 import { useSearchHeader } from './useSearchHeader';
 
+import type { ScreenScrollHandle } from '@/components/atoms/ScreenScroll';
 import type { RoomGridHandle } from '@/components/organisms/RoomGrid';
 import type { Room } from '@/features/rooms/model/room.types';
 
@@ -20,18 +23,21 @@ import type { Room } from '@/features/rooms/model/room.types';
 export const SearchScreen = () => {
   const [query, setQuery] = useState('');
   const { settledQuery, results, resultUsernames, usernameToOpen } = useRoomSearch(query);
+  const scrollRef = useRef<ScreenScrollHandle>(null);
   const gridRef = useRef<RoomGridHandle>(null);
   const openRoom = useOpenRoom();
   const toggleFavouriteRoom = useToggleFavouriteRoom();
 
-  const scrollGridToItem = useCallback((index: number) => {
-    gridRef.current?.scrollToItem(index);
+  const scrollToGridItem = useCallback((index: number) => {
+    if (gridRef.current) {
+      scrollRef.current?.scrollToPosition(gridRef.current.getItemTop(index));
+    }
   }, []);
 
   const { preferredFocusIndex, handleRoomFocus, handleRoomBlur } = useListFocusRestore({
     listId: 'search',
     usernames: resultUsernames,
-    scrollToIndex: scrollGridToItem,
+    scrollToIndex: scrollToGridItem,
     wantsInitialFocus: false,
   });
 
@@ -58,26 +64,30 @@ export const SearchScreen = () => {
 
   return (
     <Screen>
-      <RoomGrid
-        ref={gridRef}
-        rooms={results}
-        title="Results"
-        placeholder={
-          results.length > 0 ? null : (
-            <SearchPlaceholder
-              settledQuery={settledQuery}
-              resultCount={results.length}
-              usernameToOpen={usernameToOpen}
-              onOpenUsername={handleOpenUsername}
+      <ScreenScroll ref={scrollRef}>
+        {results.length > 0 ? (
+          <>
+            <SectionTitle title="Results" count={results.length} />
+
+            <RoomGrid
+              ref={gridRef}
+              rooms={results}
+              preferredFocusIndex={preferredFocusIndex}
+              onRoomPress={handleRoomPress}
+              onRoomLongPress={toggleFavouriteRoom}
+              onRoomFocus={handleRoomFocus}
+              onRoomBlur={handleRoomBlur}
             />
-          )
-        }
-        preferredFocusIndex={preferredFocusIndex}
-        onRoomPress={handleRoomPress}
-        onRoomLongPress={toggleFavouriteRoom}
-        onRoomFocus={handleRoomFocus}
-        onRoomBlur={handleRoomBlur}
-      />
+          </>
+        ) : (
+          <SearchPlaceholder
+            settledQuery={settledQuery}
+            resultCount={results.length}
+            usernameToOpen={usernameToOpen}
+            onOpenUsername={handleOpenUsername}
+          />
+        )}
+      </ScreenScroll>
     </Screen>
   );
 };
