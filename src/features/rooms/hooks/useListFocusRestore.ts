@@ -5,6 +5,7 @@ import { resolveRestoreIndex } from '@/features/player/model/playbackQueue';
 import { consumeFocusRestoreTarget } from '@/features/player/store/playbackSessionThunks';
 import { resolveFocusAfterResize } from '@/features/rooms/model/listFocus';
 import { useAppDispatch } from '@/store/hooks';
+import { IS_TVOS } from '@/theme/platform.constants';
 
 import type { ListFocusRestore, UseListFocusRestoreOptions } from './useListFocusRestore.types';
 import type { Room } from '@/features/rooms/model/room.types';
@@ -34,6 +35,8 @@ export function useListFocusRestore({
   const focusedIndexRef = useRef<number | null>(null);
   // Card to focus once the screen has finished appearing after the player (see below).
   const pendingRestoreIndexRef = useRef<number | null>(null);
+  // Card that was asked to take focus after the player, until it has.
+  const restoringIndexRef = useRef<number | null>(null);
   const hasScreenAppearedRef = useRef(false);
   const dispatch = useAppDispatch();
 
@@ -62,9 +65,18 @@ export function useListFocusRestore({
 
     pendingRestoreIndexRef.current = null;
 
-    if (restoreIndex !== null) {
-      setFocusRequest(restoreIndex);
+    // Without zapping, the system has already put focus on the right card. A request would then
+    // never be cleared (the card reports no new focus), and would steal focus when the card is
+    // rendered again after scrolling away and back.
+    if (restoreIndex === null || restoreIndex === focusedIndexRef.current) {
+      return;
     }
+
+    // Again: the system's own refocus (see below) may have scrolled back to the room that was
+    // opened. After a long zap the card to focus would then not be rendered, and never take focus.
+    scrollToIndex(restoreIndex);
+    restoringIndexRef.current = restoreIndex;
+    setFocusRequest(restoreIndex);
   });
 
   const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>();
@@ -125,8 +137,18 @@ export function useListFocusRestore({
       focusedIndexRef.current = index;
       onCardFocus?.();
       setFocusRequest((currentRequest) => (currentRequest === index ? null : currentRequest));
+
+      if (restoringIndexRef.current === index) {
+        restoringIndexRef.current = null;
+
+        // A card rendered for the request takes focus before Android has laid it out, so Android
+        // scrolls to the wrong place (the top of the list). By now it has its position.
+        if (!IS_TVOS) {
+          scrollToIndex(index);
+        }
+      }
     },
-    [onCardFocus],
+    [onCardFocus, scrollToIndex],
   );
 
   const handleRoomBlur = useCallback((_: Room, index: number) => {
