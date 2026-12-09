@@ -202,9 +202,9 @@ scripts/                      TV emulator start, dev run, TV asset generation, r
 src/config/env.ts             Environment, validated with t3-env
 src/services/                 streamResolver.ts, HTTP, storage (MMKV), demo fixtures
 src/theme/                    Colours, spacing, overscan-safe margins, glyphs
-src/utils/                    Generic functions: number/time formatting, text cleanup, retry
+src/utils/                    Generic functions: formatting, text cleanup, retry, list shortening
 src/hooks/                    Generic React hooks: the TV focus zoom
-src/store/                    Redux store: combines feature slices + RTK Query, listeners, hooks
+src/store/                    Redux store: feature slices + RTK Query, listeners, hooks, DevTools
 src/providers/                AppProviders: every app-wide provider (Redux store, navigation theme)
 
 Routes (Expo Router; each file maps a URL to a page):
@@ -256,6 +256,10 @@ npm run verify            # typecheck + ESLint + Prettier check + Jest, before c
   streams and special rooms that simulate offline, private and blocked, with no calls to the site.
 - **Debugging:** `j` in the Metro terminal opens React Native DevTools (console, breakpoints,
   React components). Native and player errors: `adb logcat *:E`.
+- **Redux DevTools:** with the dev app running, press `Shift+M` in the Metro terminal and choose
+  `redux-devtools-expo-dev-plugin`. It opens in the browser with every action, the state after it and
+  what changed. Lists are cut to 50 items there (`… 6,001 more`); the app has them all. **Jump** takes
+  the app back to that action, and it stays there until you jump to the last one.
 - **On the real TV:** with the TV connected over Wi-Fi (see "Sideload onto the TV"),
   `npm run android -- --device` lets you pick it. The dev app then loads its JS from Metro on this
   computer, over adb.

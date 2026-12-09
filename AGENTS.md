@@ -122,10 +122,10 @@ Logic lives outside the UI tree and never imports it:
 `src/features/<feature>/{api,model,hooks,store}`, `src/services/`, `src/utils/`, `src/hooks/`,
 `src/theme/`. ESLint (`import/no-restricted-paths`) enforces the direction: a level only imports
 the levels below it. The lowest level is generic code that knows nothing about the app:
-`src/utils/` (plain functions: formatting, text cleanup, retry) and `src/hooks/` (React hooks:
-the focus zoom). They import only libraries and `src/theme/`; anything about rooms, the feed or
-the store belongs in a feature. The Redux store (`src/store/`, see below) sits above the
-features and is wired in by `AppProviders`.
+`src/utils/` (plain functions: formatting, text cleanup, retry, list shortening) and `src/hooks/`
+(React hooks: the focus zoom). They import only libraries and `src/theme/`; anything about
+rooms, the feed or the store belongs in a feature. The Redux store (`src/store/`, see below) sits
+above the features and is wired in by `AppProviders`.
 
 ## State: Redux Toolkit
 
@@ -153,6 +153,9 @@ features and is wired in by `AppProviders`.
 - The dev-only immutability and serializability checks skip the snapshot (`store.ts`): the RTK
   Query cache and the action that delivers it (`payload.rooms`). It holds thousands of rooms,
   costing hundreds of ms per check, and RTK Query only ever replaces it whole.
+- Redux DevTools (`src/store/devTools.ts`) is a dev dependency that only `appStore.ts` passes to
+  `createAppStore`; tests leave it out. It sends the whole state to the browser on every action, so
+  `shortenLists` cuts long lists first. Release bundles contain only the package's empty stand-in.
 - Jest: RTK batches store notifications to the next animation frame, which the React Native preset
   implements as a timer. A test that builds a store uses fake timers and flushes them in
   `afterEach` (see `src/store/store.test.ts`).
