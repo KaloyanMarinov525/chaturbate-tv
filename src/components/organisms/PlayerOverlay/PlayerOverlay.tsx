@@ -15,7 +15,7 @@ import { styles } from './PlayerOverlay.styles';
 import type { PlayerOverlayProps } from './PlayerOverlay.types';
 
 /** Fades the overlay in and out on the UI thread. */
-function useFadeStyle(isVisible: boolean) {
+const useFadeStyle = (isVisible: boolean) => {
   const opacity = useSharedValue(isVisible ? 1 : 0);
 
   useEffect(() => {
@@ -23,7 +23,7 @@ function useFadeStyle(isVisible: boolean) {
   }, [isVisible, opacity]);
 
   return useAnimatedStyle(() => ({ opacity: opacity.get() }));
-}
+};
 
 export const PlayerOverlay = ({
   isVisible,

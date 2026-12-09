@@ -22,7 +22,7 @@ import type {
 } from './onlineRoomsClient.types';
 import type { Room, RoomsSnapshot } from '@/features/rooms/model/room.types';
 
-export function buildFeedPageUrl({ campaignCode, offset, limit }: FeedPageRequest): string {
+export const buildFeedPageUrl = ({ campaignCode, offset, limit }: FeedPageRequest): string => {
   const queryParameters: [string, string][] = [
     ['wm', campaignCode],
     // `request_ip` tells the feed to use the caller's IP, so region-blocked rooms are excluded.
@@ -36,9 +36,9 @@ export function buildFeedPageUrl({ campaignCode, offset, limit }: FeedPageReques
     .join('&');
 
   return `${FEED_ENDPOINT}?${queryString}`;
-}
+};
 
-export function parseFeedPage(json: unknown, fetchedAt: number): ParsedFeedPage {
+export const parseFeedPage = (json: unknown, fetchedAt: number): ParsedFeedPage => {
   const envelope = apiFeedPageSchema.safeParse(json);
 
   if (!envelope.success) {
@@ -69,7 +69,7 @@ export function parseFeedPage(json: unknown, fetchedAt: number): ParsedFeedPage 
     droppedCount,
     totalCount: envelope.data.count,
   };
-}
+};
 
 export const requestJsonOverHttp: RequestJson = async (url, signal) => {
   let response: Response;
@@ -116,12 +116,12 @@ export const requestJsonOverHttp: RequestJson = async (url, signal) => {
  * Reads the whole online-rooms feed, page by page, into one snapshot.
  * Rooms are de-duplicated by username because ordering can shift between page requests.
  */
-export async function fetchOnlineRoomsSnapshot({
+export const fetchOnlineRoomsSnapshot = async ({
   campaignCode,
   signal,
   requestJson = requestJsonOverHttp,
   now = Date.now,
-}: FetchSnapshotOptions): Promise<RoomsSnapshot> {
+}: FetchSnapshotOptions): Promise<RoomsSnapshot> => {
   if (campaignCode.trim().length === 0) {
     throw new FeedError(
       'config-missing',
@@ -162,4 +162,4 @@ export async function fetchOnlineRoomsSnapshot({
     fetchedAt,
     isTruncated: !reachedEnd,
   };
-}
+};

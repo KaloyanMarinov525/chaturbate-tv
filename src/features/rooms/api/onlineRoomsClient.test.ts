@@ -7,11 +7,11 @@ import type { RequestJson } from './onlineRoomsClient.types';
 
 const FIXED_NOW = () => 1_000;
 
-function readOffset(url: string): number {
+const readOffset = (url: string): number => {
   const offsetMatch = /[?&]offset=(\d+)/.exec(url);
 
   return Number(offsetMatch?.[1] ?? Number.NaN);
-}
+};
 
 describe('buildFeedPageUrl', () => {
   it('builds the affiliate feed URL with encoded parameters', () => {

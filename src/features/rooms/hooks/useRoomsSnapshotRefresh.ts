@@ -9,10 +9,10 @@ import {
  * when stale, and polled while `autoRefresh` is on and the app is in the foreground. Everything
  * else reads the result with `useCachedRoomsSnapshot`.
  */
-export function useRoomsSnapshotRefresh(autoRefresh: boolean): void {
+export const useRoomsSnapshotRefresh = (autoRefresh: boolean): void => {
   useGetRoomsSnapshotQuery(undefined, {
     pollingInterval: autoRefresh ? ROOMS_SNAPSHOT_REFRESH_INTERVAL_MS : 0,
     skipPollingIfUnfocused: true,
     refetchOnMountOrArgChange: ROOMS_SNAPSHOT_STALE_SECONDS,
   });
-}
+};

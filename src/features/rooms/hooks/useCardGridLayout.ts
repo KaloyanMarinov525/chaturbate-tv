@@ -5,7 +5,7 @@ import { getRoomCardHeight, roomCardLayout, tvSafeArea } from '@/theme/theme';
 
 import type { CardGridLayout } from './useCardGridLayout.types';
 
-export function computeCardGridLayout(windowWidth: number): CardGridLayout {
+export const computeCardGridLayout = (windowWidth: number): CardGridLayout => {
   const gap = roomCardLayout.gap;
   const contentWidth = windowWidth - tvSafeArea.horizontal * 2;
   const columnCount = Math.max(
@@ -16,10 +16,10 @@ export function computeCardGridLayout(windowWidth: number): CardGridLayout {
   const cardHeight = getRoomCardHeight(cardWidth);
 
   return { columnCount, cardWidth, cardHeight, gap, rowHeight: cardHeight + gap, contentWidth };
-}
+};
 
-export function useCardGridLayout(): CardGridLayout {
+export const useCardGridLayout = (): CardGridLayout => {
   const { width } = useWindowDimensions();
 
   return useMemo(() => computeCardGridLayout(width), [width]);
-}
+};

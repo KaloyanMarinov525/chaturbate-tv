@@ -9,7 +9,7 @@ import path from 'node:path';
 export const executableSuffix = process.platform === 'win32' ? '.exe' : '';
 
 /** JDK 17 home: JDK17_HOME, then ~/.jdks/jdk-17, then JAVA_HOME. */
-export function findJavaHome() {
+export const findJavaHome = () => {
   const candidates = [
     process.env.JDK17_HOME,
     path.join(homedir(), '.jdks', 'jdk-17'),
@@ -19,10 +19,10 @@ export function findJavaHome() {
   return candidates.find((candidate) =>
     existsSync(path.join(candidate, 'bin', `java${executableSuffix}`)),
   );
-}
+};
 
 /** Android SDK root: ANDROID_HOME, ANDROID_SDK_ROOT, then the platform default locations. */
-export function findAndroidHome() {
+export const findAndroidHome = () => {
   const localAppData = process.env.LOCALAPPDATA;
   const candidates = [
     process.env.ANDROID_HOME,
@@ -33,4 +33,4 @@ export function findAndroidHome() {
   ].filter(Boolean);
 
   return candidates.find((candidate) => existsSync(path.join(candidate, 'platform-tools')));
-}
+};

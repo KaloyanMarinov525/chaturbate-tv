@@ -13,7 +13,7 @@ import { HOME_PATH } from './useTvMenuKey.constants';
  * Used once, in the root layout, and driven by the current path rather than per screen, so Player
  * closing over Search cannot switch it off while Search is still shown.
  */
-export function useTvMenuKey(): void {
+export const useTvMenuKey = (): void => {
   const isAboveHome = usePathname() !== HOME_PATH;
 
   useEffect(() => {
@@ -27,4 +27,4 @@ export function useTvMenuKey(): void {
       TVEventControl.disableTVMenuKey();
     };
   }, [isAboveHome]);
-}
+};

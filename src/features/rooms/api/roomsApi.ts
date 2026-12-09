@@ -10,13 +10,13 @@ import type { FeedErrorData } from './feedError.types';
 import type { RoomsApiExtra } from './roomsApi.types';
 import type { RoomsSnapshot } from '@/features/rooms/model/room.types';
 
-function isRoomsApiExtra(extra: unknown): extra is RoomsApiExtra {
+const isRoomsApiExtra = (extra: unknown): extra is RoomsApiExtra => {
   return typeof extra === 'object' && extra !== null && 'roomsDataSource' in extra;
-}
+};
 
-function isRetryable(error: unknown): boolean {
+const isRetryable = (error: unknown): boolean => {
   return !isAbortError(error) && !(isFeedError(error) && error.kind === 'config-missing');
-}
+};
 
 /** Server data: the room snapshot, cached, polled and refetched by RTK Query. */
 export const roomsApi = createApi({

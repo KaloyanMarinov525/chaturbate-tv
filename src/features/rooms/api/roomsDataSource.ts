@@ -3,7 +3,7 @@ import { fetchOnlineRoomsSnapshot } from './onlineRoomsClient';
 
 import type { RoomsDataSource } from './roomsDataSource.types';
 
-export function createLiveRoomsDataSource(campaignCode: string | null): RoomsDataSource {
+export const createLiveRoomsDataSource = (campaignCode: string | null): RoomsDataSource => {
   return {
     mode: 'live',
     fetchSnapshot: (signal) => {
@@ -19,4 +19,4 @@ export function createLiveRoomsDataSource(campaignCode: string | null): RoomsDat
       return fetchOnlineRoomsSnapshot({ campaignCode, signal });
     },
   };
-}
+};

@@ -11,9 +11,9 @@ import {
 
 import type { UnknownAction } from '@reduxjs/toolkit';
 
-function reduce(actions: readonly UnknownAction[]) {
+const reduce = (actions: readonly UnknownAction[]) => {
   return actions.reduce(roomFiltersSlice.reducer, roomFiltersSlice.getInitialState()).filters;
-}
+};
 
 describe('roomFiltersSlice', () => {
   it('starts from the default filters', () => {

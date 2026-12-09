@@ -7,23 +7,23 @@ import type { MapApiRoomOptions } from './mapApiRoom.types';
 import type { ApiRoom } from './onlineRoomsSchema.types';
 import type { Room, RoomGender, RoomShow } from '@/features/rooms/model/room.types';
 
-export function mapGender(apiGender: string | undefined): RoomGender | null {
+export const mapGender = (apiGender: string | undefined): RoomGender | null => {
   if (apiGender === undefined) {
     return null;
   }
 
   return GENDER_BY_API_CODE[apiGender.trim().toLowerCase()] ?? null;
-}
+};
 
-export function mapShow(apiShow: string | undefined): RoomShow {
+export const mapShow = (apiShow: string | undefined): RoomShow => {
   if (apiShow === undefined) {
     return 'unknown';
   }
 
   return SHOW_BY_API_VALUE[apiShow.trim().toLowerCase()] ?? 'unknown';
-}
+};
 
-export function normalizeTags(apiTags: readonly string[] | undefined): string[] {
+export const normalizeTags = (apiTags: readonly string[] | undefined): string[] => {
   if (apiTags === undefined) {
     return [];
   }
@@ -39,9 +39,9 @@ export function normalizeTags(apiTags: readonly string[] | undefined): string[] 
   }
 
   return [...uniqueTags];
-}
+};
 
-export function appendCacheBuster(url: string, version: number): string {
+export const appendCacheBuster = (url: string, version: number): string => {
   if (url.length === 0) {
     return url;
   }
@@ -49,17 +49,17 @@ export function appendCacheBuster(url: string, version: number): string {
   const separator = url.includes('?') ? '&' : '?';
 
   return `${url}${separator}refresh=${version}`;
-}
+};
 
-function toNonNegativeInteger(value: number | undefined): number {
+const toNonNegativeInteger = (value: number | undefined): number => {
   if (value === undefined || !Number.isFinite(value) || value < 0) {
     return 0;
   }
 
   return Math.round(value);
-}
+};
 
-export function mapApiRoom(apiRoom: ApiRoom, options: MapApiRoomOptions): Room {
+export const mapApiRoom = (apiRoom: ApiRoom, options: MapApiRoomOptions): Room => {
   const username = normalizeUsername(apiRoom.username);
   const rawThumbnailUrl = apiRoom.image_url_360x270 ?? apiRoom.image_url ?? '';
 
@@ -76,4 +76,4 @@ export function mapApiRoom(apiRoom: ApiRoom, options: MapApiRoomOptions): Room {
     secondsOnline: toNonNegativeInteger(apiRoom.seconds_online),
     currentShow: mapShow(apiRoom.current_show),
   };
-}
+};

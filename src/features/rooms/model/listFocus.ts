@@ -1,9 +1,9 @@
 import type { ListResizeFocus } from './listFocus.types';
 
-export function resolveFocusAfterResize(
+export const resolveFocusAfterResize = (
   focusedIndex: number | null,
   itemCount: number,
-): ListResizeFocus {
+): ListResizeFocus => {
   if (focusedIndex === null || focusedIndex < itemCount) {
     return { kind: 'keep' };
   }
@@ -13,4 +13,4 @@ export function resolveFocusAfterResize(
   }
 
   return { kind: 'move', index: itemCount - 1 };
-}
+};

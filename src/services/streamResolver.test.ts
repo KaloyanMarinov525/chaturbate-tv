@@ -18,15 +18,15 @@ const CHALLENGE_HTML =
   '<!DOCTYPE html><html><head><title>Just a moment...</title></head>' +
   '<body><script src="/cdn-cgi/challenge-platform/h/b/orchestrate"></script></body></html>';
 
-function jsonResponse(body: unknown, status = 200): HttpResponse {
+const jsonResponse = (body: unknown, status = 200): HttpResponse => {
   return { status, contentType: 'application/json', bodyText: JSON.stringify(body) };
-}
+};
 
-function htmlResponse(bodyText: string, status: number): HttpResponse {
+const htmlResponse = (bodyText: string, status: number): HttpResponse => {
   return { status, contentType: 'text/html; charset=utf-8', bodyText };
-}
+};
 
-function createScriptedTransport(responses: (HttpResponse | Error)[]) {
+const createScriptedTransport = (responses: (HttpResponse | Error)[]) => {
   const requests: HttpRequest[] = [];
 
   const transport: HttpTransport = (request) => {
@@ -41,7 +41,7 @@ function createScriptedTransport(responses: (HttpResponse | Error)[]) {
   };
 
   return { transport, requests };
-}
+};
 
 describe('mapRoomStatus', () => {
   it.each([

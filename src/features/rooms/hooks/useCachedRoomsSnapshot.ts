@@ -12,7 +12,7 @@ import type { CachedRoomsSnapshot } from './useCachedRoomsSnapshot.types';
  * (Home): it reads the cache and never starts a download on its own; `refetch` is for an
  * explicit Retry or Refresh.
  */
-export function useCachedRoomsSnapshot(): CachedRoomsSnapshot {
+export const useCachedRoomsSnapshot = (): CachedRoomsSnapshot => {
   const dispatch = useAppDispatch();
   const { data, error, isError, isFetching } =
     roomsApi.endpoints.getRoomsSnapshot.useQueryState(undefined);
@@ -29,4 +29,4 @@ export function useCachedRoomsSnapshot(): CachedRoomsSnapshot {
     isPending: data === undefined && !isError,
     refetch,
   };
-}
+};

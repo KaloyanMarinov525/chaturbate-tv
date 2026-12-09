@@ -41,9 +41,9 @@ const rooms = [
   }),
 ];
 
-function usernamesOf(roomList: readonly { username: string }[]): string[] {
+const usernamesOf = (roomList: readonly { username: string }[]): string[] => {
   return roomList.map((room) => room.username);
-}
+};
 
 describe('applyRoomFilters', () => {
   it('returns every room in feed order for the default filters', () => {

@@ -10,23 +10,23 @@ import type {
   RoomSort,
 } from './selectors.types';
 
-export function areDefaultRoomFilters(filters: RoomFilters): boolean {
+export const areDefaultRoomFilters = (filters: RoomFilters): boolean => {
   return (
     filters.gender === DEFAULT_ROOM_FILTERS.gender &&
     filters.tag === DEFAULT_ROOM_FILTERS.tag &&
     filters.sort === DEFAULT_ROOM_FILTERS.sort
   );
-}
+};
 
-export function matchesGender(room: Room, gender: GenderFilter): boolean {
+export const matchesGender = (room: Room, gender: GenderFilter): boolean => {
   return gender === 'all' || room.gender === gender;
-}
+};
 
-export function matchesTag(room: Room, tag: string | null): boolean {
+export const matchesTag = (room: Room, tag: string | null): boolean => {
   return tag === null || room.tags.includes(tag);
-}
+};
 
-export function sortRooms(rooms: readonly Room[], sort: RoomSort): Room[] {
+export const sortRooms = (rooms: readonly Room[], sort: RoomSort): Room[] => {
   const sortedRooms = [...rooms];
 
   switch (sort) {
@@ -37,18 +37,18 @@ export function sortRooms(rooms: readonly Room[], sort: RoomSort): Room[] {
     case 'just-started':
       return sortedRooms.sort((first, second) => first.secondsOnline - second.secondsOnline);
   }
-}
+};
 
-export function applyRoomFilters(rooms: readonly Room[], filters: RoomFilters): Room[] {
+export const applyRoomFilters = (rooms: readonly Room[], filters: RoomFilters): Room[] => {
   const matchingRooms = rooms.filter(
     (room) => matchesGender(room, filters.gender) && matchesTag(room, filters.tag),
   );
 
   return sortRooms(matchingRooms, filters.sort);
-}
+};
 
 /** Most frequent tags across the given rooms; ties break alphabetically for a stable chip order. */
-export function selectPopularTags(rooms: readonly Room[], limit: number): string[] {
+export const selectPopularTags = (rooms: readonly Room[], limit: number): string[] => {
   const roomCountByTag = new Map<string, number>();
 
   for (const room of rooms) {
@@ -64,17 +64,17 @@ export function selectPopularTags(rooms: readonly Room[], limit: number): string
     )
     .slice(0, limit)
     .map(([tag]) => tag);
-}
+};
 
-export function parseSearchQuery(rawQuery: string): ParsedSearchQuery {
+export const parseSearchQuery = (rawQuery: string): ParsedSearchQuery => {
   const trimmedQuery = rawQuery.trim().toLowerCase();
   const isTagOnly = trimmedQuery.startsWith('#');
   const text = (isTagOnly ? trimmedQuery.slice(1) : trimmedQuery).trim();
 
   return { text, isTagOnly };
-}
+};
 
-function rankRoomForQuery(room: Room, query: ParsedSearchQuery): number | null {
+const rankRoomForQuery = (room: Room, query: ParsedSearchQuery): number | null => {
   if (!query.isTagOnly) {
     if (room.username === query.text) {
       return SEARCH_RANK.exactUsername;
@@ -98,13 +98,13 @@ function rankRoomForQuery(room: Room, query: ParsedSearchQuery): number | null {
   }
 
   return null;
-}
+};
 
 /**
  * Username / display-name / tag search over a snapshot. `#tag` searches tags only.
  * Results are ordered by match quality, then by viewer count.
  */
-export function searchRooms(rooms: readonly Room[], rawQuery: string, limit = 200): Room[] {
+export const searchRooms = (rooms: readonly Room[], rawQuery: string, limit = 200): Room[] => {
   const query = parseSearchQuery(rawQuery);
 
   if (query.text.length === 0) {
@@ -128,19 +128,19 @@ export function searchRooms(rooms: readonly Room[], rawQuery: string, limit = 20
     )
     .slice(0, limit)
     .map((rankedRoom) => rankedRoom.room);
-}
+};
 
 /** True when the query looks like a plain username (no `#`, no spaces). */
-export function isUsernameLikeQuery(rawQuery: string): boolean {
+export const isUsernameLikeQuery = (rawQuery: string): boolean => {
   const query = parseSearchQuery(rawQuery);
 
   return !query.isTagOnly && /^[a-z0-9_]{2,}$/.test(query.text);
-}
+};
 
-export function buildRoomIndex(rooms: readonly Room[]): ReadonlyMap<string, Room> {
+export const buildRoomIndex = (rooms: readonly Room[]): ReadonlyMap<string, Room> => {
   return new Map(rooms.map((room) => [room.username, room]));
-}
+};
 
-export function isRoomOnline(roomIndex: ReadonlyMap<string, Room>, username: string): boolean {
+export const isRoomOnline = (roomIndex: ReadonlyMap<string, Room>, username: string): boolean => {
   return roomIndex.has(normalizeUsername(username));
-}
+};

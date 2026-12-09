@@ -8,7 +8,7 @@ import { FIXTURE_TEST_STREAMS, SIMULATED_LATENCY_MS } from './fixtureStreamResol
 
 import type { StreamResolution, StreamResolver } from '@/services/streamResolver.types';
 
-function hashUsername(username: string): number {
+const hashUsername = (username: string): number => {
   let hash = 0;
 
   for (const character of username) {
@@ -16,9 +16,9 @@ function hashUsername(username: string): number {
   }
 
   return hash;
-}
+};
 
-export function resolveFixtureStream(username: string, now: number): StreamResolution {
+export const resolveFixtureStream = (username: string, now: number): StreamResolution => {
   const slug = normalizeUsername(username);
 
   switch (slug) {
@@ -39,17 +39,17 @@ export function resolveFixtureStream(username: string, now: number): StreamResol
       };
     }
   }
-}
+};
 
-function createAbortError(): Error {
+const createAbortError = (): Error => {
   const error = new Error('Aborted');
 
   error.name = 'AbortError';
 
   return error;
-}
+};
 
-export function createFixtureStreamResolver(): StreamResolver {
+export const createFixtureStreamResolver = (): StreamResolver => {
   return {
     resolve: (username, options = {}) =>
       new Promise((resolve, reject) => {
@@ -66,12 +66,12 @@ export function createFixtureStreamResolver(): StreamResolver {
           resolve(resolveFixtureStream(username, Date.now()));
         }, SIMULATED_LATENCY_MS);
 
-        function handleAbort() {
+        const handleAbort = () => {
           clearTimeout(timeoutHandle);
           reject(createAbortError());
-        }
+        };
 
         signal?.addEventListener('abort', handleAbort);
       }),
   };
-}
+};

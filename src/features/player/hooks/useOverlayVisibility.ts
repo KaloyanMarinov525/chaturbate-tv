@@ -8,7 +8,7 @@ import type { OverlayVisibility } from './useOverlayVisibility.types';
  * Auto-hiding overlay state. While `isPinned` (e.g. connecting or buffering) the overlay stays up;
  * the countdown starts once it is released.
  */
-export function useOverlayVisibility(isPinned: boolean): OverlayVisibility {
+export const useOverlayVisibility = (isPinned: boolean): OverlayVisibility => {
   const [isVisible, setIsVisible] = useState(true);
   const [revealCount, setRevealCount] = useState(0);
 
@@ -32,4 +32,4 @@ export function useOverlayVisibility(isPinned: boolean): OverlayVisibility {
   }, []);
 
   return { isVisible: isVisible || isPinned, reveal };
-}
+};

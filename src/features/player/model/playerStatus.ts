@@ -3,13 +3,13 @@ import { describePlaybackFailure, describeResolutionProblem } from './describePl
 import type { PlayerStatus, PlayerStatusInput } from './playerStatus.types';
 
 /** What to show over the video, or null when it is simply playing. */
-export function derivePlayerStatus({
+export const derivePlayerStatus = ({
   resolution,
   hasFirstFrame,
   isBuffering,
   playbackFailure,
   roomName,
-}: PlayerStatusInput): PlayerStatus | null {
+}: PlayerStatusInput): PlayerStatus | null => {
   if (resolution === null) {
     return { kind: 'connecting', label: `Connecting to ${roomName}…` };
   }
@@ -27,4 +27,4 @@ export function derivePlayerStatus({
   }
 
   return isBuffering ? { kind: 'buffering' } : null;
-}
+};

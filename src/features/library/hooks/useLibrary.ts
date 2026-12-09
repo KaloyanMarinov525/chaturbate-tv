@@ -9,16 +9,16 @@ import type { LibraryEntry } from '@/features/library/model/libraryEntry.types';
 import type { LibraryListId } from '@/features/library/model/libraryLists.types';
 import type { Room } from '@/features/rooms/model/room.types';
 
-export function useLibraryEntries(listId: LibraryListId): readonly LibraryEntry[] {
+export const useLibraryEntries = (listId: LibraryListId): readonly LibraryEntry[] => {
   return useAppSelector((state) => selectLibraryEntries(state, listId));
-}
+};
 
-export function useFavouriteUsernames(): ReadonlySet<string> {
+export const useFavouriteUsernames = (): ReadonlySet<string> => {
   return useAppSelector(selectFavouriteUsernames);
-}
+};
 
 /** Long-press handler for room cards: toggles the room as a favourite, with a toast. */
-export function useToggleFavouriteRoom(): (room: Room) => void {
+export const useToggleFavouriteRoom = (): ((room: Room) => void) => {
   const dispatch = useAppDispatch();
 
   return useCallback(
@@ -27,4 +27,4 @@ export function useToggleFavouriteRoom(): (room: Room) => void {
     },
     [dispatch],
   );
-}
+};

@@ -71,7 +71,7 @@ export const fetchHttpTransport: HttpTransport = async ({
 // Pure parsing (unit tested)
 // ---------------------------------------------------------------------------------------------
 
-export function mapRoomStatus(rawStatus: unknown): RoomStatus {
+export const mapRoomStatus = (rawStatus: unknown): RoomStatus => {
   if (typeof rawStatus !== 'string') {
     return 'unknown';
   }
@@ -106,21 +106,21 @@ export function mapRoomStatus(rawStatus: unknown): RoomStatus {
     default:
       return 'unknown';
   }
-}
+};
 
-export function isValidRoomSlug(slug: string): boolean {
+export const isValidRoomSlug = (slug: string): boolean => {
   return ROOM_SLUG_PATTERN.test(slug);
-}
+};
 
-function isHttpsUrl(value: string): boolean {
+const isHttpsUrl = (value: string): boolean => {
   return HTTPS_URL_PATTERN.test(value);
-}
+};
 
-function toMessage(value: string | undefined): string | null {
+const toMessage = (value: string | undefined): string | null => {
   const message = value?.trim() ?? '';
 
   return message.length > 0 ? message : null;
-}
+};
 
 const edgeHlsResponseSchema = z.object({
   success: z.boolean(),
@@ -139,12 +139,12 @@ const chatVideoContextSchema = z.object({
  * Turns a status plus an optional stream URL into a resolution. Returns null when the combination
  * is not understood (so the caller can try another endpoint).
  */
-function resolveFromStatus(
+const resolveFromStatus = (
   status: RoomStatus,
   streamUrl: string,
   hiddenMessage: string | undefined,
   now: number,
-): StreamResolution | null {
+): StreamResolution | null => {
   if (status !== 'public' && status !== 'unknown') {
     return { kind: 'unavailable', reason: status, message: toMessage(hiddenMessage) };
   }
@@ -154,10 +154,10 @@ function resolveFromStatus(
   }
 
   return null;
-}
+};
 
 /** Parses the edge endpoint's JSON. Null means "shape not recognised": try the fallback. */
-export function parseEdgeHlsResponse(body: unknown, now: number): StreamResolution | null {
+export const parseEdgeHlsResponse = (body: unknown, now: number): StreamResolution | null => {
   const parsed = edgeHlsResponseSchema.safeParse(body);
 
   if (!parsed.success) {
@@ -173,10 +173,10 @@ export function parseEdgeHlsResponse(body: unknown, now: number): StreamResoluti
   }
 
   return resolveFromStatus(status, success ? url : '', hiddenMessage, now);
-}
+};
 
 /** Parses `chatvideocontext` JSON. Null means "shape not recognised". */
-export function parseChatVideoContext(body: unknown, now: number): StreamResolution | null {
+export const parseChatVideoContext = (body: unknown, now: number): StreamResolution | null => {
   const parsed = chatVideoContextSchema.safeParse(body);
 
   if (!parsed.success) {
@@ -197,13 +197,13 @@ export function parseChatVideoContext(body: unknown, now: number): StreamResolut
 
   // A recognised payload without a usable stream: the room is not watchable right now.
   return { kind: 'unavailable', reason: 'unknown', message: toMessage(hiddenMessage) };
-}
+};
 
-function isSuccessStatus(status: number): boolean {
+const isSuccessStatus = (status: number): boolean => {
   return status >= 200 && status < 300;
-}
+};
 
-function looksLikeChallengePage({ status, bodyText }: HttpResponse): boolean {
+const looksLikeChallengePage = ({ status, bodyText }: HttpResponse): boolean => {
   const snippet = bodyText.slice(0, BODY_SNIPPET_LENGTH).toLowerCase();
 
   if (CHALLENGE_MARKERS.some((marker) => snippet.includes(marker))) {
@@ -211,24 +211,24 @@ function looksLikeChallengePage({ status, bodyText }: HttpResponse): boolean {
   }
 
   return !isSuccessStatus(status) && snippet.includes(ERROR_PAGE_CHALLENGE_MARKER);
-}
+};
 
-function looksLikeGeoBlock(bodyText: string): boolean {
+const looksLikeGeoBlock = (bodyText: string): boolean => {
   return GEO_BLOCK_PATTERN.test(bodyText.slice(0, BODY_SNIPPET_LENGTH));
-}
+};
 
-function isHtml(response: HttpResponse): boolean {
+const isHtml = (response: HttpResponse): boolean => {
   return (
     response.contentType.toLowerCase().includes('text/html') ||
     /^\s*<(!doctype|html)/i.test(response.bodyText)
   );
-}
+};
 
 /**
  * Sorts an HTTP response into "fine, parse it", "not found" or a terminal failure state.
  * Challenge pages are detected even on 200, because some protections answer with 200 HTML.
  */
-export function classifyHttpResponse(response: HttpResponse): HttpClassification {
+export const classifyHttpResponse = (response: HttpResponse): HttpClassification => {
   const { status, bodyText } = response;
   const blocked = (reason: BlockedReason): HttpClassification => ({
     kind: 'failed',
@@ -263,26 +263,26 @@ export function classifyHttpResponse(response: HttpResponse): HttpClassification
   }
 
   return { kind: 'ok' };
-}
+};
 
-export function parseJsonBody(bodyText: string): unknown {
+export const parseJsonBody = (bodyText: string): unknown => {
   try {
     return JSON.parse(bodyText) as unknown;
   } catch {
     return undefined;
   }
-}
+};
 
 // ---------------------------------------------------------------------------------------------
 // Strategy chain
 // ---------------------------------------------------------------------------------------------
 
-function resolved(resolution: StreamResolution): StepOutcome {
+const resolved = (resolution: StreamResolution): StepOutcome => {
   return { kind: 'resolved', resolution };
-}
+};
 
 /** Blocked is terminal (no retrying elsewhere); other failures let the next strategy try. */
-function outcomeForFailure(resolution: StreamResolution, label: string): StepOutcome {
+const outcomeForFailure = (resolution: StreamResolution, label: string): StepOutcome => {
   if (resolution.kind === 'blocked') {
     return resolved(resolution);
   }
@@ -290,9 +290,9 @@ function outcomeForFailure(resolution: StreamResolution, label: string): StepOut
   const detail = resolution.kind === 'error' ? resolution.detail : resolution.kind;
 
   return { kind: 'unrecognised', detail: `${label}: ${detail}` };
-}
+};
 
-async function requestEdgeHls(context: StepContext): Promise<StepOutcome> {
+const requestEdgeHls = async (context: StepContext): Promise<StepOutcome> => {
   const response = await context.transport({
     url: `${context.origin}${EDGE_HLS_PATH}`,
     method: 'POST',
@@ -320,9 +320,9 @@ async function requestEdgeHls(context: StepContext): Promise<StepOutcome> {
   return resolution === null
     ? { kind: 'unrecognised', detail: 'edge: unexpected response shape' }
     : resolved(resolution);
-}
+};
 
-async function requestChatVideoContext(context: StepContext): Promise<StepOutcome> {
+const requestChatVideoContext = async (context: StepContext): Promise<StepOutcome> => {
   const response = await context.transport({
     url: `${context.origin}${CHAT_VIDEO_CONTEXT_PATH}${encodeURIComponent(context.slug)}/`,
     method: 'GET',
@@ -346,9 +346,9 @@ async function requestChatVideoContext(context: StepContext): Promise<StepOutcom
   return resolution === null
     ? { kind: 'unrecognised', detail: 'context: unexpected response shape' }
     : resolved(resolution);
-}
+};
 
-function resolutionForThrown(error: unknown): StreamResolution {
+const resolutionForThrown = (error: unknown): StreamResolution => {
   if (isAbortError(error)) {
     throw error;
   }
@@ -360,13 +360,13 @@ function resolutionForThrown(error: unknown): StreamResolution {
   const detail = error instanceof Error ? error.message : String(error);
 
   return { kind: 'error', reason: 'network', detail };
-}
+};
 
-export function createStreamResolver({
+export const createStreamResolver = ({
   transport = fetchHttpTransport,
   origin = SITE_ORIGIN,
   now = Date.now,
-}: CreateStreamResolverOptions = {}): StreamResolver {
+}: CreateStreamResolverOptions = {}): StreamResolver => {
   const strategies = [requestEdgeHls, requestChatVideoContext];
 
   return {
@@ -402,4 +402,4 @@ export function createStreamResolver({
       };
     },
   };
-}
+};

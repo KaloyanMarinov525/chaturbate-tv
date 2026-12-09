@@ -18,7 +18,7 @@ const LIVE_RED = '#FF3B5C';
 const FONT_STACK = "'Segoe UI', 'Helvetica Neue', Arial, sans-serif";
 
 /** The glyph lives in a 100x100 box: a TV screen with a play triangle and a "live" dot. */
-function createGlyph(offsetX, offsetY, size) {
+const createGlyph = (offsetX, offsetY, size) => {
   const scale = size / 100;
 
   return `
@@ -29,9 +29,9 @@ function createGlyph(offsetX, offsetY, size) {
       <rect x="40" y="80" width="20" height="6" rx="3" fill="url(#accent)" />
       <circle cx="84" cy="22" r="9" fill="${LIVE_RED}" stroke="${BACKGROUND_BOTTOM}" stroke-width="4" />
     </g>`;
-}
+};
 
-function createDefinitions() {
+const createDefinitions = () => {
   return `
     <defs>
       <linearGradient id="background" x1="0" y1="0" x2="0" y2="1">
@@ -43,9 +43,9 @@ function createDefinitions() {
         <stop offset="1" stop-color="${ACCENT_END}" />
       </linearGradient>
     </defs>`;
-}
+};
 
-function createSquareIconSvg(size, { withBackground, glyphRatio }) {
+const createSquareIconSvg = (size, { withBackground, glyphRatio }) => {
   const glyphSize = size * glyphRatio;
   const glyphOffset = (size - glyphSize) / 2;
   const background = withBackground
@@ -57,10 +57,10 @@ function createSquareIconSvg(size, { withBackground, glyphRatio }) {
     ${background}
     ${createGlyph(glyphOffset, glyphOffset, glyphSize)}
   </svg>`;
-}
+};
 
 /** Wide artwork (TV banner, Apple TV icons and top shelf): glyph + title, centred. */
-function createWideArtworkSvg(width, height) {
+const createWideArtworkSvg = (width, height) => {
   const naturalGlyphSize = height * 0.62;
   const naturalFontSize = height * 0.2;
   const naturalGap = height * 0.08;
@@ -85,9 +85,9 @@ function createWideArtworkSvg(width, height) {
     <text x="${titleStartX}" y="${titleBaselineY}" font-family="${FONT_STACK}" font-size="${fontSize}"
       font-weight="700" fill="#FFFFFF">${APP_TITLE}</text>
   </svg>`;
-}
+};
 
-async function renderPng(fileName, svgMarkup) {
+const renderPng = async (fileName, svgMarkup) => {
   const renderer = new Resvg(svgMarkup, {
     font: { loadSystemFonts: true, defaultFontFamily: 'Arial' },
   });
@@ -95,7 +95,7 @@ async function renderPng(fileName, svgMarkup) {
 
   await writeFile(path.join(outputDirectory, fileName), pngBuffer);
   console.warn(`generated ${fileName}`);
-}
+};
 
 const squareOutputs = [
   { fileName: 'icon.png', size: 1024, withBackground: true, glyphRatio: 0.78 },

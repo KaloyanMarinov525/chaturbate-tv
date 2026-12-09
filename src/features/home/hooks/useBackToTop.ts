@@ -13,7 +13,7 @@ import type { UseBackToTopOptions } from './useBackToTop.types';
  * On tvOS the Menu key only reaches BackHandler when the TV menu key is enabled, which the root
  * screen leaves off, so there Menu always leaves the app.
  */
-export function useBackToTop({ getScrollOffset, returnToTop }: UseBackToTopOptions): void {
+export const useBackToTop = ({ getScrollOffset, returnToTop }: UseBackToTopOptions): void => {
   useFocusEffect(
     useCallback(() => {
       const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -31,4 +31,4 @@ export function useBackToTop({ getScrollOffset, returnToTop }: UseBackToTopOptio
       };
     }, [getScrollOffset, returnToTop]),
   );
-}
+};

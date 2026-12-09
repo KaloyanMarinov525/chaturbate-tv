@@ -22,14 +22,14 @@ import type { ParamListBase } from 'expo-router/react-navigation';
  *   list when this one empties) instead of Android jumping to the top of the screen.
  * A request is cleared as soon as the card reports focus, so a later remount cannot steal it.
  */
-export function useListFocusRestore({
+export const useListFocusRestore = ({
   listId,
   usernames,
   scrollToIndex,
   wantsInitialFocus,
   onCardFocus,
   onRequestFocusElsewhere,
-}: UseListFocusRestoreOptions): ListFocusRestore {
+}: UseListFocusRestoreOptions): ListFocusRestore => {
   const [focusRequest, setFocusRequest] = useState<number | null>(null);
   // Which card of this list has focus right now; a ref, as it changes on every D-pad move.
   const focusedIndexRef = useRef<number | null>(null);
@@ -164,4 +164,4 @@ export function useListFocusRestore({
     handleRoomFocus,
     handleRoomBlur,
   };
-}
+};

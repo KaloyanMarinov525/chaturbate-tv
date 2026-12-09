@@ -17,9 +17,9 @@ import { fileURLToPath } from 'node:url';
 import { executableSuffix, findJavaHome } from './toolchain.mjs';
 
 /** Progress output on stdout (lint allows console only for warnings and errors). */
-function log(message) {
+const log = (message) => {
   process.stdout.write(`${message}\n`);
-}
+};
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const credentialsDirectory = path.join(projectRoot, 'credentials');
@@ -29,13 +29,13 @@ const propertiesPath = path.join(credentialsDirectory, 'keystore.properties');
 const keyAlias = 'chaturbate-tv';
 const validityDays = 10000;
 
-function findKeytool() {
+const findKeytool = () => {
   const executableName = `keytool${executableSuffix}`;
   const javaHome = findJavaHome();
 
   // Fall back to PATH.
   return javaHome ? path.join(javaHome, 'bin', executableName) : executableName;
-}
+};
 
 if (existsSync(keystorePath) || existsSync(propertiesPath)) {
   console.error(

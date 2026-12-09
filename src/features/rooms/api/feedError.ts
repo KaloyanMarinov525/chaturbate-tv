@@ -14,11 +14,11 @@ export class FeedError extends Error {
   }
 }
 
-export function isFeedError(error: unknown): error is FeedError {
+export const isFeedError = (error: unknown): error is FeedError => {
   return error instanceof FeedError;
-}
+};
 
-export function isFeedErrorData(value: unknown): value is FeedErrorData {
+export const isFeedErrorData = (value: unknown): value is FeedErrorData => {
   return (
     typeof value === 'object' &&
     value !== null &&
@@ -28,10 +28,10 @@ export function isFeedErrorData(value: unknown): value is FeedErrorData {
     typeof value.message === 'string' &&
     'httpStatus' in value
   );
-}
+};
 
 /** Any thrown or stored error as FeedErrorData (data that is already plain passes through). */
-export function toFeedErrorData(error: unknown): FeedErrorData {
+export const toFeedErrorData = (error: unknown): FeedErrorData => {
   if (isFeedError(error)) {
     return { kind: error.kind, message: error.message, httpStatus: error.httpStatus ?? null };
   }
@@ -48,4 +48,4 @@ export function toFeedErrorData(error: unknown): FeedErrorData {
     message: typeof message === 'string' && message.length > 0 ? message : UNEXPECTED_ERROR_MESSAGE,
     httpStatus: null,
   };
-}
+};

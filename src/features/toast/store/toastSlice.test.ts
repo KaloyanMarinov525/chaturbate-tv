@@ -2,9 +2,9 @@ import { toastDismissed, toastShown, toastSlice } from './toastSlice';
 
 import type { UnknownAction } from '@reduxjs/toolkit';
 
-function reduce(actions: readonly UnknownAction[]) {
+const reduce = (actions: readonly UnknownAction[]) => {
   return actions.reduce(toastSlice.reducer, toastSlice.getInitialState()).current;
-}
+};
 
 describe('toastSlice', () => {
   it('replaces the current toast with a new id each time', () => {

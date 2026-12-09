@@ -11,9 +11,9 @@ import {
 
 import type { LibraryEntry } from './libraryEntry.types';
 
-function createEntry(username: string, savedAt = 1): LibraryEntry {
+const createEntry = (username: string, savedAt = 1): LibraryEntry => {
   return { username, thumbnailUrl: '', savedAt };
-}
+};
 
 describe('decodeLibraryDocument', () => {
   it('round-trips an encoded list', () => {

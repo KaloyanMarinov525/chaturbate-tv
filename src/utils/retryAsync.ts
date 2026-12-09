@@ -2,16 +2,16 @@ import { RETRY_BASE_DELAY_MS, RETRY_MAX_DELAY_MS } from './retryAsync.constants'
 
 import type { RetryOptions } from './retryAsync.types';
 
-export function getRetryDelay(retryIndex: number): number {
+export const getRetryDelay = (retryIndex: number): number => {
   return Math.min(RETRY_BASE_DELAY_MS * 2 ** retryIndex, RETRY_MAX_DELAY_MS);
-}
+};
 
 /** Read through a call, so a check after an await is not narrowed by the one before it. */
-function isAborted(signal: AbortSignal | undefined): boolean {
+const isAborted = (signal: AbortSignal | undefined): boolean => {
   return signal?.aborted === true;
-}
+};
 
-function wait(delayMs: number, signal: AbortSignal | undefined): Promise<void> {
+const wait = (delayMs: number, signal: AbortSignal | undefined): Promise<void> => {
   return new Promise((resolve) => {
     const timer = setTimeout(resolve, delayMs);
 
@@ -24,13 +24,13 @@ function wait(delayMs: number, signal: AbortSignal | undefined): Promise<void> {
       { once: true },
     );
   });
-}
+};
 
 /** Runs `operation`, retrying failures with exponential backoff while `shouldRetry` allows it. */
-export async function retryAsync<TResult>(
+export const retryAsync = async <TResult>(
   operation: () => Promise<TResult>,
   { retries, shouldRetry, signal }: RetryOptions,
-): Promise<TResult> {
+): Promise<TResult> => {
   for (let retryIndex = 0; ; retryIndex += 1) {
     try {
       return await operation();
@@ -46,4 +46,4 @@ export async function retryAsync<TResult>(
       }
     }
   }
-}
+};

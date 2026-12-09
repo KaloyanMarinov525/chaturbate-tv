@@ -1,8 +1,8 @@
 import type { KeyValueStore } from './keyValueStore.types';
 
-export function createMemoryKeyValueStore(
+export const createMemoryKeyValueStore = (
   initialValues: Readonly<Record<string, string>> = {},
-): KeyValueStore {
+): KeyValueStore => {
   const values = new Map(Object.entries(initialValues));
 
   return {
@@ -14,4 +14,4 @@ export function createMemoryKeyValueStore(
       values.delete(key);
     },
   };
-}
+};

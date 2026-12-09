@@ -13,16 +13,16 @@ import type { PlayerLibrary, UsePlayerLibraryOptions } from './usePlayerLibrary.
 import type { LibraryEntry } from '@/features/library/model/libraryEntry.types';
 import type { Room } from '@/features/rooms/model/room.types';
 
-function createEntry(username: string, room: Room | null): LibraryEntry {
+const createEntry = (username: string, room: Room | null): LibraryEntry => {
   return room ? toLibraryEntry(room, Date.now()) : createEntryForUsername(username, Date.now());
-}
+};
 
 /** Favourite toggle for the room on screen, and "recently watched" once playback starts. */
-export function usePlayerLibrary({
+export const usePlayerLibrary = ({
   username,
   hasStartedPlaying,
   playbackKey,
-}: UsePlayerLibraryOptions): PlayerLibrary {
+}: UsePlayerLibraryOptions): PlayerLibrary => {
   // Feed details when the room is in the snapshot (search can open rooms that are not).
   const room = useRoomDetails(username);
   const dispatch = useAppDispatch();
@@ -44,4 +44,4 @@ export function usePlayerLibrary({
   }, [hasStartedPlaying, playbackKey]);
 
   return { isFavourite, toggleFavourite: handleToggleFavourite };
-}
+};

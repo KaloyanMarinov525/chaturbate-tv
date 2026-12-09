@@ -1,6 +1,6 @@
 import type { RenderedRows } from './renderedRows.types';
 
-export function createRenderedRows(): RenderedRows {
+export const createRenderedRows = (): RenderedRows => {
   const rowIndexes = new Set<number>();
   const listeners = new Set<() => void>();
 
@@ -30,4 +30,4 @@ export function createRenderedRows(): RenderedRows {
       };
     },
   };
-}
+};

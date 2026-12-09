@@ -137,17 +137,17 @@ const RoomCardComponent = ({
 };
 
 /** Shown instead of a thumbnail for rooms that have none (e.g. opened by name from search). */
-function getMonogram(username: string): string {
+const getMonogram = (username: string): string => {
   return username.trim().charAt(0).toUpperCase() || '?';
-}
+};
 
-function describeCard(room: Room, liveStatus: LiveStatus, isFavourite: boolean): string {
+const describeCard = (room: Room, liveStatus: LiveStatus, isFavourite: boolean): string => {
   const statusText =
     liveStatus === 'live' ? `${formatCompactCount(room.viewerCount)} viewers` : liveStatus;
 
   return [room.username, statusText, isFavourite ? 'favourite' : null]
     .filter((part) => part !== null)
     .join(', ');
-}
+};
 
 export const RoomCard = memo(RoomCardComponent);

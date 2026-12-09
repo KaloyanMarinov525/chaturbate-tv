@@ -14,7 +14,7 @@ import { SEARCH_DEBOUNCE_MS } from './useRoomSearch.constants';
 import type { RoomSearch } from './useRoomSearch.types';
 
 /** Searches the cached snapshot (Search never downloads it itself) as the query settles. */
-export function useRoomSearch(rawQuery: string): RoomSearch {
+export const useRoomSearch = (rawQuery: string): RoomSearch => {
   const { data: snapshot } = useCachedRoomsSnapshot();
   const [settledQuery] = useDebounce(rawQuery, SEARCH_DEBOUNCE_MS);
 
@@ -35,4 +35,4 @@ export function useRoomSearch(rawQuery: string): RoomSearch {
   }, [resultUsernames, settledQuery]);
 
   return { settledQuery, results, resultUsernames, usernameToOpen };
-}
+};

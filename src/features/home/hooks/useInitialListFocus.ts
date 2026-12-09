@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import type { InitialListFocus, ListSize } from './useInitialListFocus.types';
 
 /** First non-empty list (top to bottom) gets the screen's focus, until a card is focused. */
-export function useInitialListFocus(listSizes: readonly ListSize[]): InitialListFocus {
+export const useInitialListFocus = (listSizes: readonly ListSize[]): InitialListFocus => {
   const [hasFocusedCard, setHasFocusedCard] = useState(false);
 
   const markCardFocused = useCallback(() => {
@@ -23,4 +23,4 @@ export function useInitialListFocus(listSizes: readonly ListSize[]): InitialList
     markCardFocused,
     rearmInitialFocus,
   };
-}
+};

@@ -34,10 +34,10 @@ const BRAVO: LibraryEntry = { username: 'bravo', thumbnailUrl: '', savedAt: 2 };
 
 const stores: AppStore[] = [];
 
-function createStore(
+const createStore = (
   libraryStorage: KeyValueStore,
   fetchSnapshot: RoomsDataSource['fetchSnapshot'] = () => Promise.resolve(SNAPSHOT),
-): AppStore {
+): AppStore => {
   const store = createAppStore({
     libraryStorage,
     roomsDataSource: { mode: 'fixtures', fetchSnapshot },
@@ -46,7 +46,7 @@ function createStore(
   stores.push(store);
 
   return store;
-}
+};
 
 beforeEach(() => {
   // RTK batches store notifications to the next animation frame (a timer under Jest).

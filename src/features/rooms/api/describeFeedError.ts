@@ -2,7 +2,7 @@ import type { FeedErrorDescription } from './describeFeedError.types';
 import type { FeedErrorData } from './feedError.types';
 
 /** Turns a feed failure into copy for the UI. */
-export function describeFeedError(error: FeedErrorData): FeedErrorDescription {
+export const describeFeedError = (error: FeedErrorData): FeedErrorDescription => {
   switch (error.kind) {
     case 'unexpected':
       return { title: 'Something went wrong', message: error.message, canRetry: true };
@@ -41,4 +41,4 @@ export function describeFeedError(error: FeedErrorData): FeedErrorDescription {
         canRetry: true,
       };
   }
-}
+};

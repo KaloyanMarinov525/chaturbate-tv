@@ -1,7 +1,10 @@
 import type { GridRow } from './gridRows.types';
 
 /** Splits a flat list into fixed-width rows for a D-pad grid. */
-export function chunkIntoRows<Item>(items: readonly Item[], columnCount: number): GridRow<Item>[] {
+export const chunkIntoRows = <Item>(
+  items: readonly Item[],
+  columnCount: number,
+): GridRow<Item>[] => {
   if (columnCount < 1) {
     throw new Error(`chunkIntoRows: columnCount must be >= 1, got ${columnCount}`);
   }
@@ -17,8 +20,8 @@ export function chunkIntoRows<Item>(items: readonly Item[], columnCount: number)
   }
 
   return rows;
-}
+};
 
-export function getRowIndexForItem(itemIndex: number, columnCount: number): number {
+export const getRowIndexForItem = (itemIndex: number, columnCount: number): number => {
   return Math.floor(Math.max(0, itemIndex) / columnCount);
-}
+};

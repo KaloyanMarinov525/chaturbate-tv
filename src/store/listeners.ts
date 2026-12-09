@@ -7,10 +7,10 @@ import type { AppStartListening } from './store.types';
 import type { KeyValueStore } from '@/services/storage/keyValueStore.types';
 
 /** Side effects that follow state changes: saving the library, and refreshing it from the feed. */
-export function startAppListeners(
+export const startAppListeners = (
   startListening: AppStartListening,
   libraryStorage: KeyValueStore,
-): void {
+): void => {
   startListening({
     predicate: (_action, currentState, previousState) =>
       librarySlice.selectSlice(currentState) !== librarySlice.selectSlice(previousState),
@@ -29,4 +29,4 @@ export function startAppListeners(
       listenerApi.dispatch(syncLibraryWithFeed());
     },
   });
-}
+};

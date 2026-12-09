@@ -10,9 +10,9 @@ const designScale = IS_TVOS ? 2 : 1;
  * screen out on 1920x1080 points, so sizes double there. Every size in the UI goes through this:
  * the tokens below already do, other numbers in styles and constants call it themselves.
  */
-export function scaleSize(size: number): number {
+export const scaleSize = (size: number): number => {
   return size * designScale;
-}
+};
 
 /** RGB of the dark scrims, for building translucent variants (e.g. gradients). */
 export const scrimRgb = '5, 5, 10';
@@ -87,6 +87,6 @@ export const roomCardLayout = {
   metaHeight: scaleSize(46),
 } as const;
 
-export function getRoomCardHeight(cardWidth: number): number {
+export const getRoomCardHeight = (cardWidth: number): number => {
   return Math.round(cardWidth / roomCardLayout.thumbnailAspectRatio) + roomCardLayout.metaHeight;
-}
+};

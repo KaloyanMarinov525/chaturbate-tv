@@ -6,7 +6,7 @@ import type { PlayerCommand, RemoteEventLike } from './remoteCommands.types';
  * Player key map. OK is not here: it reaches the focused surface as a press (reveal) or a long
  * press (favourite), like everywhere else in the app. Held keys arrive as `long*` repeats.
  */
-export function toPlayerCommand(eventType: string): PlayerCommand | null {
+export const toPlayerCommand = (eventType: string): PlayerCommand | null => {
   switch (eventType) {
     case 'left':
     case 'longLeft':
@@ -33,14 +33,14 @@ export function toPlayerCommand(eventType: string): PlayerCommand | null {
     default:
       return null;
   }
-}
+};
 
 /**
  * Lets each physical press through exactly once. Android TV sends only key-up events unless
  * key-down dispatch is enabled natively, while tvOS sends both: act on key-down when one arrives
  * and swallow its key-up; otherwise act on the key-up.
  */
-export function createKeyPressFilter(): (event: RemoteEventLike) => boolean {
+export const createKeyPressFilter = (): ((event: RemoteEventLike) => boolean) => {
   const keysHandledOnDown = new Set<string>();
 
   return ({ eventType, eventKeyAction }) => {
@@ -58,4 +58,4 @@ export function createKeyPressFilter(): (event: RemoteEventLike) => boolean {
 
     return true;
   };
-}
+};

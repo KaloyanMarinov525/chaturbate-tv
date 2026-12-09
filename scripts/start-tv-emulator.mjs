@@ -21,34 +21,34 @@ const BOOT_TIMEOUT_MS = 240_000;
 const POLL_INTERVAL_MS = 1_000;
 
 /** Progress output on stdout (lint allows console only for warnings and errors). */
-function log(message) {
+const log = (message) => {
   process.stdout.write(`${message}\n`);
-}
+};
 
-function fail(message) {
+const fail = (message) => {
   console.error(message);
   process.exit(1);
-}
+};
 
-function sleep(milliseconds) {
+const sleep = (milliseconds) => {
   return new Promise((resolve) => setTimeout(resolve, milliseconds));
-}
+};
 
 /** Runs a tool and returns its stdout, or '' when it fails. */
-function readOutput(executable, args) {
+const readOutput = (executable, args) => {
   const result = spawnSync(executable, args, { encoding: 'utf8' });
 
   return result.status === 0 ? result.stdout : '';
-}
+};
 
-function outputLines(output) {
+const outputLines = (output) => {
   return output
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter(Boolean);
-}
+};
 
-function chooseAvd(avdNames, requestedAvd) {
+const chooseAvd = (avdNames, requestedAvd) => {
   if (requestedAvd) {
     if (!avdNames.includes(requestedAvd)) {
       fail(`No AVD named "${requestedAvd}". Available: ${avdNames.join(', ') || 'none'}`);
@@ -71,9 +71,9 @@ function chooseAvd(avdNames, requestedAvd) {
   }
 
   return tvAvd;
-}
+};
 
-function findAvdConfig(avdName) {
+const findAvdConfig = (avdName) => {
   const userHome = process.env.ANDROID_USER_HOME ?? path.join(homedir(), '.android');
   const avdHome = process.env.ANDROID_AVD_HOME ?? path.join(userHome, 'avd');
   // <name>.ini points at the AVD folder, which may live outside the AVD home.
@@ -87,10 +87,10 @@ function findAvdConfig(avdName) {
   const configPath = path.join(avdDirectory, 'config.ini');
 
   return existsSync(configPath) ? configPath : undefined;
-}
+};
 
 /** Sets hw.keyboard=yes; returns whether the file had to change. */
-function ensureKeyboardInput(configPath) {
+const ensureKeyboardInput = (configPath) => {
   const config = readFileSync(configPath, 'utf8');
 
   if (/^hw\.keyboard\s*=\s*yes\s*$/m.test(config)) {
@@ -105,10 +105,10 @@ function ensureKeyboardInput(configPath) {
   writeFileSync(configPath, updatedConfig);
 
   return true;
-}
+};
 
 /** The adb serial (emulator-5554, …) of the running emulator for this AVD, if any. */
-function findRunningSerial(adb, avdName) {
+const findRunningSerial = (adb, avdName) => {
   const serials = outputLines(readOutput(adb, ['devices']))
     .map((line) => line.split(/\s+/)[0] ?? '')
     .filter((serial) => serial.startsWith('emulator-'));
@@ -116,11 +116,11 @@ function findRunningSerial(adb, avdName) {
   return serials.find(
     (serial) => outputLines(readOutput(adb, ['-s', serial, 'emu', 'avd', 'name']))[0] === avdName,
   );
-}
+};
 
-function isBooted(adb, serial) {
+const isBooted = (adb, serial) => {
   return readOutput(adb, ['-s', serial, 'shell', 'getprop', 'sys.boot_completed']).trim() === '1';
-}
+};
 
 const cliArguments = process.argv.slice(2);
 const isColdBoot = cliArguments.includes('--cold');

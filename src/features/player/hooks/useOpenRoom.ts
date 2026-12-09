@@ -7,7 +7,7 @@ import { useAppDispatch } from '@/store/hooks';
 import type { OpenRoom } from './useOpenRoom.types';
 
 /** Opens the player on one room of a list; the list becomes the queue for Left/Right zapping. */
-export function useOpenRoom(): OpenRoom {
+export const useOpenRoom = (): OpenRoom => {
   const router = useRouter();
   const dispatch = useAppDispatch();
 
@@ -24,4 +24,4 @@ export function useOpenRoom(): OpenRoom {
     },
     [dispatch, router],
   );
-}
+};

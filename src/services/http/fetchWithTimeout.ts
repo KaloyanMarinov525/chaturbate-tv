@@ -15,10 +15,10 @@ export class RequestTimeoutError extends Error {
  * React Native's fetch resolves only after the full body is downloaded, so the timeout covers the
  * whole transfer, not just the headers.
  */
-export async function fetchWithTimeout(
+export const fetchWithTimeout = async (
   url: string,
   options: FetchWithTimeoutOptions,
-): Promise<Response> {
+): Promise<Response> => {
   const { timeoutMs, signal: callerSignal, ...requestInit } = options;
   const controller = new AbortController();
   let didTimeOut = false;
@@ -50,8 +50,8 @@ export async function fetchWithTimeout(
     clearTimeout(timeoutHandle);
     callerSignal?.removeEventListener('abort', abortFromCaller);
   }
-}
+};
 
-export function isAbortError(error: unknown): boolean {
+export const isAbortError = (error: unknown): boolean => {
   return error instanceof Error && error.name === 'AbortError';
-}
+};

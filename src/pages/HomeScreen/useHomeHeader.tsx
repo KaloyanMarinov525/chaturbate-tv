@@ -13,7 +13,7 @@ import { describeFeedStatus } from '@/features/rooms/model/describeFeedStatus';
  * Home's header bar: the app name and feed status, with Refresh and Search. `wantsFallbackFocus`
  * means nothing else can take focus: Refresh takes it when the feed error offers no Retry.
  */
-export function useHomeHeader(wantsFallbackFocus: boolean): void {
+export const useHomeHeader = (wantsFallbackFocus: boolean): void => {
   const router = useRouter();
   // HomeScreen loads and auto-refreshes the snapshot; this only reads it (Refresh fetches it again).
   const { data: snapshot, error, isFetching, refetch } = useCachedRoomsSnapshot();
@@ -55,4 +55,4 @@ export function useHomeHeader(wantsFallbackFocus: boolean): void {
       </>
     ),
   });
-}
+};

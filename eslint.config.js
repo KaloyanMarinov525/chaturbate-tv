@@ -69,6 +69,15 @@ const INTERFACE_VARIANT_SELECTORS = [
   },
 ];
 
+// Every function is an arrow function: `const name = (…) => { … }`, callbacks and object
+// properties too. Class members, getters/setters and generators have no arrow form, so they stay.
+// Each block below that sets no-restricted-syntax lists this again: a later block replaces it.
+const ARROW_FUNCTION_SELECTOR = {
+  selector:
+    'FunctionDeclaration[generator=false], FunctionExpression[generator=false]:not(MethodDefinition > FunctionExpression, Property[kind!="init"] > FunctionExpression)',
+  message: 'Write this as an arrow function: `const name = (…) => { … }`.',
+};
+
 // Props, options, state shapes, generic arguments: every object type gets a name.
 const INLINE_OBJECT_TYPE_SELECTOR = {
   selector: 'TSTypeLiteral',
@@ -106,6 +115,7 @@ module.exports = defineConfig([
       curly: ['error', 'all'],
       eqeqeq: ['error', 'always'],
       'no-console': ['error', { allow: ['warn', 'error'] }],
+      'no-restricted-syntax': ['error', ARROW_FUNCTION_SELECTOR],
       'id-length': ['error', { min: 3, properties: 'never', exceptions: SHORT_NAME_EXCEPTIONS }],
       'padding-line-between-statements': [
         'error',
@@ -200,6 +210,7 @@ module.exports = defineConfig([
     rules: {
       'no-restricted-syntax': [
         'error',
+        ARROW_FUNCTION_SELECTOR,
         SIBLING_FILE_SELECTORS.types,
         SIBLING_FILE_SELECTORS.constants,
         SIBLING_FILE_SELECTORS.styles,
@@ -213,6 +224,7 @@ module.exports = defineConfig([
     rules: {
       'no-restricted-syntax': [
         'error',
+        ARROW_FUNCTION_SELECTOR,
         SIBLING_FILE_SELECTORS.types,
         SIBLING_FILE_SELECTORS.constants,
         SIBLING_FILE_SELECTORS.styles,
@@ -225,6 +237,7 @@ module.exports = defineConfig([
     rules: {
       'no-restricted-syntax': [
         'error',
+        ARROW_FUNCTION_SELECTOR,
         SIBLING_FILE_SELECTORS.values,
         ...INTERFACE_VARIANT_SELECTORS,
       ],
@@ -233,7 +246,7 @@ module.exports = defineConfig([
   {
     files: ['src/**/*.constants.ts', 'src/**/*.styles.ts'],
     rules: {
-      'no-restricted-syntax': ['error', SIBLING_FILE_SELECTORS.types],
+      'no-restricted-syntax': ['error', ARROW_FUNCTION_SELECTOR, SIBLING_FILE_SELECTORS.types],
     },
   },
 

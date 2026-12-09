@@ -3,7 +3,7 @@ import { createMMKV } from 'react-native-mmkv';
 import type { KeyValueStore } from './keyValueStore.types';
 
 /** MMKV works on Android TV and tvOS (on tvOS the OS may purge it under storage pressure). */
-export function createMmkvKeyValueStore(id: string): KeyValueStore {
+export const createMmkvKeyValueStore = (id: string): KeyValueStore => {
   const storage = createMMKV({ id });
 
   return {
@@ -15,4 +15,4 @@ export function createMmkvKeyValueStore(id: string): KeyValueStore {
       storage.remove(key);
     },
   };
-}
+};

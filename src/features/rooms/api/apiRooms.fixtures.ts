@@ -28,7 +28,7 @@ export const minimalApiRoom = {
   num_users: 7,
 };
 
-export function createApiRoomPage(roomCount: number, startIndex = 0, totalCount = roomCount) {
+export const createApiRoomPage = (roomCount: number, startIndex = 0, totalCount = roomCount) => {
   const results = Array.from({ length: roomCount }, (_, offset) => ({
     username: `room_${startIndex + offset}`,
     num_users: 1000 - (startIndex + offset),
@@ -37,4 +37,4 @@ export function createApiRoomPage(roomCount: number, startIndex = 0, totalCount 
   }));
 
   return { results, count: totalCount };
-}
+};

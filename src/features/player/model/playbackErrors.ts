@@ -9,7 +9,7 @@ import {
 
 import type { ErrorCodeRange, PlaybackFailure, VideoErrorLike } from './playbackErrors.types';
 
-function toMedia3Code(errorCode: string | undefined): number | null {
+const toMedia3Code = (errorCode: string | undefined): number | null => {
   if (errorCode === undefined || !errorCode.startsWith('2')) {
     return null;
   }
@@ -17,13 +17,13 @@ function toMedia3Code(errorCode: string | undefined): number | null {
   const code = Number(errorCode.slice(1));
 
   return Number.isInteger(code) ? code : null;
-}
+};
 
-function isWithin(code: number, range: ErrorCodeRange): boolean {
+const isWithin = (code: number, range: ErrorCodeRange): boolean => {
   return code >= range.first && code <= range.last;
-}
+};
 
-export function classifyPlaybackError({ error }: VideoErrorLike): PlaybackFailure {
+export const classifyPlaybackError = ({ error }: VideoErrorLike): PlaybackFailure => {
   const detail =
     error.errorString ?? error.localizedDescription ?? error.error ?? 'Unknown playback error';
   const searchableText = `${error.errorString ?? ''} ${error.errorException ?? ''}`;
@@ -51,4 +51,4 @@ export function classifyPlaybackError({ error }: VideoErrorLike): PlaybackFailur
   }
 
   return { kind: 'unknown', httpStatus: null, detail };
-}
+};

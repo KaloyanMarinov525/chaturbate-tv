@@ -20,7 +20,7 @@ const libraryDocumentSchema = z.object({
  * Reads a stored list. Unknown versions or unreadable JSON give an empty list (never a crash);
  * individual bad entries are skipped and duplicates keep their first occurrence.
  */
-export function decodeLibraryDocument(rawValue: string | undefined): LibraryEntry[] {
+export const decodeLibraryDocument = (rawValue: string | undefined): LibraryEntry[] => {
   if (rawValue === undefined) {
     return [];
   }
@@ -52,48 +52,48 @@ export function decodeLibraryDocument(rawValue: string | undefined): LibraryEntr
   }
 
   return entries;
-}
+};
 
-export function encodeLibraryDocument(entries: readonly LibraryEntry[]): string {
+export const encodeLibraryDocument = (entries: readonly LibraryEntry[]): string => {
   return JSON.stringify({ version: LIBRARY_DOCUMENT_VERSION, entries });
-}
+};
 
-export function containsUsername(entries: readonly LibraryEntry[], username: string): boolean {
+export const containsUsername = (entries: readonly LibraryEntry[], username: string): boolean => {
   return entries.some((entry) => entry.username === username);
-}
+};
 
 /** Adds the entry at the front, or removes it when already present. */
-export function toggleEntry(
+export const toggleEntry = (
   entries: readonly LibraryEntry[],
   entry: LibraryEntry,
   limit = FAVOURITES_LIMIT,
-): LibraryEntry[] {
+): LibraryEntry[] => {
   if (containsUsername(entries, entry.username)) {
     return entries.filter((existingEntry) => existingEntry.username !== entry.username);
   }
 
   return [entry, ...entries].slice(0, limit);
-}
+};
 
 /** Moves (or adds) the entry to the front, keeping the newest `limit` entries. */
-export function recordRecentEntry(
+export const recordRecentEntry = (
   entries: readonly LibraryEntry[],
   entry: LibraryEntry,
   limit = RECENTS_LIMIT,
-): LibraryEntry[] {
+): LibraryEntry[] => {
   const otherEntries = entries.filter((existingEntry) => existingEntry.username !== entry.username);
 
   return [entry, ...otherEntries].slice(0, limit);
-}
+};
 
 /**
  * Refreshes stored thumbnails from the live feed so offline cards look current.
  * Returns the same array when nothing changed, so callers can skip a storage write.
  */
-export function refreshEntriesFromFeed(
+export const refreshEntriesFromFeed = (
   entries: readonly LibraryEntry[],
   roomIndex: ReadonlyMap<string, Room>,
-): readonly LibraryEntry[] {
+): readonly LibraryEntry[] => {
   let hasChanges = false;
 
   const refreshedEntries = entries.map((entry) => {
@@ -109,16 +109,16 @@ export function refreshEntriesFromFeed(
   });
 
   return hasChanges ? refreshedEntries : entries;
-}
+};
 
 /**
  * Cards for a library row: live rooms use fresh feed data and come first (in saved order), then
  * offline ones. Without a feed snapshot the status is unknown and the saved order is kept.
  */
-export function toLibraryRooms(
+export const toLibraryRooms = (
   entries: readonly LibraryEntry[],
   roomIndex: ReadonlyMap<string, Room> | null,
-): LibraryRoom[] {
+): LibraryRoom[] => {
   if (roomIndex === null) {
     return entries.map((entry) => ({ room: entryToOfflineRoom(entry), liveStatus: 'unknown' }));
   }
@@ -137,4 +137,4 @@ export function toLibraryRooms(
   }
 
   return [...liveRooms, ...offlineRooms];
-}
+};

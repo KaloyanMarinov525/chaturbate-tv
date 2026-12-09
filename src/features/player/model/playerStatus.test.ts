@@ -4,7 +4,7 @@ import type { PlayerStatusInput } from './playerStatus.types';
 
 const PLAYABLE = { kind: 'playable', hlsUrl: 'https://cdn.test/a.m3u8', resolvedAt: 1 } as const;
 
-function createInput(overrides: Partial<PlayerStatusInput> = {}): PlayerStatusInput {
+const createInput = (overrides: Partial<PlayerStatusInput> = {}): PlayerStatusInput => {
   return {
     resolution: PLAYABLE,
     hasFirstFrame: true,
@@ -13,7 +13,7 @@ function createInput(overrides: Partial<PlayerStatusInput> = {}): PlayerStatusIn
     roomName: 'Demo Room',
     ...overrides,
   };
-}
+};
 
 describe('derivePlayerStatus', () => {
   it('shows nothing while the stream plays', () => {

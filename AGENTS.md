@@ -39,8 +39,11 @@ Native Android TV app (also runs on tvOS) built with Expo SDK 58 + `react-native
 
 - Descriptive names (`index`, `centerX`; no `i`, `cx`). Braces on every `if`.
 - Blank lines between logical blocks and before `return`.
-- Components are arrow functions (`export const RoomCard = ({ room }: RoomCardProps) => { … }`),
-  never `function RoomCard()`. No `forwardRef` (React 19): take `ref?: Ref<…>` as a prop.
+- Every function is an arrow function, in `src/`, `scripts/` and config alike: components
+  (`export const RoomCard = ({ room }: RoomCardProps) => { … }`), hooks, helpers, callbacks and
+  object properties; never `function name()` or `function () {}`. A `const` is not hoisted, so
+  define a function above any module-level code that calls it. Only class members and generators
+  keep their own syntax. No `forwardRef` (React 19): take `ref?: Ref<…>` as a prop.
 - Code files hold behaviour only, in every folder (components, hooks, models, services, stores).
   Interfaces and types, UPPER_CASE constants and styles go in sibling files next to the code that
   owns them: `RoomCard.tsx` + `RoomCard.types.ts`, `RoomCard.constants.ts`, `RoomCard.styles.ts`;

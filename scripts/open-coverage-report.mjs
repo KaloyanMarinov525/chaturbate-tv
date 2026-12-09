@@ -11,7 +11,7 @@ import path from 'node:path';
 const REPORT_PATH = path.resolve(import.meta.dirname, '..', 'coverage', 'index.html');
 
 /** The platform's "open with the default app" command for a file. */
-function openCommand(filePath) {
+const openCommand = (filePath) => {
   if (process.platform === 'win32') {
     // `start` is built into cmd; its first quoted argument is the window title, hence the "".
     return { executable: 'cmd', args: ['/c', 'start', '""', `"${filePath}"`] };
@@ -22,7 +22,7 @@ function openCommand(filePath) {
   }
 
   return { executable: 'xdg-open', args: [filePath] };
-}
+};
 
 if (!existsSync(REPORT_PATH)) {
   console.error('No coverage report yet. Run `npm run coverage` first.');

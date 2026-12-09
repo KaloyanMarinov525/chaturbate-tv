@@ -18,13 +18,13 @@ import type { UseSearchHeaderOptions } from './useSearchHeader.types';
  * Search's header bar: the title, the search field (with "Open <username>" next to it when the
  * query names a room) and suggested tags while the field is empty.
  */
-export function useSearchHeader({
+export const useSearchHeader = ({
   query,
   onQueryChange,
   resultCount,
   usernameToOpen,
   onOpenUsername,
-}: UseSearchHeaderOptions): void {
+}: UseSearchHeaderOptions): void => {
   const { data: snapshot } = useCachedRoomsSnapshot();
   const suggestedTags = useMemo(
     () => selectPopularTags(snapshot?.rooms ?? EMPTY_ROOMS, SUGGESTED_TAG_LIMIT),
@@ -55,4 +55,4 @@ export function useSearchHeader({
       </>
     ),
   });
-}
+};

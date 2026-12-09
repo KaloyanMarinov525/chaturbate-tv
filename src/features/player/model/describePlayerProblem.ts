@@ -2,7 +2,7 @@ import type { PlayerProblem, ProblemResolution } from './describePlayerProblem.t
 import type { PlaybackFailure } from './playbackErrors.types';
 import type { BlockedStream, UnavailableStream } from '@/services/streamResolver.types';
 
-function describeUnavailable(resolution: UnavailableStream): PlayerProblem {
+const describeUnavailable = (resolution: UnavailableStream): PlayerProblem => {
   const roomProblem = (title: string, message: string): PlayerProblem => ({
     title,
     message: resolution.message ?? message,
@@ -26,9 +26,9 @@ function describeUnavailable(resolution: UnavailableStream): PlayerProblem {
     case 'unknown':
       return roomProblem('Stream not available', 'The room has no public stream right now.');
   }
-}
+};
 
-function describeBlocked(resolution: BlockedStream): PlayerProblem {
+const describeBlocked = (resolution: BlockedStream): PlayerProblem => {
   const statusNote = resolution.httpStatus === null ? '' : ` (HTTP ${resolution.httpStatus})`;
   const blocked = (title: string, message: string): PlayerProblem => ({
     title,
@@ -53,9 +53,9 @@ function describeBlocked(resolution: BlockedStream): PlayerProblem {
     case 'forbidden':
       return blocked('Request refused', 'The site refused to hand out this stream.');
   }
-}
+};
 
-export function describeResolutionProblem(resolution: ProblemResolution): PlayerProblem {
+export const describeResolutionProblem = (resolution: ProblemResolution): PlayerProblem => {
   switch (resolution.kind) {
     case 'unavailable':
       return describeUnavailable(resolution);
@@ -87,9 +87,9 @@ export function describeResolutionProblem(resolution: ProblemResolution): Player
           };
       }
   }
-}
+};
 
-export function describePlaybackFailure(failure: PlaybackFailure): PlayerProblem {
+export const describePlaybackFailure = (failure: PlaybackFailure): PlayerProblem => {
   switch (failure.kind) {
     case 'network':
       return {
@@ -118,4 +118,4 @@ export function describePlaybackFailure(failure: PlaybackFailure): PlayerProblem
         suggestNextRoom: true,
       };
   }
-}
+};

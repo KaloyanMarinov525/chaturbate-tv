@@ -10,10 +10,10 @@ import type { ReactElement } from 'react';
  * What Home's grid scrolls above the rooms: the Favourites and Recently watched shelves and the
  * filters. Pass it as RoomGrid's `header`; this only wires focus and scrolling between them.
  */
-export function useHomeGridHeader({
+export const useHomeGridHeader = ({
   gridRef,
   initialFocus,
-}: UseHomeGridHeaderOptions): ReactElement {
+}: UseHomeGridHeaderOptions): ReactElement => {
   const { initialListId, markCardFocused, rearmInitialFocus } = initialFocus;
 
   const revealHeaderSection = useCallback(
@@ -46,4 +46,4 @@ export function useHomeGridHeader({
       <FilterBar />
     </>
   );
-}
+};

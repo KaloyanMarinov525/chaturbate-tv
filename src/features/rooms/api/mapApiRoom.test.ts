@@ -4,9 +4,9 @@ import { apiRoomSchema } from './onlineRoomsSchema';
 
 const FETCHED_AT = 1_700_000_000_000;
 
-function parseApiRoom(rawRoom: unknown) {
+const parseApiRoom = (rawRoom: unknown) => {
   return apiRoomSchema.parse(rawRoom);
-}
+};
 
 describe('mapApiRoom', () => {
   it('maps every field of a complete feed item to the app model', () => {

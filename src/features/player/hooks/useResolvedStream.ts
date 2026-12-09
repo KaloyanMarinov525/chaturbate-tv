@@ -6,19 +6,19 @@ import { isAbortError } from '@/services/http/fetchWithTimeout';
 import type { ResolvedStream, SettledLookup } from './useResolvedStream.types';
 import type { StreamResolution } from '@/services/streamResolver.types';
 
-function toUnexpectedFailure(error: unknown): StreamResolution {
+const toUnexpectedFailure = (error: unknown): StreamResolution => {
   return {
     kind: 'error',
     reason: 'unexpected-response',
     detail: error instanceof Error ? error.message : String(error),
   };
-}
+};
 
 /**
  * Resolves the HLS URL for a room. Each new room or retry cancels the previous lookup; results are
  * never cached because the site's playlist URLs only work once.
  */
-export function useResolvedStream(username: string): ResolvedStream {
+export const useResolvedStream = (username: string): ResolvedStream => {
   const [attempt, setAttempt] = useState(0);
   const [settled, setSettled] = useState<SettledLookup | null>(null);
   const requestKey = `${username}#${attempt}`;
@@ -52,4 +52,4 @@ export function useResolvedStream(username: string): ResolvedStream {
     resolution: settled?.requestKey === requestKey ? settled.resolution : null,
     retry,
   };
-}
+};

@@ -9,7 +9,7 @@ import { rootReducer } from './rootReducer';
 import type { AppDispatch, AppExtra, CreateAppStoreOptions, RootState } from './store.types';
 
 /** Builds the app's Redux store; the app makes one (appStore), tests make their own. */
-export function createAppStore({ libraryStorage, roomsDataSource }: CreateAppStoreOptions) {
+export const createAppStore = ({ libraryStorage, roomsDataSource }: CreateAppStoreOptions) => {
   const extra: AppExtra = { roomsDataSource };
   const listenerMiddleware = createListenerMiddleware({ extra });
 
@@ -39,4 +39,4 @@ export function createAppStore({ libraryStorage, roomsDataSource }: CreateAppSto
   );
 
   return store;
-}
+};

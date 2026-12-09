@@ -13,15 +13,15 @@ import type {
 } from './usePlaybackState.types';
 import type { VideoErrorLike } from '@/features/player/model/playbackErrors.types';
 
-function createFreshSnapshot(requestKey: string): PlaybackSnapshot {
+const createFreshSnapshot = (requestKey: string): PlaybackSnapshot => {
   return { requestKey, hasFirstFrame: false, isBuffering: true, failure: null };
-}
+};
 
-export function usePlaybackState({
+export const usePlaybackState = ({
   requestKey,
   username,
   onRecover,
-}: UsePlaybackStateOptions): PlaybackState {
+}: UsePlaybackStateOptions): PlaybackState => {
   const [snapshot, setSnapshot] = useState(() => createFreshSnapshot(requestKey));
   const lastRecoveryRef = useRef<RecoveryAttempt | null>(null);
   const current = snapshot.requestKey === requestKey ? snapshot : createFreshSnapshot(requestKey);
@@ -98,4 +98,4 @@ export function usePlaybackState({
     handleError,
     handleEnd,
   };
-}
+};

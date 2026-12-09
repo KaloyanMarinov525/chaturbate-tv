@@ -12,16 +12,16 @@ export const libraryEntrySchema = z.object({
   savedAt: z.number().int().nonnegative(),
 });
 
-export function toLibraryEntry(room: Room, savedAt: number): LibraryEntry {
+export const toLibraryEntry = (room: Room, savedAt: number): LibraryEntry => {
   return {
     username: room.username,
     thumbnailUrl: room.thumbnailUrl,
     savedAt,
   };
-}
+};
 
 /** A card-ready room for an entry that is not in the current feed. */
-export function entryToOfflineRoom(entry: LibraryEntry): Room {
+export const entryToOfflineRoom = (entry: LibraryEntry): Room => {
   return {
     username: entry.username,
     thumbnailUrl: entry.thumbnailUrl,
@@ -35,10 +35,10 @@ export function entryToOfflineRoom(entry: LibraryEntry): Room {
     secondsOnline: 0,
     currentShow: 'unknown',
   };
-}
+};
 
 /** Used when a room is opened by name (search) without feed details. */
-export function createEntryForUsername(username: string, savedAt: number): LibraryEntry {
+export const createEntryForUsername = (username: string, savedAt: number): LibraryEntry => {
   const normalizedUsername = normalizeUsername(username);
 
   return {
@@ -46,4 +46,4 @@ export function createEntryForUsername(username: string, savedAt: number): Libra
     thumbnailUrl: '',
     savedAt,
   };
-}
+};

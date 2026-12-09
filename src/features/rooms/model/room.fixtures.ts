@@ -1,7 +1,7 @@
 import type { Room, RoomsSnapshot } from './room.types';
 
 /** Builds a valid Room for unit tests; override only what the test cares about. */
-export function createTestRoom(overrides: Partial<Room> & Pick<Room, 'username'>): Room {
+export const createTestRoom = (overrides: Partial<Room> & Pick<Room, 'username'>): Room => {
   return {
     thumbnailUrl: `https://thumbs.example.test/${overrides.username}.jpg`,
     subject: '',
@@ -15,13 +15,13 @@ export function createTestRoom(overrides: Partial<Room> & Pick<Room, 'username'>
     currentShow: 'public',
     ...overrides,
   };
-}
+};
 
 /** Builds a snapshot of `roomCount` rooms (room0, room1, …); override any other field. */
-export function createTestSnapshot(
+export const createTestSnapshot = (
   roomCount: number,
   overrides: Partial<Omit<RoomsSnapshot, 'rooms'>> = {},
-): RoomsSnapshot {
+): RoomsSnapshot => {
   const rooms = Array.from({ length: roomCount }, (_, index) =>
     createTestRoom({ username: `room${index}` }),
   );
@@ -34,4 +34,4 @@ export function createTestSnapshot(
     isTruncated: false,
     ...overrides,
   };
-}
+};

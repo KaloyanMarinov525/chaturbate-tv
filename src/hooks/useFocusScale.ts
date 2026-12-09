@@ -8,7 +8,7 @@ import { FOCUS_EASING } from './useFocusScale.constants';
 import type { FocusScale, FocusScaleStyle } from './useFocusScale.types';
 
 /** Smooth scale-up on TV focus, animated on the UI thread by Reanimated. */
-export function useFocusScale(focusedScale: number = focusAnimation.cardScale): FocusScale {
+export const useFocusScale = (focusedScale: number = focusAnimation.cardScale): FocusScale => {
   const scale = useSharedValue(1);
   const [isFocused, setIsFocused] = useState(false);
 
@@ -36,4 +36,4 @@ export function useFocusScale(focusedScale: number = focusAnimation.cardScale): 
   }, [animateTo]);
 
   return { isFocused, animatedStyle, handleFocus, handleBlur };
-}
+};

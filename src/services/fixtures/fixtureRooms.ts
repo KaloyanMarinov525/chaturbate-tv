@@ -13,7 +13,7 @@ import {
 import type { RoomsDataSource } from '@/features/rooms/api/roomsDataSource.types';
 import type { Room, RoomsSnapshot } from '@/features/rooms/model/room.types';
 
-function pickCyclic<Item>(items: readonly Item[], index: number): Item {
+const pickCyclic = <Item>(items: readonly Item[], index: number): Item => {
   const item = items[index % items.length];
 
   if (item === undefined) {
@@ -21,9 +21,9 @@ function pickCyclic<Item>(items: readonly Item[], index: number): Item {
   }
 
   return item;
-}
+};
 
-function createFixtureRoom(index: number, username: string, fetchedAt: number): Room {
+const createFixtureRoom = (index: number, username: string, fetchedAt: number): Room => {
   // Viewer counts drift a little per refresh so periodic refetches are visible in the UI.
   const refreshDrift = Math.floor(fetchedAt / 60_000) % 7;
 
@@ -40,9 +40,9 @@ function createFixtureRoom(index: number, username: string, fetchedAt: number): 
     secondsOnline: 300 + ((index * 977) % 20_000),
     currentShow: 'public',
   };
-}
+};
 
-export function createFixtureRooms(fetchedAt: number): Room[] {
+export const createFixtureRooms = (fetchedAt: number): Room[] => {
   const usernames: string[] = [];
 
   for (const firstPart of NAME_PARTS_FIRST) {
@@ -61,9 +61,9 @@ export function createFixtureRooms(fetchedAt: number): Room[] {
   );
 
   return usernames.map((username, index) => createFixtureRoom(index, username, fetchedAt));
-}
+};
 
-function delay(durationMs: number, signal?: AbortSignal): Promise<void> {
+const delay = (durationMs: number, signal?: AbortSignal): Promise<void> => {
   return new Promise((resolve, reject) => {
     const timeoutHandle = setTimeout(resolve, durationMs);
 
@@ -72,9 +72,9 @@ function delay(durationMs: number, signal?: AbortSignal): Promise<void> {
       reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
     });
   });
-}
+};
 
-export function createFixtureRoomsDataSource(): RoomsDataSource {
+export const createFixtureRoomsDataSource = (): RoomsDataSource => {
   return {
     mode: 'fixtures',
     fetchSnapshot: async (signal): Promise<RoomsSnapshot> => {
@@ -86,4 +86,4 @@ export function createFixtureRoomsDataSource(): RoomsDataSource {
       return { rooms, totalCount: rooms.length, droppedCount: 0, fetchedAt, isTruncated: false };
     },
   };
-}
+};
