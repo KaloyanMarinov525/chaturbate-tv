@@ -92,7 +92,9 @@ keyboard input, which `avdmanager` leaves off.
 `npm run android` is `expo run:android` with JDK 17 and the Android SDK found automatically (no
 global `JAVA_HOME` needed). The debug build is a separate app, **Chaturbate TV Dev**
 (`com.chaturbatetv.app.dev`), so it installs next to a sideloaded release build instead of
-clashing with its signing key. It keeps its own favourites and recents.
+clashing with its signing key. It keeps its own favourites and recents. It is a development build
+(`expo-dev-client`): it connects to Metro by itself, and opened while Metro is not running it
+shows Expo's launcher, where you pick the server once Metro is up.
 
 `android/` and `ios/` are generated (CNG) and gitignored: change `app.config.ts` or `plugins/`,
 never the native folders. Regenerate with `npm run prebuild:tv`.
@@ -196,7 +198,8 @@ those are the only files to fix; the parsers have unit tests in `src/services/st
 
 ```
 app.config.ts                 Expo config: TV plugin, video, local plugins
-plugins/                      Config plugins: release signing + ABIs, dev app variant, CMake pin
+plugins/                      Config plugins: release signing + ABIs, dev app variant, proxy
+                              certificate for the dev app, CMake pin
 fastlane/                     Local release build + install lanes (Gemfile pins fastlane)
 scripts/                      TV emulator start, dev run, TV asset generation, release keystore
 src/config/env.ts             Environment, validated with t3-env
@@ -256,6 +259,10 @@ npm run verify            # typecheck + ESLint + Prettier check + Jest, before c
   streams and special rooms that simulate offline, private and blocked, with no calls to the site.
 - **Debugging:** `j` in the Metro terminal opens React Native DevTools (console, breakpoints,
   React components). Native and player errors: `adb logcat *:E`.
+- **Network requests:** in React Native DevTools, the **Expo Network** tab lists every request
+  the dev app makes over HTTP (the room feed, the stream lookup) with headers and bodies. It records
+  only while it is open: reload the app with the tab open to see the startup requests. The video
+  itself (HLS playlists and segments) is loaded natively and only shows in Charles (below).
 - **Redux DevTools:** with the dev app running, press `Shift+M` in the Metro terminal and choose
   `redux-devtools-expo-dev-plugin`. It opens in the browser with every action, the state after it and
   what changed. Lists are cut to 50 items there (`… 6,001 more`); the app has them all. **Jump** takes
@@ -263,6 +270,29 @@ npm run verify            # typecheck + ESLint + Prettier check + Jest, before c
 - **On the real TV:** with the TV connected over Wi-Fi (see "Sideload onto the TV"),
   `npm run android -- --device` lets you pick it. The dev app then loads its JS from Metro on this
   computer, over adb.
+
+### Watch all traffic in Charles (dev app)
+
+Charles also shows what DevTools cannot: the HLS playlists and video segments. The dev app trusts
+Charles's certificate (`plugins/withDebugProxyTrust.ts`); release builds never do.
+
+1. In Charles, **Help → SSL Proxying → Save Charles Root Certificate…** as
+   `certs/debug-proxy-ca.pem` in this repo. It is gitignored: every Charles install has its own.
+   Then **Proxy → SSL Proxying Settings…**: tick **Enable SSL Proxying** and add the hosts to
+   decrypt (`*` for all).
+2. Rebuild the dev app so it embeds the certificate: `npm run prebuild:tv`, then
+   `npm run android`. (Android TV has no screen for installing a certificate yourself.)
+3. Send the device's traffic through Charles, which listens on port 8888:
+
+   ```bash
+   adb shell settings put global http_proxy 10.0.2.2:8888     # emulator: 10.0.2.2 is this computer
+   adb shell settings put global http_proxy <PC's LAN IP>:8888 # real TV on the same network
+   adb shell settings put global http_proxy :0                # when done: connect directly again
+   ```
+
+   A real TV makes Charles (and possibly the Windows firewall) ask once whether to allow it. The
+   setting survives reboots: while Charles is closed, the device has no internet until you clear
+   it.
 
 ## Troubleshooting
 
@@ -273,6 +303,7 @@ npm run verify            # typecheck + ESLint + Prettier check + Jest, before c
 | A room says Offline / Private / Away            | That is the room's real state from the site                                 |
 | "Blocked" with Retry                            | The site answered with a challenge, rate limit or geo block. Wait and retry |
 | All rooms fail to play after a site update      | Fix the parsing in `src/services/streamResolver.ts` (see its tests)         |
+| No internet on the emulator or TV after Charles | The proxy is still set: `adb shell settings put global http_proxy :0`       |
 | Build fails with paths over 260 chars (Windows) | Enable long paths and install `cmake;3.31.6`                                |
 | Release APK signed with the debug key           | Run `npm run keystore` (once) and rebuild                                   |
 | Keyboard does nothing in the emulator           | Close the emulator and start it with `npm run emulator` (turns keys on)     |

@@ -74,8 +74,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         },
       },
     ],
+    // Dev builds only: React Native DevTools' "Expo Network" tab lists the app's requests. On a TV
+    // the floating tools button cannot be reached, and a menu or onboarding popup at launch would
+    // take focus from the app; the dev menu still opens with Menu, Ctrl+M or `m` in Metro.
+    ['expo-dev-client', { toolsButton: false, skipOnboarding: true, showMenuAtLaunch: false }],
     './plugins/withAndroidReleaseConfig.ts',
     './plugins/withDevVariant.ts',
+    './plugins/withDebugProxyTrust.ts',
     './plugins/withCmakeVersion.ts',
   ],
 });

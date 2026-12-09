@@ -26,6 +26,12 @@ Native Android TV app (also runs on tvOS) built with Expo SDK 58 + `react-native
   never bypassed.
 - Add SDK-managed packages with `npx expo install <package>` so versions match the SDK. After a
   native package, rebuild the dev app (`npm run android`) and restart Metro with `--clear`.
+  Development-only packages go in `devDependencies`: `expo install` puts them in `dependencies`
+  even with `--save-dev`, so move them (`npm install -D <package>@<version it chose>`). Autolinking
+  still links native code from top-level `devDependencies` (`expo-dev-client`).
+- Dev builds are development builds (`expo-dev-client`, set up for TV in `app.config.ts`): React
+  Native DevTools' Expo Network tab shows their requests. `plugins/withDebugProxyTrust.ts` makes
+  them trust a proxy's certificate (Charles, see README); release builds are untouched.
 - Animation uses `react-native-reanimated` (shared values with `.get()`/`.set()`, layout animations
   such as `FadeIn`). ESLint forbids `Animated`, `Easing` and `LayoutAnimation` from `react-native`.
 - Environment variables live in `src/config/env.ts` (t3-env): add a new one to both `client` and
