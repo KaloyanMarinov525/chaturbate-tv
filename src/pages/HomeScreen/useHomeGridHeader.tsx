@@ -12,10 +12,8 @@ import type { ReactElement } from 'react';
  */
 export const useHomeGridHeader = ({
   gridRef,
-  initialFocus,
+  focusPropsFor,
 }: UseHomeGridHeaderOptions): ReactElement => {
-  const { initialListId, markCardFocused, rearmInitialFocus } = initialFocus;
-
   const revealHeaderSection = useCallback(
     (sectionTop: number) => {
       gridRef.current?.revealHeaderSection(sectionTop);
@@ -28,18 +26,14 @@ export const useHomeGridHeader = ({
       <LibraryRowSection
         listId="favourites"
         title="Favourites"
-        wantsInitialFocus={initialListId === 'favourites'}
-        onCardFocus={markCardFocused}
-        onRequestFocusElsewhere={rearmInitialFocus}
+        {...focusPropsFor('favourites')}
         onRowFocus={revealHeaderSection}
       />
 
       <LibraryRowSection
         listId="recents"
         title="Recently watched"
-        wantsInitialFocus={initialListId === 'recents'}
-        onCardFocus={markCardFocused}
-        onRequestFocusElsewhere={rearmInitialFocus}
+        {...focusPropsFor('recents')}
         onRowFocus={revealHeaderSection}
       />
 

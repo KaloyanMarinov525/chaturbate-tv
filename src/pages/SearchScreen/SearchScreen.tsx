@@ -5,7 +5,7 @@ import { RoomGrid } from '@/components/organisms/RoomGrid';
 import { SearchPlaceholder } from '@/components/organisms/SearchPlaceholder';
 import { useToggleFavouriteRoom } from '@/features/library/hooks/useLibrary';
 import { useOpenRoom } from '@/features/player/hooks/useOpenRoom';
-import { useListFocusRestore } from '@/features/rooms/hooks/useListFocusRestore';
+import { useListFocus } from '@/features/rooms/hooks/useListFocus';
 import { useRoomSearch } from '@/features/search/hooks/useRoomSearch';
 
 import { useSearchHeader } from './useSearchHeader';
@@ -28,7 +28,7 @@ export const SearchScreen = () => {
     gridRef.current?.scrollToItem(index);
   }, []);
 
-  const { preferredFocusIndex, handleRoomFocus, handleRoomBlur } = useListFocusRestore({
+  const { preferredFocusIndex, handleRoomFocus, handleRoomBlur } = useListFocus({
     listId: 'search',
     usernames: resultUsernames,
     scrollToIndex: scrollGridToItem,

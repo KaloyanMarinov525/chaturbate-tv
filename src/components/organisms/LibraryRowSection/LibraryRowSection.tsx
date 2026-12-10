@@ -5,20 +5,23 @@ import { LibraryRow } from '@/components/organisms/LibraryRow';
 import { useToggleFavouriteRoom } from '@/features/library/hooks/useLibrary';
 import { useLibraryRooms } from '@/features/library/hooks/useLibraryRooms';
 import { useOpenRoom } from '@/features/player/hooks/useOpenRoom';
-import { useListFocusRestore } from '@/features/rooms/hooks/useListFocusRestore';
+import { useListFocus } from '@/features/rooms/hooks/useListFocus';
 
 import type { LibraryRowSectionProps } from './LibraryRowSection.types';
 import type { LibraryRowHandle } from '@/components/organisms/LibraryRow';
 import type { Room } from '@/features/rooms/model/room.types';
 import type { LayoutChangeEvent } from 'react-native';
 
-/** A favourites/recents row with its own focus restore; renders nothing when empty. */
+/**
+ * A favourites/recents row with its own list focus. It renders nothing when empty but keeps its
+ * focus hooks, so coming back from the player to an emptied row still hands focus elsewhere.
+ */
 export const LibraryRowSection = ({
   listId,
   title,
   wantsInitialFocus,
   onCardFocus,
-  onRequestFocusElsewhere,
+  onNoCardToFocus,
   onRowFocus,
 }: LibraryRowSectionProps) => {
   const libraryRooms = useLibraryRooms(listId);
@@ -32,13 +35,13 @@ export const LibraryRowSection = ({
     rowRef.current?.scrollToIndex(index);
   }, []);
 
-  const { preferredFocusIndex, handleRoomFocus, handleRoomBlur } = useListFocusRestore({
+  const { preferredFocusIndex, handleRoomFocus, handleRoomBlur } = useListFocus({
     listId,
     usernames,
     scrollToIndex,
     wantsInitialFocus,
     onCardFocus,
-    onRequestFocusElsewhere,
+    onNoCardToFocus,
   });
 
   const handleRowLayout = useCallback((event: LayoutChangeEvent) => {

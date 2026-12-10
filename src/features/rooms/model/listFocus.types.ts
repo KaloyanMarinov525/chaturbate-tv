@@ -2,7 +2,7 @@
  * What to do with TV focus after a list changes size while one of its cards has focus.
  * Cards are keyed by position, so the focused native view survives unless its slot is removed.
  */
-export type ListResizeFocus = KeepListFocus | MoveListFocus | ListFocusElsewhere;
+export type ShrinkFocusDecision = KeepListFocus | MoveListFocus | NoCardToFocus;
 
 /** The focused card is still there: leave focus alone. */
 export interface KeepListFocus {
@@ -16,6 +16,6 @@ export interface MoveListFocus {
 }
 
 /** The list is empty: focus has to go to another list. */
-export interface ListFocusElsewhere {
-  kind: 'elsewhere';
+export interface NoCardToFocus {
+  kind: 'noCard';
 }

@@ -13,13 +13,13 @@ Native Android TV app (also runs on tvOS) built with Expo SDK 58 + `react-native
   `expo-router`, never `@react-navigation/*` (not installed). Route types are generated into
   `.expo/types` by Metro (`typedRoutes`).
 - TV focus uses the built-in react-native-tvos APIs (`TVFocusGuideView`, `hasTVPreferredFocus`,
-  `useTVEventHandler`), not a JS spatial-navigation library. tvOS only looks straight up or down for
-  the next item, so a row that does not fill the screen's width goes in a `FocusRow` (atom).
+  `useTVEventHandler`), not a JS spatial-navigation library. How the app moves it: see TV focus
+  below.
 - Sizes are designed for Android TV's 960x540dp canvas; tvOS uses 1920x1080 points. Use the theme
   tokens, or `scaleSize(24)` from `@/theme/theme` for any other number in styles and constants.
   Check for tvOS with `IS_TVOS` from `@/theme/platform.constants`.
 - On tvOS a screen's `transitionEnd` event comes before its `focus` event when the player closes; on
-  Android it comes after. Never rely on one order (see `useListFocusRestore`).
+  Android it comes after. Never rely on one order: `useScreenReturn` (`src/hooks/`) waits for both.
 - All stream URL resolution lives in `src/services/streamResolver.ts` with its siblings
   `streamResolver.constants.ts` (endpoints, patterns) and `streamResolver.types.ts`. When the site
   changes, those are the only files to fix. Blocked/challenge responses are surfaced as a UI state,
@@ -94,12 +94,6 @@ filters) goes in `RoomGrid`'s `header` instead, and `RoomGrid`'s `title` labels 
 their count. Pages fill these in their own hooks, e.g. `src/pages/HomeScreen/useHomeHeader.tsx`
 and `useHomeGridHeader.tsx`.
 
-While Up or Down is held, focus moves faster than rows are rendered. On Android it then waits on the
-last rendered row: `RoomGrid`'s list never scrolls without moving focus (`snapToAlignment="item"`),
-and the first row below a gap keeps Up to itself (`useStartsAfterGap`, `RoomCard`'s
-`blocksFocusUp`), or focus would jump over the gap to the top of the screen. Keep both when changing the grid, and test
-by holding the key with thousands of rooms; the demo data has too few to show it.
-
 Components and hooks read shared data themselves instead of having it passed down:
 
 - The room snapshot: Home alone calls `useRoomsSnapshotRefresh(autoRefresh)` to keep it loaded
@@ -111,8 +105,8 @@ Components and hooks read shared data themselves instead of having it passed dow
   `useFavouriteUsernames()`, `useToggleFavouriteRoom()`.
 - Layout and navigation: `useCardGridLayout()`, `useOpenRoom()`, `useRouter()`.
 
-A page passes only what it owns: focus coordination between its lists (`useInitialListFocus`),
-refs, and per-visit state such as Search's query. Destructure query results
+A page passes only what it owns: focus shared between its lists (`focusPropsFor` from
+`useInitialListFocus`, see TV focus), refs, and per-visit state such as Search's query. Destructure query results
 (`const { data: snapshot, error, refetch } = …`); never pass a query object around.
 Route files in `src/app/` sit above pages and layouts and only render them; nothing imports a
 route file. The root layout route (`src/app/_layout.tsx`) wraps `RootLayout` in `AppProviders`
@@ -129,9 +123,49 @@ Logic lives outside the UI tree and never imports it:
 `src/theme/`. ESLint (`import/no-restricted-paths`) enforces the direction: a level only imports
 the levels below it. The lowest level is generic code that knows nothing about the app:
 `src/utils/` (plain functions: formatting, text cleanup, retry, list shortening) and `src/hooks/`
-(React hooks: the focus zoom). They import only libraries and `src/theme/`; anything about
-rooms, the feed or the store belongs in a feature. The Redux store (`src/store/`, see below) sits
-above the features and is wired in by `AppProviders`.
+(React hooks: the focus zoom, a screen's return to the top of the stack). They import only
+libraries and `src/theme/`; anything about rooms, the feed or the store belongs in a feature. The
+Redux store (`src/store/`, see below) sits above the features and is wired in by `AppProviders`.
+
+## TV focus
+
+The app moves focus to a card in one way only: `hasTVPreferredFocus` on that card. Each list of
+cards (Home's grid, favourites and recents rows; Search's grid) calls `useListFocus`
+(`src/features/rooms/hooks/`), which gives it a `preferredFocusIndex`. Everything else decides that
+index, or scrolls the card into view before it is asked. A request lasts until its card reports
+focus: left in place, it would take focus back when the card is rendered again after scrolling away.
+`useListFocus` takes requests from three places:
+
+- **The screen's first focus** (Home: `useInitialListFocus`). The first list with cards
+  (favourites, recents, grid) has its first card take focus, until a card of any list has been
+  focused. The page spreads `focusPropsFor(listId)` into each list. `focusFirstList` starts over:
+  on Back to top, and when a list has no card left for focus (`onNoCardToFocus`). With no cards at
+  all (loading, error, empty), `wantsFallbackFocus` puts focus on Retry or Refresh instead.
+- **Back from the player** (`useFocusAfterPlayer`). Opening a room and zapping save
+  `{ listId, username, index }` in the playback session, and only that list takes it. When the
+  screen is back on top, the list finds the room (by username, else the same position) and scrolls
+  to it. As the screen appears, the system puts focus back on the room that was opened; once it
+  has, the list asks the last-watched card for focus. `useScreenReturn` (`src/hooks/`) reports both
+  moments, whichever order Android and tvOS send their events in.
+- **A list shrinking under its focused card** (`useFocusAfterShrink`): focus goes to the new last
+  card, or out of the list when it is empty, instead of Android jumping to the top of the screen.
+
+The rest keeps the system from losing focus by itself:
+
+- Cards are keyed by slot, not username (`RoomGridRow`, `LibraryRow`), so a refresh or a removal
+  updates the focused native view instead of unmounting it.
+- tvOS only looks straight up or down for the next item, so a row that does not fill the screen's
+  width goes in a `FocusRow` (atom).
+- While Up or Down is held, focus moves faster than rows are rendered. On Android it then waits on
+  the last rendered row: `RoomGrid`'s list never scrolls without moving focus
+  (`snapToAlignment="item"`), and the first row below a gap keeps Up to itself
+  (`useStartsAfterGap`, `RoomCard`'s `blocksFocusUp`), or focus would jump over the gap to the top
+  of the screen. Keep both when changing the grid, and test by holding the key with thousands of
+  rooms; the demo data has too few to show it.
+
+None of this runs in Jest. After changing it, check on Android and tvOS: Back from the player
+after zapping far down the list, removing the focused and the last favourite, Back to top, and
+holding Up and Down.
 
 ## State: Redux Toolkit
 

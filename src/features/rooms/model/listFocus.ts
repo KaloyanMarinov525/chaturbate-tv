@@ -1,15 +1,15 @@
-import type { ListResizeFocus } from './listFocus.types';
+import type { ShrinkFocusDecision } from './listFocus.types';
 
-export const resolveFocusAfterResize = (
+export const resolveFocusAfterShrink = (
   focusedIndex: number | null,
   itemCount: number,
-): ListResizeFocus => {
+): ShrinkFocusDecision => {
   if (focusedIndex === null || focusedIndex < itemCount) {
     return { kind: 'keep' };
   }
 
   if (itemCount === 0) {
-    return { kind: 'elsewhere' };
+    return { kind: 'noCard' };
   }
 
   return { kind: 'move', index: itemCount - 1 };

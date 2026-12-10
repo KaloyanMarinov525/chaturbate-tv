@@ -9,7 +9,7 @@ import { useInitialListFocus } from '@/features/home/hooks/useInitialListFocus';
 import { useVisibleRooms } from '@/features/home/hooks/useVisibleRooms';
 import { useLibraryEntries, useToggleFavouriteRoom } from '@/features/library/hooks/useLibrary';
 import { useOpenRoom } from '@/features/player/hooks/useOpenRoom';
-import { useListFocusRestore } from '@/features/rooms/hooks/useListFocusRestore';
+import { useListFocus } from '@/features/rooms/hooks/useListFocus';
 import { useRoomsSnapshotRefresh } from '@/features/rooms/hooks/useRoomsSnapshotRefresh';
 
 import { useHomeGridHeader } from './useHomeGridHeader';
@@ -33,32 +33,29 @@ export const HomeScreen = () => {
   const gridRef = useRef<RoomGridHandle>(null);
   const openRoom = useOpenRoom();
   const toggleFavouriteRoom = useToggleFavouriteRoom();
-  const initialFocus = useInitialListFocus([
+  const { focusPropsFor, wantsFallbackFocus, focusFirstList } = useInitialListFocus([
     { listId: 'favourites', count: favouriteCount },
     { listId: 'recents', count: recentCount },
     { listId: 'grid', count: visibleRooms.length },
   ]);
-  const { initialListId, wantsFallbackFocus, markCardFocused, rearmInitialFocus } = initialFocus;
 
   const scrollGridToItem = useCallback((index: number) => {
     gridRef.current?.scrollToItem(index);
   }, []);
 
-  const gridFocus = useListFocusRestore({
+  const gridFocus = useListFocus({
     listId: 'grid',
     usernames: visibleUsernames,
     scrollToIndex: scrollGridToItem,
-    wantsInitialFocus: initialListId === 'grid',
-    onCardFocus: markCardFocused,
-    onRequestFocusElsewhere: rearmInitialFocus,
+    ...focusPropsFor('grid'),
   });
 
   const getGridScrollOffset = useCallback(() => gridRef.current?.getScrollOffset() ?? 0, []);
 
   const returnToTop = useCallback(() => {
     gridRef.current?.scrollToTop();
-    rearmInitialFocus();
-  }, [rearmInitialFocus]);
+    focusFirstList();
+  }, [focusFirstList]);
 
   useBackToTop({ getScrollOffset: getGridScrollOffset, returnToTop });
 
@@ -71,7 +68,7 @@ export const HomeScreen = () => {
 
   useHomeHeader(wantsFallbackFocus);
 
-  const gridHeader = useHomeGridHeader({ gridRef, initialFocus });
+  const gridHeader = useHomeGridHeader({ gridRef, focusPropsFor });
 
   return (
     <Screen>

@@ -206,7 +206,7 @@ src/config/env.ts             Environment, validated with t3-env
 src/services/                 streamResolver.ts, HTTP, storage (MMKV), demo fixtures
 src/theme/                    Colours, spacing, overscan-safe margins, glyphs
 src/utils/                    Generic functions: formatting, text cleanup, retry, list shortening
-src/hooks/                    Generic React hooks: the TV focus zoom
+src/hooks/                    Generic React hooks: the TV focus zoom, return to the top of the stack
 src/store/                    Redux store: feature slices + RTK Query, listeners, hooks, DevTools
 src/providers/                AppProviders: every app-wide provider (Redux store, navigation theme)
 
@@ -226,7 +226,8 @@ src/pages/                    HomeScreen, SearchScreen, PlayerScreen (layout, da
 src/layouts/                  RootLayout: the frame around every page (stack, toasts, tvOS Menu key)
 
 Logic (no UI):
-src/features/rooms/           Feed client + schema, RTK Query snapshot API, room model, grid focus
+src/features/rooms/           Feed client + schema, RTK Query snapshot API, room model, list focus
+                              (see AGENTS.md, TV focus)
 src/features/home/            Filters slice, visible rooms and filter tags, Back-to-top, initial focus
 src/features/player/          Stream lookup, playback state, remote handling, playback session slice
 src/features/library/         Favourites + recently watched (slice, saved to MMKV as versioned JSON)

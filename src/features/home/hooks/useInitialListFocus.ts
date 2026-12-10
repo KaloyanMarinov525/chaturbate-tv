@@ -1,26 +1,35 @@
 import { useCallback, useState } from 'react';
 
-import type { InitialListFocus, ListSize } from './useInitialListFocus.types';
+import type { FocusPropsFor, InitialListFocus, ListSize } from './useInitialListFocus.types';
 
-/** First non-empty list (top to bottom) gets the screen's focus, until a card is focused. */
+/**
+ * Shares TV focus between a screen's lists. The first list with cards (in `listSizes` order) has
+ * its first card take focus, until a card of any list has been focused. `focusFirstList` starts
+ * that over: on Back to top, and when a list has no card left for focus.
+ */
 export const useInitialListFocus = (listSizes: readonly ListSize[]): InitialListFocus => {
   const [hasFocusedCard, setHasFocusedCard] = useState(false);
 
-  const markCardFocused = useCallback(() => {
+  const handleCardFocus = useCallback(() => {
     setHasFocusedCard(true);
   }, []);
 
-  const rearmInitialFocus = useCallback(() => {
+  const focusFirstList = useCallback(() => {
     setHasFocusedCard(false);
   }, []);
 
   const firstListWithCards = listSizes.find((listSize) => listSize.count > 0)?.listId ?? null;
   const initialListId = hasFocusedCard ? null : firstListWithCards;
 
+  const focusPropsFor: FocusPropsFor = (listId) => ({
+    wantsInitialFocus: listId === initialListId,
+    onCardFocus: handleCardFocus,
+    onNoCardToFocus: focusFirstList,
+  });
+
   return {
-    initialListId,
+    focusPropsFor,
     wantsFallbackFocus: !hasFocusedCard && firstListWithCards === null,
-    markCardFocused,
-    rearmInitialFocus,
+    focusFirstList,
   };
 };
