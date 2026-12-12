@@ -113,6 +113,7 @@ export interface StepContext {
 
 export interface CreateStreamResolverOptions {
   transport?: HttpTransport;
-  origin?: string;
+  /** `http(s)://host[:port]` of the real or the mock site (EXPO_PUBLIC_SITE_ORIGIN). */
+  origin: string;
   now?: () => number;
 }

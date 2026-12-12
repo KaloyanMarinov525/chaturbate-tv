@@ -57,21 +57,23 @@ native stack), Redux Toolkit (slices, RTK Query, listener middleware), zod, reac
 ```bash
 npm install
 bundle install            # fastlane (versions pinned in Gemfile.lock)
-cp .env.example .env      # then fill in EXPO_PUBLIC_CHATURBATE_CAMPAIGN
+cp .env.example .env      # then fill in both values
 ```
 
-| Variable                          | Meaning                                                                                  |
-| --------------------------------- | ---------------------------------------------------------------------------------------- |
-| `EXPO_PUBLIC_CHATURBATE_CAMPAIGN` | Your affiliate campaign code (the `wm` value). Required for live data.                   |
-| `EXPO_PUBLIC_DATA_SOURCE`         | `live` (default) or `fixtures`: demo rooms and public test streams, no calls to the site |
+| Variable                          | Meaning                                                                          |
+| --------------------------------- | -------------------------------------------------------------------------------- |
+| `EXPO_PUBLIC_CHATURBATE_CAMPAIGN` | Your affiliate campaign code (the `wm` value). The mock site accepts any value.  |
+| `EXPO_PUBLIC_SITE_ORIGIN`         | Required: `https://chaturbate.com`, or `http://localhost:8090` for the mock site |
 
 Both values are inlined into the JS bundle at build time, so restart Metro (`--clear`) or rebuild
 after changing them. `.env` and `credentials/` are gitignored and must never be committed.
 
 `src/config/env.ts` validates them with [t3-env](https://env.t3.gg/). An empty value counts as not
-set, but an unknown one (e.g. `EXPO_PUBLIC_DATA_SOURCE=fixture`) stops the app at startup with
-"Invalid environment variables" and the variable's name in the Metro log. To add a variable, add
-it to `client` **and** `runtimeEnvStrict` there (Expo only inlines literal `process.env.NAME` reads).
+set. A missing site origin, or a malformed one (e.g. `localhost:8090`, without `http://`), stops the
+app at startup with "Invalid environment variables" and the variable's name in the Metro log. There
+is no default origin, so a missing `.env` never sends requests to the real site. To add a variable,
+add it to `client` **and** `runtimeEnvStrict` there (Expo only inlines literal `process.env.NAME`
+reads).
 
 ## Run on the Android TV emulator
 
@@ -136,8 +138,11 @@ bundle exec fastlane android release clean:false        # reuse the existing and
   on a second computer, copy `credentials/` there instead of running `npm run keystore` again.
 - The default APK is universal: `armeabi-v7a` (many TVs run a 32-bit userland), `arm64-v8a` and
   `x86_64` (emulator).
-- A live build without a campaign code is refused. With `EXPO_PUBLIC_DATA_SOURCE=fixtures` in the
-  environment or `.env`, the lane builds a demo APK (`…-demo.apk`) for trying the app without one.
+- A build without a site origin or a campaign code is refused. With the mock site's origin
+  (`http://localhost:8090`) in the environment or `.env`, the lane builds a demo APK
+  (`…-demo.apk`). It only shows rooms while `npm run mock-site` runs on the computer the device
+  is connected to over adb. Only such a build may use plain HTTP
+  (`plugins/withMockSiteCleartext.ts`).
 - The lane prints the signing certificate and fails if `credentials/` exists but the APK came out
   debug-signed. A full clean build takes about 8 minutes on a 16-core PC.
 - Release builds use Hermes (the Expo default; `hermesEnabled=true` in the generated project).
@@ -184,7 +189,9 @@ signed with a different key than the installed app.
 
 All stream URL logic lives in **`src/services/streamResolver.ts`**, with its endpoints and patterns
 in `streamResolver.constants.ts` and its types in `streamResolver.types.ts`. When the site changes,
-those are the only files to fix; the parsers have unit tests in `src/services/streamResolver.test.ts`.
+those are the only app files to fix; the parsers have unit tests in
+`src/services/streamResolver.test.ts`. The mock site (`scripts/serve-mock-site.mjs`) imitates the
+site's answers, so change it to match. The site's origin comes from `EXPO_PUBLIC_SITE_ORIGIN`.
 
 - The room list comes from the affiliate online-rooms feed (all pages, up to 20 × 500 rooms),
   validated per room with zod. Invalid rooms are dropped, not fatal.
@@ -199,11 +206,12 @@ those are the only files to fix; the parsers have unit tests in `src/services/st
 ```
 app.config.ts                 Expo config: TV plugin, video, local plugins
 plugins/                      Config plugins: release signing + ABIs, dev app variant, proxy
-                              certificate for the dev app, CMake pin
+                              certificate for the dev app, plain HTTP for the mock site, CMake pin
 fastlane/                     Local release build + install lanes (Gemfile pins fastlane)
-scripts/                      TV emulator start, dev run, TV asset generation, release keystore
+scripts/                      TV emulator start, dev run, mock site, TV asset generation,
+                              release keystore
 src/config/env.ts             Environment, validated with t3-env
-src/services/                 streamResolver.ts, HTTP, storage (MMKV), demo fixtures
+src/services/                 streamResolver.ts, HTTP, storage (MMKV)
 src/theme/                    Colours, spacing, overscan-safe margins, glyphs
 src/utils/                    Generic functions: formatting, text cleanup, retry, list shortening
 src/hooks/                    Generic React hooks: the TV focus zoom, return to the top of the stack
@@ -241,6 +249,7 @@ See AGENTS.md for which level a new component belongs to.
 
 ```bash
 npm run emulator          # TV emulator up (or skip it and use the real TV, see below)
+npm run mock-site         # in its own terminal, when .env points at the mock site (below)
 npm run android           # once per session: native build if needed, install, Metro
 npm start -- --clear      # Metro only, when the dev app is already installed: then open
                           # "Chaturbate TV Dev" on the device
@@ -256,8 +265,14 @@ npm run verify            # typecheck + ESLint + Prettier check + Jest, before c
   `npm run prebuild:tv` and then `npm run android` again. After adding a native package, also
   restart Metro with `npm start -- --clear` (its cache predates the package).
 - **`.env` changes** are inlined at bundle time: restart Metro with `npm start -- --clear`.
-- **Demo data:** `EXPO_PUBLIC_DATA_SOURCE=fixtures` in `.env` gives demo rooms, public test
-  streams and special rooms that simulate offline, private and blocked, with no calls to the site.
+- **Demo data:** with `EXPO_PUBLIC_SITE_ORIGIN=http://localhost:8090` in `.env`, the app talks to
+  the mock site (`scripts/serve-mock-site.mjs`) instead of the real one, through the same feed
+  client and stream resolver. The mock site answers in the site's formats with demo rooms, public
+  test streams, and `demo_offline`, `demo_private` and `demo_blocked`, which play as offline,
+  private and blocked. Home shows a **DEMO DATA** badge. `npm run mock-site -- --rooms 5000` serves
+  thousands of rooms, enough to check holding Up and Down in the grid. It only listens on this
+  computer and keeps `adb reverse` set up for every connected Android device, so `localhost` on
+  the emulator or TV reaches it. The tvOS simulator shares the Mac's `localhost`.
 - **Debugging:** `j` in the Metro terminal opens React Native DevTools (console, breakpoints,
   React components). Native and player errors: `adb logcat *:E`.
 - **Network requests:** in React Native DevTools, the **Expo Network** tab lists every request
@@ -301,6 +316,7 @@ Charles's certificate (`plugins/withDebugProxyTrust.ts`); release builds never d
 | ----------------------------------------------- | --------------------------------------------------------------------------- |
 | "Campaign code missing" on Home                 | `.env` was missing when the bundle was built: fill it in and rebuild        |
 | "Invalid environment variables" at startup      | A `.env` value is not allowed; the Metro log names it (see Setup)           |
+| "No connection" with the mock site              | Start `npm run mock-site`; Android reaches it through `adb reverse`         |
 | A room says Offline / Private / Away            | That is the room's real state from the site                                 |
 | "Blocked" with Retry                            | The site answered with a challenge, rate limit or geo block. Wait and retry |
 | All rooms fail to play after a site update      | Fix the parsing in `src/services/streamResolver.ts` (see its tests)         |
@@ -326,9 +342,9 @@ npm run install:tvos      # boots an Apple TV simulator, installs that app and o
 bundle exec fastlane ios install device:"<name>"        # a specific simulator (name or UDID)
 ```
 
-The lanes follow the same `.env` rules as the APK (`-demo` in the name with fixtures). They build
-for the simulator only: an app for a real Apple TV has to be signed with an Apple developer team,
-which is not set up. A build takes about 9 minutes on a 10-core Mac.
+The lanes follow the same `.env` rules as the APK (`-demo` in the name with the mock site). They
+build for the simulator only: an app for a real Apple TV has to be signed with an Apple developer
+team, which is not set up. A build takes about 9 minutes on a 10-core Mac.
 
 `xcrun simctl list devices available` lists the simulators. To work in Xcode, open
 `ios/ChaturbateTV.xcworkspace`. The minimum is tvOS 16.4, which Expo SDK 58 requires. Debug and

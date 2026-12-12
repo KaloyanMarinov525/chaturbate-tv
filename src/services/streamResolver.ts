@@ -1,6 +1,7 @@
 // ALL stream URL resolution lives in this module: this file plus streamResolver.constants.ts
 // (endpoints, patterns, timeouts) and streamResolver.types.ts. When the site changes how its
-// player gets the HLS URL, these are the only files to update.
+// player gets the HLS URL, these are the only files to update, along with the mock site that
+// imitates it (scripts/serve-mock-site.mjs). The origin comes from EXPO_PUBLIC_SITE_ORIGIN.
 //
 // Observed behaviour this module is built around (checked against live rooms):
 // - `POST /get_edge_hls_url_ajax/` (form: room_slug, bandwidth) answers JSON
@@ -28,7 +29,6 @@ import {
   GEO_BLOCK_PATTERN,
   HTTPS_URL_PATTERN,
   ROOM_SLUG_PATTERN,
-  SITE_ORIGIN,
   STREAM_RESOLVE_TIMEOUT_MS,
 } from './streamResolver.constants';
 
@@ -364,9 +364,9 @@ const resolutionForThrown = (error: unknown): StreamResolution => {
 
 export const createStreamResolver = ({
   transport = fetchHttpTransport,
-  origin = SITE_ORIGIN,
+  origin,
   now = Date.now,
-}: CreateStreamResolverOptions = {}): StreamResolver => {
+}: CreateStreamResolverOptions): StreamResolver => {
   const strategies = [requestEdgeHls, requestChatVideoContext];
 
   return {

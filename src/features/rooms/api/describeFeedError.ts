@@ -10,7 +10,7 @@ export const describeFeedError = (error: FeedErrorData): FeedErrorDescription =>
       return {
         title: 'Campaign code missing',
         message:
-          'Add EXPO_PUBLIC_CHATURBATE_CAMPAIGN to .env and rebuild, or set EXPO_PUBLIC_DATA_SOURCE=fixtures for demo data.',
+          'Add EXPO_PUBLIC_CHATURBATE_CAMPAIGN to .env and rebuild. Any value works with the mock site.',
         canRetry: false,
       };
     case 'network':

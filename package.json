@@ -18,6 +18,7 @@
     "ios": "expo run:ios",
     "keystore": "node scripts/create-release-keystore.mjs",
     "lint": "eslint . --max-warnings 0",
+    "mock-site": "node scripts/serve-mock-site.mjs",
     "prebuild:tv": "expo prebuild --clean",
     "start": "expo start",
     "test": "jest",

@@ -1,7 +1,5 @@
 export const STREAM_RESOLVE_TIMEOUT_MS = 10_000;
 
-export const SITE_ORIGIN = 'https://chaturbate.com';
-
 export const EDGE_HLS_PATH = '/get_edge_hls_url_ajax/';
 
 export const CHAT_VIDEO_CONTEXT_PATH = '/api/chatvideocontext/';

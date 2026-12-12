@@ -7,9 +7,9 @@ import {
 import { FeedError } from './feedError';
 import { mapApiRoom } from './mapApiRoom';
 import {
-  FEED_ENDPOINT,
   FEED_MAX_PAGES,
   FEED_PAGE_SIZE,
+  FEED_PATH,
   FEED_REQUEST_TIMEOUT_MS,
 } from './onlineRoomsClient.constants';
 import { apiFeedPageSchema, apiRoomSchema } from './onlineRoomsSchema';
@@ -22,7 +22,12 @@ import type {
 } from './onlineRoomsClient.types';
 import type { Room, RoomsSnapshot } from '@/features/rooms/model/room.types';
 
-export const buildFeedPageUrl = ({ campaignCode, offset, limit }: FeedPageRequest): string => {
+export const buildFeedPageUrl = ({
+  origin,
+  campaignCode,
+  offset,
+  limit,
+}: FeedPageRequest): string => {
   const queryParameters: [string, string][] = [
     ['wm', campaignCode],
     // `request_ip` tells the feed to use the caller's IP, so region-blocked rooms are excluded.
@@ -35,7 +40,7 @@ export const buildFeedPageUrl = ({ campaignCode, offset, limit }: FeedPageReques
     .map(([name, value]) => `${encodeURIComponent(name)}=${encodeURIComponent(value)}`)
     .join('&');
 
-  return `${FEED_ENDPOINT}?${queryString}`;
+  return `${origin}${FEED_PATH}?${queryString}`;
 };
 
 export const parseFeedPage = (json: unknown, fetchedAt: number): ParsedFeedPage => {
@@ -117,6 +122,7 @@ export const requestJsonOverHttp: RequestJson = async (url, signal) => {
  * Rooms are de-duplicated by username because ordering can shift between page requests.
  */
 export const fetchOnlineRoomsSnapshot = async ({
+  origin,
   campaignCode,
   signal,
   requestJson = requestJsonOverHttp,
@@ -137,7 +143,12 @@ export const fetchOnlineRoomsSnapshot = async ({
 
   for (let pageIndex = 0; pageIndex < FEED_MAX_PAGES; pageIndex += 1) {
     const offset = pageIndex * FEED_PAGE_SIZE;
-    const pageUrl = buildFeedPageUrl({ campaignCode, offset, limit: FEED_PAGE_SIZE });
+    const pageUrl = buildFeedPageUrl({
+      origin,
+      campaignCode,
+      offset,
+      limit: FEED_PAGE_SIZE,
+    });
     const page = parseFeedPage(await requestJson(pageUrl, signal), fetchedAt);
 
     totalCount = Math.max(totalCount, page.totalCount);

@@ -1,6 +1,8 @@
 import type { Room } from '@/features/rooms/model/room.types';
 
 export interface FeedPageRequest {
+  /** `http(s)://host[:port]` of the real or the mock site. */
+  origin: string;
   campaignCode: string;
   offset: number;
   limit: number;
@@ -18,6 +20,7 @@ export interface ParsedFeedPage {
 export type RequestJson = (url: string, signal?: AbortSignal) => Promise<unknown>;
 
 export interface FetchSnapshotOptions {
+  origin: string;
   campaignCode: string;
   signal?: AbortSignal;
   requestJson?: RequestJson;

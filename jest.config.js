@@ -3,6 +3,10 @@ const expoPreset = require('jest-expo/android/jest-preset');
 // ESM-only packages that Jest has to transform, on top of the ones jest-expo already lists.
 const ESM_PACKAGES = ['@t3-oss/env-core', 'immer', 'react-redux'];
 
+// src/config/env.ts requires a site origin as soon as it is imported. Tests never send requests
+// (they inject their transport), and none may depend on the developer's .env or shell.
+process.env.EXPO_PUBLIC_SITE_ORIGIN = 'http://localhost:8090';
+
 /** @type {import('jest').Config} */
 module.exports = {
   preset: 'jest-expo/android',

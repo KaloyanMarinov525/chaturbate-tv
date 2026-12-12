@@ -49,21 +49,28 @@ def project_environment
   merged.merge(ENV.to_h)
 end
 
-# Whether the build uses demo data. The JS bundle reads .env itself; this only stops a live build
-# without a campaign code (it would just show "Campaign code missing").
+# Whether the build talks to the mock site (scripts/serve-mock-site.mjs): its origin is plain HTTP,
+# the real site's is HTTPS. The JS bundle reads .env itself; this names the file and stops a build
+# that would only fail at startup or show "Campaign code missing".
 def demo_build?
   environment = project_environment
-  is_demo_build = environment["EXPO_PUBLIC_DATA_SOURCE"].to_s.strip == "fixtures"
-  has_campaign = !environment["EXPO_PUBLIC_CHATURBATE_CAMPAIGN"].to_s.strip.empty?
+  site_origin = environment["EXPO_PUBLIC_SITE_ORIGIN"].to_s.strip
 
-  if !is_demo_build && !has_campaign
+  if site_origin.empty?
     UI.user_error!(
-      "EXPO_PUBLIC_CHATURBATE_CAMPAIGN is not set. Copy .env.example to .env and add your " \
-      "campaign code, or set EXPO_PUBLIC_DATA_SOURCE=fixtures to build with demo data.",
+      "EXPO_PUBLIC_SITE_ORIGIN is not set. Copy .env.example to .env and set it to the real " \
+      "site or to the mock site (http://localhost:8090).",
     )
   end
 
-  is_demo_build
+  if environment["EXPO_PUBLIC_CHATURBATE_CAMPAIGN"].to_s.strip.empty?
+    UI.user_error!(
+      "EXPO_PUBLIC_CHATURBATE_CAMPAIGN is not set. Add your campaign code to .env " \
+      "(any value works with the mock site).",
+    )
+  end
+
+  site_origin.start_with?("http://")
 end
 
 # dist/chaturbate-tv-<version>[-demo][-<suffix>].<extension>
@@ -271,6 +278,7 @@ platform :ios do
 
     UI.success("App: #{output_app}")
     UI.message("Install: bundle exec fastlane ios install")
+    UI.message("It needs the mock site running: npm run mock-site") if is_demo_build
 
     output_app
   end
@@ -336,6 +344,7 @@ platform :android do
 
     UI.success("APK: #{output_apk}")
     UI.message("Install: bundle exec fastlane android install device:<tv-ip>:<port>")
+    UI.message("It needs the mock site running: npm run mock-site") if is_demo_build
 
     output_apk
   end

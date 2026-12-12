@@ -6,6 +6,7 @@ import { FEED_MAX_PAGES, FEED_PAGE_SIZE } from './onlineRoomsClient.constants';
 import type { RequestJson } from './onlineRoomsClient.types';
 
 const FIXED_NOW = () => 1_000;
+const ORIGIN = 'https://site.test';
 
 const readOffset = (url: string): number => {
   const offsetMatch = /[?&]offset=(\d+)/.exec(url);
@@ -15,8 +16,10 @@ const readOffset = (url: string): number => {
 
 describe('buildFeedPageUrl', () => {
   it('builds the affiliate feed URL with encoded parameters', () => {
-    expect(buildFeedPageUrl({ campaignCode: 'Ab C&1', offset: 500, limit: 500 })).toBe(
-      'https://chaturbate.com/api/public/affiliates/onlinerooms/' +
+    expect(
+      buildFeedPageUrl({ origin: ORIGIN, campaignCode: 'Ab C&1', offset: 500, limit: 500 }),
+    ).toBe(
+      'https://site.test/api/public/affiliates/onlinerooms/' +
         '?wm=Ab%20C%261&client_ip=request_ip&format=json&limit=500&offset=500',
     );
   });
@@ -56,7 +59,7 @@ describe('fetchOnlineRoomsSnapshot', () => {
     const requestJson = jest.fn<ReturnType<RequestJson>, Parameters<RequestJson>>();
 
     await expect(
-      fetchOnlineRoomsSnapshot({ campaignCode: '  ', requestJson, now: FIXED_NOW }),
+      fetchOnlineRoomsSnapshot({ origin: ORIGIN, campaignCode: '  ', requestJson, now: FIXED_NOW }),
     ).rejects.toMatchObject({ kind: 'config-missing' });
     expect(requestJson).not.toHaveBeenCalled();
   });
@@ -71,6 +74,7 @@ describe('fetchOnlineRoomsSnapshot', () => {
     });
 
     const snapshot = await fetchOnlineRoomsSnapshot({
+      origin: ORIGIN,
       campaignCode: 'abc',
       requestJson,
       now: FIXED_NOW,
@@ -89,6 +93,7 @@ describe('fetchOnlineRoomsSnapshot', () => {
     );
 
     const snapshot = await fetchOnlineRoomsSnapshot({
+      origin: ORIGIN,
       campaignCode: 'abc',
       requestJson,
       now: FIXED_NOW,
@@ -111,6 +116,7 @@ describe('fetchOnlineRoomsSnapshot', () => {
     });
 
     const snapshot = await fetchOnlineRoomsSnapshot({
+      origin: ORIGIN,
       campaignCode: 'abc',
       requestJson,
       now: FIXED_NOW,
@@ -127,6 +133,7 @@ describe('fetchOnlineRoomsSnapshot', () => {
     );
 
     const snapshot = await fetchOnlineRoomsSnapshot({
+      origin: ORIGIN,
       campaignCode: 'abc',
       requestJson,
       now: FIXED_NOW,
@@ -143,6 +150,7 @@ describe('fetchOnlineRoomsSnapshot', () => {
     );
 
     const snapshot = await fetchOnlineRoomsSnapshot({
+      origin: ORIGIN,
       campaignCode: 'abc',
       requestJson,
       now: FIXED_NOW,
@@ -158,7 +166,12 @@ describe('fetchOnlineRoomsSnapshot', () => {
     );
 
     await expect(
-      fetchOnlineRoomsSnapshot({ campaignCode: 'abc', requestJson, now: FIXED_NOW }),
+      fetchOnlineRoomsSnapshot({
+        origin: ORIGIN,
+        campaignCode: 'abc',
+        requestJson,
+        now: FIXED_NOW,
+      }),
     ).rejects.toMatchObject({ kind: 'http', httpStatus: 503 });
   });
 });

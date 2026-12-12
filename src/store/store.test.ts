@@ -40,7 +40,7 @@ const createStore = (
 ): AppStore => {
   const store = createAppStore({
     libraryStorage,
-    roomsDataSource: { mode: 'fixtures', fetchSnapshot },
+    roomsDataSource: { fetchSnapshot },
   });
 
   stores.push(store);

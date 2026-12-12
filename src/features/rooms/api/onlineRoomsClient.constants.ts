@@ -1,4 +1,5 @@
-export const FEED_ENDPOINT = 'https://chaturbate.com/api/public/affiliates/onlinerooms/';
+/** The affiliate online-rooms feed, on the site origin from EXPO_PUBLIC_SITE_ORIGIN. */
+export const FEED_PATH = '/api/public/affiliates/onlinerooms/';
 
 export const FEED_PAGE_SIZE = 500;
 

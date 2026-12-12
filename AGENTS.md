@@ -22,8 +22,14 @@ Native Android TV app (also runs on tvOS) built with Expo SDK 58 + `react-native
   Android it comes after. Never rely on one order: `useScreenReturn` (`src/hooks/`) waits for both.
 - All stream URL resolution lives in `src/services/streamResolver.ts` with its siblings
   `streamResolver.constants.ts` (endpoints, patterns) and `streamResolver.types.ts`. When the site
-  changes, those are the only files to fix. Blocked/challenge responses are surfaced as a UI state,
-  never bypassed.
+  changes, those are the only app files to fix. Blocked/challenge responses are surfaced as a UI
+  state, never bypassed.
+- Demo data comes from the mock site (`scripts/serve-mock-site.mjs`, `npm run mock-site`), not
+  from code in the app: with `EXPO_PUBLIC_SITE_ORIGIN=http://localhost:8090`, the real feed client
+  and stream resolver talk to it. It imitates the site's answers, so it changes whenever their
+  parsing does. The origin is required with no default, so nothing reaches the real site by
+  accident. An `http://` origin means the mock site: it shows the DEMO DATA badge (`usesMockSite`)
+  and names fastlane builds `-demo`.
 - Add SDK-managed packages with `npx expo install <package>` so versions match the SDK. After a
   native package, rebuild the dev app (`npm run android`) and restart Metro with `--clear`.
   Development-only packages go in `devDependencies`: `expo install` puts them in `dependencies`
@@ -161,7 +167,7 @@ The rest keeps the system from losing focus by itself:
   (`snapToAlignment="item"`), and the first row below a gap keeps Up to itself
   (`useStartsAfterGap`, `RoomCard`'s `blocksFocusUp`), or focus would jump over the gap to the top
   of the screen. Keep both when changing the grid, and test by holding the key with thousands of
-  rooms; the demo data has too few to show it.
+  rooms: `npm run mock-site -- --rooms 5000`.
 
 None of this runs in Jest. After changing it, check on Android and tvOS: Back from the player
 after zapping far down the list, removing the focused and the last favourite, Back to top, and

@@ -1,53 +1,54 @@
 import { createAppEnv } from './env';
 
+const MOCK_ORIGIN = 'http://localhost:8090';
+
 describe('createAppEnv', () => {
   // t3-env reports what failed through console.error before throwing.
   beforeEach(() => {
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
   });
 
-  it('trims the campaign code and defaults to the live data source', () => {
+  it('trims the campaign code and the site origin', () => {
     const appEnv = createAppEnv({
       EXPO_PUBLIC_CHATURBATE_CAMPAIGN: '  ABC123 ',
-      EXPO_PUBLIC_DATA_SOURCE: undefined,
+      EXPO_PUBLIC_SITE_ORIGIN: ` ${MOCK_ORIGIN} `,
     });
 
     expect(appEnv.EXPO_PUBLIC_CHATURBATE_CAMPAIGN).toBe('ABC123');
-    expect(appEnv.EXPO_PUBLIC_DATA_SOURCE).toBe('live');
+    expect(appEnv.EXPO_PUBLIC_SITE_ORIGIN).toBe(MOCK_ORIGIN);
   });
 
   it('treats an empty or blank campaign code as not set', () => {
     for (const campaignCode of [undefined, '', '   ']) {
       const appEnv = createAppEnv({
         EXPO_PUBLIC_CHATURBATE_CAMPAIGN: campaignCode,
-        EXPO_PUBLIC_DATA_SOURCE: 'live',
+        EXPO_PUBLIC_SITE_ORIGIN: MOCK_ORIGIN,
       });
 
       expect(appEnv.EXPO_PUBLIC_CHATURBATE_CAMPAIGN).toBeUndefined();
     }
   });
 
-  it('treats an empty data source as the live default', () => {
-    expect(
-      createAppEnv({ EXPO_PUBLIC_CHATURBATE_CAMPAIGN: undefined, EXPO_PUBLIC_DATA_SOURCE: '' })
-        .EXPO_PUBLIC_DATA_SOURCE,
-    ).toBe('live');
-  });
-
-  it('switches to fixtures', () => {
+  it('accepts an HTTPS origin', () => {
     expect(
       createAppEnv({
         EXPO_PUBLIC_CHATURBATE_CAMPAIGN: undefined,
-        EXPO_PUBLIC_DATA_SOURCE: 'fixtures',
-      }).EXPO_PUBLIC_DATA_SOURCE,
-    ).toBe('fixtures');
+        EXPO_PUBLIC_SITE_ORIGIN: 'https://site.example',
+      }).EXPO_PUBLIC_SITE_ORIGIN,
+    ).toBe('https://site.example');
   });
 
-  it('rejects an unknown data source instead of guessing', () => {
+  it.each([
+    ['missing', undefined],
+    ['empty', ''],
+    ['with a path', `${MOCK_ORIGIN}/api`],
+    ['with a trailing slash', `${MOCK_ORIGIN}/`],
+    ['without a scheme', 'localhost:8090'],
+  ])('rejects a site origin that is %s instead of guessing', (_, siteOrigin) => {
     expect(() =>
       createAppEnv({
         EXPO_PUBLIC_CHATURBATE_CAMPAIGN: undefined,
-        EXPO_PUBLIC_DATA_SOURCE: 'FIXTURES!',
+        EXPO_PUBLIC_SITE_ORIGIN: siteOrigin,
       }),
     ).toThrow('Invalid environment variables');
   });

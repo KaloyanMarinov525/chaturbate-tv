@@ -81,6 +81,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     './plugins/withAndroidReleaseConfig.ts',
     './plugins/withDevVariant.ts',
     './plugins/withDebugProxyTrust.ts',
+    './plugins/withMockSiteCleartext.ts',
     './plugins/withCmakeVersion.ts',
   ],
 });

@@ -4,7 +4,7 @@ import { useCallback } from 'react';
 import { AppText } from '@/components/atoms/AppText';
 import { FocusableButton } from '@/components/atoms/FocusableButton';
 import { useHeader } from '@/components/organisms/Header';
-import { env } from '@/config/env';
+import { usesMockSite } from '@/config/env';
 import { describeFeedError } from '@/features/rooms/api/describeFeedError';
 import { useCachedRoomsSnapshot } from '@/features/rooms/hooks/useCachedRoomsSnapshot';
 import { describeFeedStatus } from '@/features/rooms/model/describeFeedStatus';
@@ -40,7 +40,7 @@ export const useHomeHeader = (wantsFallbackFocus: boolean): void => {
         </AppText>
       </>
     ),
-    badge: env.EXPO_PUBLIC_DATA_SOURCE === 'fixtures' ? 'DEMO DATA' : undefined,
+    badge: usesMockSite ? 'DEMO DATA' : undefined,
     subtitle: describeFeedStatus(snapshot, isFetching),
     warning: staleReason,
     actions: (
